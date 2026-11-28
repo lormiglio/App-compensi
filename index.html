@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gestione Compensi &amp; Inventario</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --card: #16191f;
+    --card-inner: #1d2129;
+    --border: #2a2f3a;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #e11d2e;
+    --accent-dark: #b91c1c;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.15);
+    --blue: #3b82f6;
+  }
+  body.light-theme {
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --card-inner: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    touch-action: pan-y;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+
+  /* Top Header Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .brand-text { min-width: 0; }
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+  }
+  .sync-dot.ok { background: var(--green); }
+  .sync-dot.busy { background: var(--amber); }
+  .sync-dot.err { background: var(--accent); }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+  }
+  .month-pill {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .month-pill span { color: var(--green); }
+
+  /* Main Container */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px 12px 155px 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title-upper {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 0;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+  .reset-link {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 14px 0 8px 2px;
+  }
+
+  /* Two-column header fields */
+  .two-col-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .input-group { margin-bottom: 11px; min-width: 0; }
+  .input-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .input-field, .select-field, .textarea-field {
+    width: 100%;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+  }
+  .input-field:focus, .select-field:focus, .textarea-field:focus {
+    border-color: var(--accent);
+  }
+  .textarea-field {
+    min-height: 58px;
+    resize: vertical;
+    font-weight: 500;
+  }
+
+  /* Kit Grid Cards */
+  .kit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .kit-card {
+    background: var(--card-inner);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 11px;
+    cursor: pointer;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .kit-card.active {
+    border-color: var(--accent);
+    background: rgba(225, 29, 46, 0.12);
+  }
+  .kit-card.full-span {
+    grid-column: span 2;
+  }
+  .kit-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .kit-card-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .radio-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .kit-card.active .radio-circle {
+    border-color: var(--accent);
+    background: rgba(225, 29, 46, 0.25);
+  }
+  .kit-card.active .radio-circle::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fb7185;
+  }
+  .kit-pill-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    align-self: flex-start;
+  }
+  .kit-pill-badge.premium {
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+  }
+
+  /* MOK & SIM Mandatory Selectors inside Kit Card */
+  .mok-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .mok-box.missing-choice {
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+  .req-tag {
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 800;
+    margin-left: 4px;
+  }
+  .mok-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sim-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mok-btn {
+    background: var(--card-inner);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .mok-btn.active {
+    border-color: var(--accent);
+    background: rgba(225, 29, 46, 0.16);
+    color: #fff;
+  }
+  body.light-theme .mok-btn.active {
+    color: var(--accent-dark);
+  }
+  .mok-btn-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* 2-Column Device Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .item-tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .item-tile.selected {
+    border-color: var(--green);
+    background: rgba(16, 185, 129, 0.08);
+  }
+  .tile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .tile-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+  .rate-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--green-bg);
+    color: var(--green);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .rate-badge.zero {
+    background: rgba(156, 163, 175, 0.14);
+    color: var(--muted);
+  }
+  .tile-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .code-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+    font-size: 10.5px;
+  }
+
+  .tile-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+  .round-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card-inner);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .round-btn.plus { color: var(--green); }
+  .step-val {
+    font-size: 14px;
+    font-weight: 800;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  /* Cylinder Picker Grid in Modal */
+  .cyl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .cyl-option {
+    background: var(--card-inner);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cyl-option:active, .cyl-option.picked {
+    border-color: var(--green);
+    background: rgba(16, 185, 129, 0.14);
+  }
+  .cyl-option-title {
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .cyl-option-sub {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Carico Rapido Box */
+  .quick-box {
+    background: rgba(16, 185, 129, 0.05);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 16px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+  .quick-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--green);
+  }
+  .carton-btn {
+    background: var(--card-inner);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .carton-label {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .carton-pill {
+    background: var(--green);
+    color: #052e16;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  /* Inventory Card Rows */
+  .inv-row {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .inv-row.dirty {
+    border-color: var(--amber);
+    background: rgba(245, 158, 11, 0.09);
+  }
+  .inv-info { min-width: 0; flex: 1; }
+  .inv-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .inv-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .delta-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--amber);
+    background: var(--amber-bg);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .inv-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .inv-num-input {
+    width: 52px;
+    height: 32px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  /* Floating Action Bars */
+  .floating-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 62px;
+    z-index: 35;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .floating-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pay-summary-sub {
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .pay-summary-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .pay-summary-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1.1;
+  }
+  .primary-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 12px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .primary-btn.green {
+    background: var(--green);
+    color: #052e16;
+  }
+  .primary-btn.amber {
+    background: var(--amber);
+    color: #111;
+  }
+  .sec-btn {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 99px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62px;
+    z-index: 40;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 2px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 18px; line-height: 1; }
+  .nav-badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 22px);
+    background: var(--green);
+    color: #052e16;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+
+  /* History Cards */
+  .hist-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px;
+    margin-bottom: 9px;
+  }
+  .hist-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .hist-code { font-size: 15px; font-weight: 800; }
+  .hist-date { font-size: 11px; color: var(--muted); }
+  .hist-pay {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--green);
+    text-align: right;
+  }
+  .hist-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 6px 0;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--card-inner);
+    color: var(--text);
+  }
+  .tag.kit { background: rgba(225, 29, 46, 0.16); color: #fca5a5; font-weight: 700; }
+  .note-box {
+    background: rgba(59, 130, 246, 0.1);
+    border-left: 3px solid var(--blue);
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #dbeafe;
+    margin-top: 7px;
+  }
+
+  /* Reconciliation */
+  .rec-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .rec-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px;
+    text-align: center;
+  }
+  .rec-box-lbl { font-size: 10px; color: var(--muted); }
+  .rec-box-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+  .rec-row {
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .rec-row.ok { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); }
+  .rec-row.diff { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
+  .rec-row.miss { background: rgba(225, 29, 46, 0.12); border-color: rgba(225, 29, 46, 0.4); }
+  .rec-row.extra { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.4); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-size: 13px;
+  }
+  .modal-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .confirm-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    gap: 8px;
+  }
+  .toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    background: #1f242d;
+    color: #fff;
+    border: 1px solid var(--green);
+    padding: 9px 16px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    display: none;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">V</div>
+    <div class="brand-text">
+      <div class="brand-title">Gestione Compensi &amp; Inventario</div>
+      <div class="brand-sub">
+        <span id="syncDot" class="sync-dot" title="Stato Cloud"></span>
+        <span id="tabSubtitle">Nuova Installazione</span>
+      </div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Tema Chiaro/Scuro">☀️</button>
+    <button id="privacyToggleBtn" class="icon-btn" onclick="togglePrivacy()" title="Nascondi/Mostra importi">👁️</button>
+    <div class="month-pill">MESE: <span id="headerMonthTotal">0,00 €</span></div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TAB 1: NUOVA INSTALLAZIONE -->
+  <section id="view-new">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title-upper">DATI INSTALLAZIONE</h2>
+        <button type="button" class="reset-link" onclick="resetInstallForm()">Azzera Campi</button>
+      </div>
+
+      <div class="two-col-inputs">
+        <div class="input-group">
+          <label class="input-label">Codice Cliente / Contratto *</label>
+          <input type="text" id="clientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Data Installazione</label>
+          <input type="date" id="installDateInput" class="input-field">
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label class="input-label">Note Installazione</label>
+        <textarea id="installNotesInput" class="textarea-field" placeholder="Eventuali dettagli extra sull'impianto..."></textarea>
+      </div>
+    </div>
+
+    <div class="card" id="kitConfigCard">
+      <div class="card-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h2 class="card-title-upper">TIPOLOGIA KIT</h2>
+          <span class="code-tag">199014</span>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:var(--muted);">Giacenza Kit: <span id="kitStockHeader" style="color:var(--text);">7</span></div>
+      </div>
+
+      <div id="kitGridContainer" class="kit-grid"></div>
+
+      <!-- Scelta SIM Obbligatoria per tutti i Kit -->
+      <div id="simSection" class="mok-box">
+        <label class="input-label">SIM Installata nella Centralina <span class="req-tag">* OBBLIGATORIA</span></label>
+        <div class="sim-row">
+          <button type="button" class="mok-btn" data-sim="sim_vodafone" onclick="selectSim('sim_vodafone')">
+            <span>Vodafone</span>
+            <span class="mok-btn-sub">Disp: <span id="simVodStock">4</span></span>
+          </button>
+          <button type="button" class="mok-btn" data-sim="sim_tim" onclick="selectSim('sim_tim')">
+            <span>TIM</span>
+            <span class="mok-btn-sub">Disp: <span id="simTimStock">4</span></span>
+          </button>
+          <button type="button" class="mok-btn" data-sim="sim_orange" onclick="selectSim('sim_orange')">
+            <span>Orange</span>
+            <span class="mok-btn-sub">Disp: <span id="simOraStock">4</span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scelta Colore MOK Obbligatoria quando Kit Premium selezionato -->
+      <div id="mokSection" class="mok-box hidden">
+        <label class="input-label">Colore MOK incluso nel Kit Premium <span class="req-tag">* OBBLIGATORIO</span></label>
+        <div class="mok-row">
+          <button type="button" class="mok-btn" data-mok="mok_n" onclick="selectMok('mok_n')">
+            <span>MOK Nero (134039)</span>
+            <span class="mok-btn-sub">Disp: <span id="mokNStock">8</span></span>
+          </button>
+          <button type="button" class="mok-btn" data-mok="mok_b" onclick="selectMok('mok_b')">
+            <span>MOK Bianco (134052)</span>
+            <span class="mok-btn-sub">Disp: <span id="mokBStock">0</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="deviceGroupsContainer"></div>
+  </section>
+
+  <!-- TAB 2: MANUTENZIONI -->
+  <section id="view-maint" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Nuova Manutenzione</h2>
+          <div class="card-sub">Struttura pronta per inserire il tuo elenco voci e tariffe</div>
+        </div>
+        <button type="button" class="reset-link" onclick="resetMaintForm()">Azzera Campi</button>
+      </div>
+
+      <div class="two-col-inputs">
+        <div class="input-group">
+          <label class="input-label">Codice Cliente / Contratto *</label>
+          <input type="text" id="maintClientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Data Manutenzione</label>
+          <input type="date" id="maintDateInput" class="input-field">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Voce / Tipologia Manutenzione</label>
+        <div id="maintPlaceholderBox" style="padding:12px; border-radius:12px; border:1px dashed var(--border); background:var(--card-inner); color:var(--muted); font-size:12.5px;">
+          Nessuna voce configurata al momento. Inviami il tuo foglio con le manutenzioni e i relativi compensi/scarichi magazzino così popoliamo questa sezione.
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label class="input-label">Note Manutenzione</label>
+        <textarea id="maintNotesInput" class="textarea-field" placeholder="Dettagli intervento, ricambi o segnalazioni..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Registro Manutenzioni</h2>
+          <div class="card-sub">Interventi salvati in locale e inclusi nel backup cloud</div>
+        </div>
+      </div>
+      <div id="maintHistoryListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STORICO MESE & CONTROLLO -->
+  <section id="view-history" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Storico Mese</h2>
+          <div class="card-sub">Filtra per mese o cerca per codice installazione</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="sec-btn" onclick="copyMonthReport()">📋 Copia</button>
+          <button class="sec-btn" onclick="exportMonthPDF()">📄 PDF</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Ricerca Codice Installazione</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="searchCodeInput" class="input-field" placeholder="Cerca codice contratto..." oninput="renderHistoryTab()">
+          <button class="sec-btn" onclick="clearSearch()" title="Pulisci">✕</button>
+        </div>
+      </div>
+
+      <div id="monthSelectorRow" class="input-group" style="margin-bottom:0;">
+        <label class="input-label">Mese di Riferimento</label>
+        <select id="historyMonthSelect" class="select-field" onchange="renderHistoryTab()"></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Controllo Calcoli Prospetto (PDF)</h2>
+          <div class="card-sub">Confronta contratto per contratto e totale con il PDF ricevuto</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label class="primary-btn" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          📂 Carica PDF Prospetto
+          <input type="file" id="companyPdfInput" accept="application/pdf" class="hidden" onchange="handleCompanyPdf(event)">
+        </label>
+        <span id="pdfFileName" class="card-sub">Nessun file caricato</span>
+      </div>
+      <div id="reconciliationResult"></div>
+    </div>
+
+    <div id="historyListContainer"></div>
+  </section>
+
+  <!-- TAB 4: INVENTARIO & CLOUD -->
+  <section id="view-inventory" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Inventario</h2>
+          <div class="card-sub">Tocca Un Numero Per Modificare Manualmente</div>
+        </div>
+        <button class="primary-btn green" style="padding:8px 14px; font-size:12.5px;" onclick="copyInventoryText()">📋 Copia Inventario</button>
+      </div>
+
+      <div class="quick-box">
+        <div class="quick-header">
+          <span>CARICO RAPIDO</span>
+          <span>Cartoni Standard</span>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="carton-btn" onclick="stageCarton('kit', 4)">
+            <span class="carton-label">+4 Kit</span>
+            <span class="carton-pill">+4</span>
+          </button>
+          <button type="button" class="carton-btn" onclick="stageCarton('shock', 60)">
+            <span class="carton-label">+60 Shock</span>
+            <span class="carton-pill">+60</span>
+          </button>
+          <button type="button" class="carton-btn" onclick="stageCarton('foto', 10)">
+            <span class="carton-label">+10 Fotocamere</span>
+            <span class="carton-pill">+10</span>
+          </button>
+          <button type="button" class="carton-btn" onclick="stageCartonZV()">
+            <span class="carton-label">+8 ZeroVision (El+Can)</span>
+            <span class="carton-pill">+8</span>
+          </button>
+          <button type="button" class="carton-btn" onclick="stageCarton('cam_xl', 8)">
+            <span class="carton-label">+8 Arlo XL</span>
+            <span class="carton-pill">+8</span>
+          </button>
+          <button type="button" class="carton-btn" onclick="stageCarton('cam_wired', 8)">
+            <span class="carton-label">+8 Arlo Wired</span>
+            <span class="carton-pill">+8</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="inventoryListContainer"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Backup Cloud Google &amp; Profilo</h2>
+          <div class="card-sub">Salvataggio locale + cloud immediato + snapshot automatico giornaliero</div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Profilo Dispositivo (separa i dati tra te e tuo suocero)</label>
+        <select id="profileSelect" class="select-field" onchange="switchProfile(this.value)">
+          <option value="mio">Profilo Personale (Mio)</option>
+          <option value="suocero">Profilo Suocero</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label class="input-label">URL Web App Google Apps Script (/exec) del proprio Foglio</label>
+        <input type="url" id="cloudUrlInput" class="input-field" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="primary-btn green" onclick="saveCloudUrl()">💾 Salva URL</button>
+        <button class="sec-btn" onclick="syncToCloud(true, true)">☁️ Backup Ora</button>
+        <button class="sec-btn" onclick="restoreFromCloud(true)">⬇️ Ripristina dal Cloud</button>
+        <button class="sec-btn" onclick="openAppsScriptModal()">🧩 Script Fogli</button>
+      </div>
+      <div id="cloudStatusText" class="card-sub" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Floating Bar: Nuova Installazione -->
+<div id="newFloatingBar" class="floating-bar">
+  <div class="floating-inner">
+    <div>
+      <div id="paidElementsBreakdown" class="pay-summary-sub">Totale Elementi Pagati: 4/10 A 11€</div>
+      <div class="pay-summary-label">Compenso Totale Installazione</div>
+      <div id="currentInstallPay" class="pay-summary-val">44,00 €</div>
+    </div>
+    <button type="button" class="primary-btn" onclick="openInstallConfirmModal()">✓ Salva Installazione</button>
+  </div>
+</div>
+
+<!-- Floating Bar: Bozza Inventario -->
+<div id="invFloatingBar" class="floating-bar hidden">
+  <div class="floating-inner">
+    <div>
+      <div class="pay-summary-label">Modifiche in sospeso</div>
+      <div id="dirtyCountLabel" class="pay-summary-val" style="color:var(--amber); font-size:16px;">0 articoli</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="sec-btn" onclick="discardInventoryDraft()">Annulla</button>
+      <button type="button" class="primary-btn amber" onclick="openInvConfirmModal()">Salva Modifiche</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button id="nav-new" class="nav-btn active" onclick="switchTab('new')">
+    <span class="nav-icon">＋</span>
+    <span>Installazioni</span>
+  </button>
+  <button id="nav-maint" class="nav-btn" onclick="switchTab('maint')">
+    <span class="nav-icon">🛠️</span>
+    <span>Manutenzioni</span>
+  </button>
+  <button id="nav-history" class="nav-btn" onclick="switchTab('history')">
+    <span class="nav-icon">📋</span>
+    <span>Storico</span>
+    <span id="navMonthBadge" class="nav-badge">0</span>
+  </button>
+  <button id="nav-inventory" class="nav-btn" onclick="switchTab('inventory')">
+    <span class="nav-icon">📦</span>
+    <span>Inventario</span>
+  </button>
+</nav>
+
+<!-- Modal Scelta Cilindro SmartLock (Obbligatoria) -->
+<div id="cylinderPickerModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong style="font-size:15px;">Seleziona Misura Cilindro <span class="req-tag">* OBBLIGATORIA</span></strong>
+      <button class="icon-btn" onclick="cancelPendingSmartlockAdd()" title="Annulla aggiunta SmartLock">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="card-sub" style="margin-bottom:8px;">La scelta del cilindro è obbligatoria per ogni SmartLock installata. Seleziona la misura utilizzata così verrà scaricata automaticamente dal magazzino.</div>
+      <div id="cylinderOptionsGrid" class="cyl-grid"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="sec-btn" onclick="cancelPendingSmartlockAdd()">Annulla SmartLock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Conferma Installazione -->
+<div id="installConfirmModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong style="font-size:15px;">Conferma Nuova Installazione</strong>
+      <button class="icon-btn" onclick="closeModal('installConfirmModal')">✕</button>
+    </div>
+    <div id="installConfirmBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button class="sec-btn" onclick="closeModal('installConfirmModal')">Modifica</button>
+      <button class="primary-btn green" onclick="commitInstallation()">✓ Conferma e Registra</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Conferma Inventario -->
+<div id="invConfirmModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong style="font-size:15px;">Conferma Modifiche Inventario</strong>
+      <button class="icon-btn" onclick="closeModal('invConfirmModal')">✕</button>
+    </div>
+    <div id="invConfirmBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button class="sec-btn" onclick="closeModal('invConfirmModal')">Indietro</button>
+      <button class="primary-btn green" onclick="commitInventoryDraft()">✓ Conferma e Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Codice Google Apps Script -->
+<div id="appsScriptModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong style="font-size:15px;">Codice Google Apps Script (con Backup Giornaliero)</strong>
+      <button class="icon-btn" onclick="closeModal('appsScriptModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="card-sub" style="margin-bottom:8px;">Incolla questo codice in <strong>Estensioni → Apps Script</strong> sul tuo Google Fogli (e poi fai lo stesso sul foglio di tuo suocero con il suo account/foglio), pubblica come <strong>Web App</strong> (<em>Esegui come: Me</em> · <em>Chi può accedere: Chiunque</em>) e incolla l'URL nell'app.</div>
+      <textarea id="appsScriptCodeArea" class="textarea-field" readonly style="min-height:220px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; line-height:1.4;"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="sec-btn" onclick="closeModal('appsScriptModal')">Chiudi</button>
+      <button class="primary-btn green" onclick="copyAppsScriptCode()">📋 Copia Codice</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const URL_PARAMS = new URLSearchParams(window.location.search);
+let ACTIVE_PROFILE = URL_PARAMS.get('profilo') || localStorage.getItem('vsr_active_profile') || 'mio';
+function getStorageKey() {
+  return ACTIVE_PROFILE === 'suocero' ? 'vsr_compensi_inv_suocero_v11' : 'vsr_compensi_inv_data_v11';
+}
+const LEGACY_KEYS = ['vsr_compensi_inv_data_v10', 'vsr_compensi_inv_data_v9', 'vsr_compensi_inv_data_v8', 'vsr_compensi_inv_data_v7', 'vsr_compensi_inv_data_v6', 'vsr_compensi_inv_data_v5', 'verisure_app_data_v5'];
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const KITS = [
+  { id: 'kit_vsr_home', name: 'Kit VSR Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_bus', name: 'Kit VSR Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_gc_home', name: 'Kit VSR GC Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_gc_bus', name: 'Kit VSR GC Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_prem_home', name: 'Premium Home', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
+  { id: 'kit_prem_bus', name: 'Premium Business', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
+  { id: 'kit_prem_gc_home', name: 'Premium GC Home', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
+  { id: 'kit_prem_gc_bus', name: 'Premium GC Business', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true }
+];
+
+const CYLINDER_IDS = [
+  'cil_30x30', 'cil_35x30', 'cil_40x30', 'cil_45x30', 'cil_50x30',
+  'cil_55x30', 'cil_60x30', 'cil_65x30', 'cil_70x30'
+];
+
+const ITEMS_CATALOG = [
+  { id: 'kit', code: '199014', name: 'Kit', group: 'Kit Base', paid: false, defaultQty: 7, hideInInstall: true },
+
+  { id: 'shock', code: '121295', name: 'Shock', group: 'Dispositivi & Sensori', paid: true, defaultQty: 63 },
+  { id: 'foto', code: '120213', name: 'Fotocamere', group: 'Dispositivi & Sensori', paid: true, defaultQty: 13 },
+  { id: 'aquila', code: '120221', name: 'Aquila', group: 'Dispositivi & Sensori', paid: true, defaultQty: 3 },
+  { id: 'aquila_new', code: '120264', name: 'Aquila Nuovo', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0 },
+  { id: 'zerovision', code: '135101/104', name: 'ZeroVision', group: 'Dispositivi & Sensori', paid: true, defaultQty: 9, isVirtualZV: true },
+  { id: 'mok_n', code: '134039', name: 'MOK N', group: 'Dispositivi & Sensori', paid: true, defaultQty: 8 },
+  { id: 'mok_b', code: '134052', name: 'MOK B', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0 },
+  { id: 'svk', code: '131179IT', name: 'SVK', group: 'Dispositivi & Sensori', paid: true, defaultQty: 2 },
+  { id: 'pulsante', code: '121770', name: 'Pulsante', group: 'Dispositivi & Sensori', paid: true, defaultQty: 9 },
+  { id: 'fumo', code: '121480', name: 'Rilevatore Fumo', group: 'Dispositivi & Sensori', paid: true, defaultQty: 2 },
+
+  { id: 'cam_xl', code: '322052', name: 'Cam Arlo XL', group: 'Telecamere & Video', paid: true, defaultQty: 4 },
+  { id: 'cam_wired', code: '322060', name: 'Cam Arlo Wired', group: 'Telecamere & Video', paid: true, defaultQty: 4 },
+  { id: 'doorbell', code: '323001', name: 'Doorbell', group: 'Telecamere & Video', paid: true, defaultQty: 2 },
+  { id: 'solar_old', code: '326600', name: 'Pannello Solare Vecchio', group: 'Telecamere & Video', paid: true, defaultQty: 2 },
+  { id: 'solar_new', code: '327600', name: 'Pannello Solare Nuovo', group: 'Telecamere & Video', paid: true, defaultQty: 2 },
+  { id: 'wifi_ext', code: '153184', name: 'WiFi Extender', group: 'Telecamere & Video', paid: true, defaultQty: 3 },
+
+  { id: 'smartlock', code: '131790', name: 'SmartLock', group: 'SmartLock & Cilindri', paid: true, defaultQty: 2 },
+  { id: 'cil_30x30', code: '131560', name: 'Cilindro 30x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_35x30', code: '131561', name: 'Cilindro 35x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_40x30', code: '131562', name: 'Cilindro 40x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_45x30', code: '131563', name: 'Cilindro 45x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_50x30', code: '131564', name: 'Cilindro 50x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_55x30', code: '131565', name: 'Cilindro 55x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_60x30', code: '131566', name: 'Cilindro 60x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_65x30', code: '131567', name: 'Cilindro 65x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+  { id: 'cil_70x30', code: '131568', name: 'Cilindro 70x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
+
+  { id: 'tel_rosso', code: '280785', name: 'Telecomando Rosso', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 2 },
+  { id: 'tel_grigio', code: '280786', name: 'Telecomando Grigio', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 2 },
+  { id: 'nfc_sticker', code: '131381', name: 'Stickers NFC Nuovo', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 15 },
+  { id: 'key_bianca', code: '131370', name: 'Chiave Bianca', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+  { id: 'key_nera', code: '131371', name: 'Chiave Nera', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+  { id: 'key_rossa', code: '131372', name: 'Chiave Rossa', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+  { id: 'key_blu', code: '131377', name: 'Chiave Blu', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+  { id: 'key_verde', code: '131373', name: 'Chiave Verde', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+  { id: 'key_rosa', code: '131375', name: 'Chiave Rosa', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+  { id: 'key_turchese', code: '131376', name: 'Chiave Turchese', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
+
+  { id: 'zv_el', code: '135101', name: 'Elettronica ZeroVision', group: 'Componenti Interni & SIM', paid: false, defaultQty: 9, hideInInstall: true },
+  { id: 'zv_can', code: '135104', name: 'Chimico / Cannula ZV', group: 'Componenti Interni & SIM', paid: false, defaultQty: 9, hideInInstall: true },
+  { id: 'porta_bat_aquila', code: '120236', name: 'Porta Batterie Aquila', group: 'Componenti Interni & SIM', paid: false, defaultQty: 0, hideInInstall: true },
+  { id: 'sim_vodafone', code: '203107', name: 'SIM Vodafone', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
+  { id: 'sim_tim', code: '203111', name: 'SIM TIM', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
+  { id: 'sim_orange', code: '203117', name: 'SIM Orange', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
+
+  { id: 'bat_centr', code: '205086', name: 'Batteria Centralina (Verde)', group: 'Batterie', paid: false, defaultQty: 4 },
+  { id: 'bat_aaa', code: '205036', name: 'Ministilo AAA', group: 'Batterie', paid: false, defaultQty: 0 },
+  { id: 'bat_tel', code: '7008', name: 'Batteria Telecomando', group: 'Batterie', paid: false, defaultQty: 0 },
+  { id: 'bat_aa', code: '7014', name: 'Stilo AA', group: 'Batterie', paid: false, defaultQty: 0 },
+  { id: 'bat_sl', code: '7002', name: 'Batteria SmartLock (CR123)', group: 'Batterie', paid: false, defaultQty: 0 },
+  { id: 'bat_mok', code: '205114', name: 'Batteria MOK Litio (Ministilo)', group: 'Batterie', paid: false, defaultQty: 0 },
+  { id: 'bat_aquila', code: '205112', name: 'Batterie Stilo Litio Aquila', group: 'Batterie', paid: false, defaultQty: 0 }
+];
+
+const SIM_LABELS = {
+  sim_vodafone: 'SIM Vodafone',
+  sim_tim: 'SIM TIM',
+  sim_orange: 'SIM Orange'
+};
+
+let appState = {
+  inventory: {},
+  installations: [],
+  maintenances: [],
+  privacyMode: false,
+  lightTheme: false,
+  cloudUrl: '',
+  lastDailyBackupDate: ''
+};
+
+let currentTab = 'new';
+let selectedKitId = 'kit_vsr_home';
+let selectedMok = '';
+let selectedSim = '';
+let currentSelection = {};
+let smartlockCylinderHistory = [];
+let inventoryDraft = {};
+
+function buildDefaultInventory() {
+  const inv = {};
+  ITEMS_CATALOG.forEach(item => {
+    if (!item.isVirtualZV) {
+      inv[item.id] = item.defaultQty;
+    }
+  });
+  return inv;
+}
+
+function loadState() {
+  let raw = localStorage.getItem(getStorageKey());
+  if (!raw && ACTIVE_PROFILE === 'mio') {
+    for (const k of LEGACY_KEYS) {
+      const legacy = localStorage.getItem(k);
+      if (legacy) { raw = legacy; break; }
+    }
+  }
+  const defInv = buildDefaultInventory();
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      const merged = { ...defInv, ...(parsed.inventory || {}) };
+      delete merged.spacer_5;
+      delete merged.spacer_10;
+      appState.inventory = merged;
+      appState.installations = Array.isArray(parsed.installations) ? parsed.installations : [];
+      appState.maintenances = Array.isArray(parsed.maintenances) ? parsed.maintenances : [];
+      appState.privacyMode = !!parsed.privacyMode;
+      appState.lightTheme = !!parsed.lightTheme;
+      appState.cloudUrl = parsed.cloudUrl || '';
+      appState.lastDailyBackupDate = parsed.lastDailyBackupDate || '';
+    } catch (e) {
+      appState.inventory = defInv;
+    }
+  } else {
+    appState.inventory = defInv;
+    appState.installations = [];
+    appState.maintenances = [];
+    appState.cloudUrl = '';
+    appState.lastDailyBackupDate = '';
+  }
+}
+
+function switchProfile(prof) {
+  ACTIVE_PROFILE = prof === 'suocero' ? 'suocero' : 'mio';
+  localStorage.setItem('vsr_active_profile', ACTIVE_PROFILE);
+  inventoryDraft = {};
+  loadState();
+  renderAll();
+  showToast(ACTIVE_PROFILE === 'suocero' ? 'Passato a Profilo Suocero' : 'Passato a Profilo Personale');
+  if (appState.cloudUrl) restoreFromCloud(false);
+}
+
+function saveStateLocal() {
+  try {
+    localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+function formatEuro(val) {
+  if (appState.privacyMode) return '••••• €';
+  return Number(val || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+function formatEuroPlain(val) {
+  return Number(val || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+function computeCompensation(paidElements) {
+  if (paidElements <= 0) return 0;
+  if (paidElements <= 10) return paidElements * 11;
+  return (10 * 11) + ((paidElements - 10) * 5);
+}
+
+function togglePrivacy() {
+  appState.privacyMode = !appState.privacyMode;
+  saveStateLocal();
+  updateTopToggles();
+  renderAll();
+}
+
+function toggleTheme() {
+  appState.lightTheme = !appState.lightTheme;
+  saveStateLocal();
+  updateTopToggles();
+}
+
+function updateTopToggles() {
+  document.body.classList.toggle('light-theme', appState.lightTheme);
+  document.getElementById('themeToggleBtn').textContent = appState.lightTheme ? '🌙' : '☀️';
+  document.getElementById('privacyToggleBtn').textContent = appState.privacyMode ? '🙈' : '👁️';
+}
+
+function setTodayDateInput() {
+  const el = document.getElementById('installDateInput');
+  if (!el.value) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    el.value = `${yyyy}-${mm}-${dd}`;
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['new', 'maint', 'history', 'inventory'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  const titles = { new: 'Nuova Installazione', maint: 'Manutenzioni', history: 'Storico Mese', inventory: 'Inventario' };
+  document.getElementById('tabSubtitle').textContent = titles[tab];
+  updateFloatingBars();
+  if (tab === 'maint') renderMaintTab();
+  if (tab === 'history') renderHistoryTab();
+  if (tab === 'inventory') renderInventoryTab();
+}
+
+function updateFloatingBars() {
+  document.getElementById('newFloatingBar').classList.toggle('hidden', currentTab !== 'new');
+  const dirtyKeys = Object.keys(inventoryDraft);
+  document.getElementById('invFloatingBar').classList.toggle('hidden', currentTab !== 'inventory' || dirtyKeys.length === 0);
+  document.getElementById('dirtyCountLabel').textContent = dirtyKeys.length + (dirtyKeys.length === 1 ? ' articolo' : ' articoli');
+}
+
+function selectKit(kitId) {
+  selectedKitId = kitId;
+  const kit = getSelectedKit();
+  if (!kit.isPremium) selectedMok = '';
+  if (!kit.usesKitBox) selectedSim = '';
+  renderNewTab();
+  renderMaintTab();
+}
+
+function selectMok(mokId) {
+  selectedMok = mokId;
+  renderNewTab();
+  renderMaintTab();
+}
+
+function selectSim(simId) {
+  selectedSim = simId;
+  renderNewTab();
+  renderMaintTab();
+}
+
+function getSelectedKit() {
+  return KITS.find(k => k.id === selectedKitId) || KITS[0];
+}
+
+function resetInstallForm() {
+  document.getElementById('clientCodeInput').value = '';
+  document.getElementById('installNotesInput').value = '';
+  selectedKitId = 'kit_vsr_home';
+  selectedMok = '';
+  selectedSim = '';
+  currentSelection = {};
+  smartlockCylinderHistory = [];
+  setTodayDateInput();
+  renderNewTab();
+  renderMaintTab();
+  showToast('Campi azzerati');
+}
+
+function openCylinderPickerModal() {
+  const grid = document.getElementById('cylinderOptionsGrid');
+  grid.innerHTML = CYLINDER_IDS.map(cid => {
+    const item = ITEMS_CATALOG.find(i => i.id === cid);
+    const alreadySelected = currentSelection[cid] || 0;
+    const avail = (appState.inventory[cid] || 0) - alreadySelected;
+    const sizeLabel = item.name.replace('Cilindro ', '');
+    return `
+      <button type="button" class="cyl-option ${alreadySelected > 0 ? 'picked' : ''}" onclick="pickCylinderForSmartlock('${cid}')">
+        <span class="cyl-option-title">Cilindro ${sizeLabel}</span>
+        <span class="cyl-option-sub">
+          <span>Cod. ${item.code}</span>
+          <span style="color:${avail > 0 ? 'var(--green)' : 'var(--accent)'}; font-weight:700;">Disp: ${avail}</span>
+        </span>
+      </button>
+    `;
+  }).join('');
+  document.getElementById('cylinderPickerModal').classList.add('open');
+}
+
+function pickCylinderForSmartlock(cylId) {
+  currentSelection[cylId] = (currentSelection[cylId] || 0) + 1;
+  smartlockCylinderHistory.push(cylId);
+  closeModal('cylinderPickerModal');
+  const item = ITEMS_CATALOG.find(i => i.id === cylId);
+  renderNewTab();
+  renderMaintTab();
+  showToast(`Aggiunto ${item ? item.name : cylId}`);
+}
+
+function cancelPendingSmartlockAdd() {
+  if ((currentSelection.smartlock || 0) > 0) {
+    currentSelection.smartlock -= 1;
+    if (currentSelection.smartlock <= 0) delete currentSelection.smartlock;
+  }
+  closeModal('cylinderPickerModal');
+  renderNewTab();
+  renderMaintTab();
+  showToast('Aggiunta SmartLock annullata');
+}
+
+function changeItemSel(itemId, delta) {
+  const cur = currentSelection[itemId] || 0;
+  const next = Math.max(0, cur + delta);
+  if (next === cur) return;
+
+  if (next === 0) delete currentSelection[itemId];
+  else currentSelection[itemId] = next;
+
+  if (itemId === 'smartlock') {
+    if (delta > 0) {
+      renderNewTab();
+      renderMaintTab();
+      openCylinderPickerModal();
+      return;
+    } else if (delta < 0 && smartlockCylinderHistory.length > 0) {
+      const lastCyl = smartlockCylinderHistory.pop();
+      if (lastCyl && currentSelection[lastCyl]) {
+        currentSelection[lastCyl] -= 1;
+        if (currentSelection[lastCyl] <= 0) delete currentSelection[lastCyl];
+      }
+    }
+  }
+
+  renderNewTab();
+  renderMaintTab();
+}
+
+function applyBatteryRulesForDevice(deviceId, qty, addDeduct) {
+  if (!qty || qty <= 0) return;
+  switch (deviceId) {
+    case 'shock':
+    case 'pulsante':
+      addDeduct('bat_aaa', 2 * qty);
+      break;
+    case 'foto':
+    case 'svk':
+      addDeduct('bat_aa', 6 * qty);
+      break;
+    case 'zerovision':
+      addDeduct('bat_aa', 4 * qty);
+      break;
+    case 'mok_n':
+    case 'mok_b':
+      addDeduct('bat_mok', 2 * qty);
+      break;
+    case 'aquila':
+    case 'aquila_new':
+      addDeduct('bat_aquila', 6 * qty);
+      break;
+    case 'smartlock':
+      addDeduct('bat_sl', 4 * qty);
+      break;
+    case 'tel_rosso':
+    case 'tel_grigio':
+      addDeduct('bat_tel', 1 * qty);
+      break;
+    case 'fumo':
+      break;
+  }
+}
+
+function calculateCurrentInstall() {
+  const kit = getSelectedKit();
+  let paidElements = kit.paidCount;
+  const selectedDevices = [];
+
+  ITEMS_CATALOG.forEach(item => {
+    const isSelectedCyl = CYLINDER_IDS.includes(item.id);
+    if (item.hideInInstall && !isSelectedCyl) return;
+    const qty = currentSelection[item.id] || 0;
+    if (qty > 0) {
+      if (item.paid) paidElements += qty;
+      selectedDevices.push({ ...item, qty });
+    }
+  });
+
+  const stockDeductions = {};
+  const addDeduct = (id, q) => {
+    if (!q) return;
+    stockDeductions[id] = (stockDeductions[id] || 0) + q;
+  };
+
+  if (kit.usesKitBox) {
+    addDeduct('kit', 1);
+    if (selectedSim) {
+      addDeduct(selectedSim, 1);
+    }
+
+    addDeduct('shock', 1);
+    applyBatteryRulesForDevice('shock', 1, addDeduct);
+
+    addDeduct('foto', 1);
+    applyBatteryRulesForDevice('foto', 1, addDeduct);
+
+    if (kit.isPremium) {
+      addDeduct('zv_el', 1);
+      addDeduct('zv_can', 1);
+      applyBatteryRulesForDevice('zerovision', 1, addDeduct);
+
+      addDeduct('nfc_sticker', 3);
+
+      if (selectedMok === 'mok_n' || selectedMok === 'mok_b') {
+        addDeduct(selectedMok, 1);
+        applyBatteryRulesForDevice(selectedMok, 1, addDeduct);
+      }
+    }
+  }
+
+  selectedDevices.forEach(d => {
+    if (d.id === 'zerovision') {
+      addDeduct('zv_el', d.qty);
+      addDeduct('zv_can', d.qty);
+    } else if (d.id === 'aquila' || d.id === 'aquila_new') {
+      addDeduct(d.id, d.qty);
+      addDeduct('porta_bat_aquila', d.qty);
+    } else {
+      addDeduct(d.id, d.qty);
+    }
+    applyBatteryRulesForDevice(d.id, d.qty, addDeduct);
+  });
+
+  const totalPay = computeCompensation(paidElements);
+  return { kit, paidElements, totalPay, selectedDevices, stockDeductions };
+}
+
+function renderKitCards() {
+  const container = document.getElementById('kitGridContainer');
+  container.innerHTML = KITS.map(k => {
+    const isActive = k.id === selectedKitId;
+    const badgeText = k.usesKitBox
+      ? `${k.paidCount} Elem. • ${appState.privacyMode ? '••€' : k.baseEuro + '€'}`
+      : 'Solo dispositivi selezionati';
+    return `
+      <div class="kit-card ${isActive ? 'active' : ''} ${k.fullSpan ? 'full-span' : ''}" onclick="selectKit('${k.id}')">
+        <div class="kit-card-top">
+          <div class="kit-card-name">${k.name}</div>
+          <div class="radio-circle"></div>
+        </div>
+        <div class="kit-pill-badge ${k.isPremium ? 'premium' : ''}">${badgeText}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderNewTab() {
+  const kit = getSelectedKit();
+  document.getElementById('kitStockHeader').textContent = appState.inventory.kit || 0;
+  renderKitCards();
+
+  const simSec = document.getElementById('simSection');
+  simSec.classList.toggle('hidden', !kit.usesKitBox);
+  if (kit.usesKitBox) {
+    simSec.classList.toggle('missing-choice', !selectedSim);
+    document.getElementById('simVodStock').textContent = appState.inventory.sim_vodafone || 0;
+    document.getElementById('simTimStock').textContent = appState.inventory.sim_tim || 0;
+    document.getElementById('simOraStock').textContent = appState.inventory.sim_orange || 0;
+    document.querySelectorAll('[data-sim]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sim === selectedSim);
+    });
+  }
+
+  const mokSec = document.getElementById('mokSection');
+  mokSec.classList.toggle('hidden', !kit.isPremium);
+  if (kit.isPremium) {
+    mokSec.classList.toggle('missing-choice', !selectedMok);
+    document.getElementById('mokNStock').textContent = appState.inventory.mok_n || 0;
+    document.getElementById('mokBStock').textContent = appState.inventory.mok_b || 0;
+    document.querySelectorAll('[data-mok]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mok === selectedMok);
+    });
+  }
+
+  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM', 'Batterie'];
+  const container = document.getElementById('deviceGroupsContainer');
+  let html = '';
+
+  groups.forEach(grp => {
+    const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
+    if (!items.length) return;
+    html += `<div class="section-label">${grp}</div><div class="grid-2">`;
+    items.forEach(item => {
+      const qty = currentSelection[item.id] || 0;
+      let stockText = '';
+      if (item.isVirtualZV) {
+        stockText = `Disp: El: ${appState.inventory.zv_el || 0} | Can: ${appState.inventory.zv_can || 0}`;
+      } else if (item.id === 'aquila' || item.id === 'aquila_new') {
+        stockText = `Disp: ${appState.inventory[item.id] || 0} (PortaBat: ${appState.inventory.porta_bat_aquila || 0})`;
+      } else {
+        stockText = `Disp: ${appState.inventory[item.id] || 0}`;
+      }
+      html += `
+        <div class="item-tile ${qty > 0 ? 'selected' : ''}">
+          <div>
+            <div class="tile-top">
+              <div class="tile-name">${item.name}</div>
+              <span class="rate-badge ${item.paid ? '' : 'zero'}">${item.paid ? '11€/5€' : '0€'}</span>
+            </div>
+            <div class="tile-meta">
+              <span class="code-tag">${item.code}</span>
+              <span>${stockText}</span>
+            </div>
+            ${item.id === 'smartlock' && qty > 0 ? (() => {
+              const pickedCyls = CYLINDER_IDS
+                .filter(cid => (currentSelection[cid] || 0) > 0)
+                .map(cid => {
+                  const cObj = ITEMS_CATALOG.find(i => i.id === cid);
+                  return `${currentSelection[cid]}× ${cObj ? cObj.name.replace('Cilindro ', 'Cil. ') : cid}`;
+                });
+              return pickedCyls.length
+                ? `<div style="margin-top:5px; font-size:11px; font-weight:700; color:var(--green);">🔑 ${pickedCyls.join(', ')}</div>`
+                : `<div style="margin-top:5px; font-size:11px; font-weight:600; color:var(--muted);">🔑 Nessun cilindro</div>`;
+            })() : ''}
+          </div>
+          <div class="tile-stepper">
+            <button type="button" class="round-btn" onclick="changeItemSel('${item.id}', -1)">−</button>
+            <span class="step-val">${qty}</span>
+            <button type="button" class="round-btn plus" onclick="changeItemSel('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+
+  const calc = calculateCurrentInstall();
+  const extra5 = Math.max(0, calc.paidElements - 10);
+  document.getElementById('paidElementsBreakdown').textContent =
+    `Totale Elementi Pagati: ${calc.paidElements}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
+  document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
+}
+
+function openInstallConfirmModal() {
+  const code = document.getElementById('clientCodeInput').value.trim();
+  if (!code) {
+    showToast('⚠️ Inserisci il Codice Cliente / Contratto');
+    document.getElementById('clientCodeInput').focus();
+    return;
+  }
+
+  const calc = calculateCurrentInstall();
+  if (calc.paidElements === 0 && calc.selectedDevices.length === 0) {
+    showToast('⚠️ Seleziona almeno un kit o un dispositivo');
+    return;
+  }
+
+  if (calc.kit.usesKitBox && !selectedSim) {
+    showToast('⚠️ Seleziona obbligatoriamente la SIM installata (Vodafone, TIM o Orange)');
+    document.getElementById('simSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  if (calc.kit.isPremium && !selectedMok) {
+    showToast('⚠️ Seleziona obbligatoriamente il colore del MOK (Nero o Bianco)');
+    document.getElementById('mokSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const slQty = currentSelection.smartlock || 0;
+  const totalCylQty = CYLINDER_IDS.reduce((s, cid) => s + (currentSelection[cid] || 0), 0);
+  if (slQty > 0 && totalCylQty < slQty) {
+    showToast('⚠️ Seleziona obbligatoriamente la misura del cilindro per la SmartLock');
+    openCylinderPickerModal();
+    return;
+  }
+
+  const notes = document.getElementById('installNotesInput').value.trim();
+  const rawDate = document.getElementById('installDateInput').value;
+  const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : new Date().toLocaleDateString('it-IT');
+  const simLabel = SIM_LABELS[selectedSim] || '-';
+  const mokLabel = calc.kit.isPremium
+    ? (selectedMok === 'mok_b' ? 'MOK Bianco (incluso nel Premium)' : 'MOK Nero (incluso nel Premium)')
+    : 'Non incluso nel Kit VSR base';
+
+  let deductHtml = '';
+  Object.entries(calc.stockDeductions).forEach(([id, q]) => {
+    const item = ITEMS_CATALOG.find(i => i.id === id);
+    const cur = appState.inventory[id] || 0;
+    const next = cur - q;
+    deductHtml += `
+      <div class="confirm-line">
+        <div>
+          <strong>${item ? item.name : id}</strong>
+          <div style="font-size:11px; color:var(--muted);">Cod. ${item ? item.code : '-'} · Scarico: -${q}</div>
+        </div>
+        <div style="text-align:right; font-weight:700; color:${next < 0 ? 'var(--accent)' : 'var(--text)'};">
+          ${cur} → ${next}
+        </div>
+      </div>
+    `;
+  });
+
+  const devList = calc.selectedDevices.length
+    ? calc.selectedDevices.map(d => `${d.qty}× ${d.name}`).join(', ')
+    : 'Nessun dispositivo aggiuntivo';
+
+  document.getElementById('installConfirmBody').innerHTML = `
+    <div class="confirm-line"><span>Codice Contratto</span><strong>${escapeHtml(code)}</strong></div>
+    <div class="confirm-line"><span>Data Installazione</span><strong>${escapeHtml(formattedDate)}</strong></div>
+    <div class="confirm-line"><span>Tipologia Kit</span><strong>${escapeHtml(calc.kit.name)}</strong></div>
+    <div class="confirm-line"><span>SIM Centralina</span><strong>${escapeHtml(simLabel)}</strong></div>
+    <div class="confirm-line"><span>MOK Kit</span><strong>${mokLabel}</strong></div>
+    <div class="confirm-line"><span>Elementi Pagati</span><strong>${calc.paidElements} elem.</strong></div>
+    <div class="confirm-line"><span>Compenso Totale</span><strong style="color:var(--green); font-size:16px;">${formatEuro(calc.totalPay)}</strong></div>
+    <div style="margin-top:10px;">
+      <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Dispositivi Selezionati</div>
+      <div style="margin-top:3px;">${escapeHtml(devList)}</div>
+    </div>
+    ${notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(notes)}</div>` : ''}
+    <div style="margin-top:12px; font-size:11px; color:var(--amber); font-weight:700; text-transform:uppercase;">Scarico Magazzino Previsto (incluse SIM e batterie)</div>
+    ${deductHtml}
+  `;
+  document.getElementById('installConfirmModal').classList.add('open');
+}
+
+function commitInstallation() {
+  const code = document.getElementById('clientCodeInput').value.trim();
+  const notes = document.getElementById('installNotesInput').value.trim();
+  const calc = calculateCurrentInstall();
+
+  const rawDate = document.getElementById('installDateInput').value;
+  const now = new Date();
+  let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let dateStr = now.toLocaleDateString('it-IT');
+  if (rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    monthKey = rawDate.slice(0, 7);
+    dateStr = rawDate.split('-').reverse().join('/');
+  }
+
+  Object.entries(calc.stockDeductions).forEach(([id, q]) => {
+    appState.inventory[id] = (appState.inventory[id] || 0) - q;
+  });
+
+  const simName = calc.kit.usesKitBox && selectedSim ? (SIM_LABELS[selectedSim] || '') : '';
+  const mokName = calc.kit.isPremium ? (selectedMok === 'mok_b' ? 'MOK Bianco' : 'MOK Nero') : '';
+  const summaryParts = [calc.kit.name];
+  if (simName) summaryParts.push(simName);
+  if (mokName) summaryParts.push(mokName);
+  calc.selectedDevices.forEach(d => summaryParts.push(`${d.qty}x ${d.name}`));
+  if (notes) summaryParts.push(`Note: ${notes}`);
+
+  appState.installations.unshift({
+    id: Date.now(),
+    monthKey,
+    dateStr,
+    clientCode: code,
+    kitId: calc.kit.id,
+    kitName: calc.kit.name,
+    simName,
+    mokColor: mokName,
+    devices: calc.selectedDevices.map(d => ({ id: d.id, code: d.code, name: d.name, qty: d.qty, paid: d.paid })),
+    stockDeductions: calc.stockDeductions,
+    paidElements: calc.paidElements,
+    totalPay: calc.totalPay,
+    notes,
+    summaryText: summaryParts.join(' | ')
+  });
+
+  saveStateLocal();
+  closeModal('installConfirmModal');
+
+  document.getElementById('clientCodeInput').value = '';
+  document.getElementById('installNotesInput').value = '';
+  selectedSim = '';
+  selectedMok = '';
+  currentSelection = {};
+  smartlockCylinderHistory = [];
+  renderAll();
+  showToast('Installazione registrata e inventario aggiornato');
+  syncToCloud(false);
+}
+
+function deleteInstallation(id) {
+  const idx = appState.installations.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  const inst = appState.installations[idx];
+  if (!confirm(`Eliminare l'installazione ${inst.clientCode} e ripristinare i materiali in inventario?`)) return;
+
+  if (inst.stockDeductions) {
+    Object.entries(inst.stockDeductions).forEach(([itemId, q]) => {
+      appState.inventory[itemId] = (appState.inventory[itemId] || 0) + q;
+    });
+  }
+  appState.installations.splice(idx, 1);
+  saveStateLocal();
+  renderAll();
+  showToast('Installazione eliminata e giacenze ripristinate');
+  syncToCloud(false);
+}
+
+/* INVENTORY DRAFT & CONFIRMATION */
+function getEffectiveQty(id) {
+  return Object.prototype.hasOwnProperty.call(inventoryDraft, id)
+    ? inventoryDraft[id]
+    : (appState.inventory[id] || 0);
+}
+
+function setDraftQty(id, newVal) {
+  const clean = Math.max(0, parseInt(newVal, 10) || 0);
+  const orig = appState.inventory[id] || 0;
+  if (clean === orig) {
+    delete inventoryDraft[id];
+  } else {
+    inventoryDraft[id] = clean;
+  }
+  renderInventoryTab();
+}
+
+function stepDraftQty(id, delta) {
+  setDraftQty(id, getEffectiveQty(id) + delta);
+}
+
+function stageCarton(id, addQty) {
+  setDraftQty(id, getEffectiveQty(id) + addQty);
+  showToast(`+${addQty} aggiunto in bozza (premi Salva Modifiche)`);
+}
+
+function stageCartonZV() {
+  setDraftQty('zv_el', getEffectiveQty('zv_el') + 8);
+  setDraftQty('zv_can', getEffectiveQty('zv_can') + 8);
+  showToast('+8 Elettronica +8 Cannula ZV in bozza');
+}
+
+function discardInventoryDraft() {
+  inventoryDraft = {};
+  renderInventoryTab();
+  showToast('Modifiche annullate');
+}
+
+function openInvConfirmModal() {
+  const keys = Object.keys(inventoryDraft);
+  if (!keys.length) return;
+  let html = '';
+  keys.forEach(id => {
+    const item = ITEMS_CATALOG.find(i => i.id === id);
+    const oldVal = appState.inventory[id] || 0;
+    const newVal = inventoryDraft[id];
+    const diff = newVal - oldVal;
+    const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+    html += `
+      <div class="confirm-line">
+        <div>
+          <strong>${item ? item.name : id}</strong>
+          <div style="font-size:11px; color:var(--muted);">Cod. ${item ? item.code : '-'}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:800;">${oldVal} → ${newVal}</div>
+          <div style="font-size:11px; font-weight:700; color:${diff > 0 ? 'var(--green)' : 'var(--accent)'};">${diffStr} pz</div>
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById('invConfirmBody').innerHTML = html;
+  document.getElementById('invConfirmModal').classList.add('open');
+}
+
+function commitInventoryDraft() {
+  Object.entries(inventoryDraft).forEach(([id, val]) => {
+    appState.inventory[id] = val;
+  });
+  inventoryDraft = {};
+  saveStateLocal();
+  closeModal('invConfirmModal');
+  renderAll();
+  showToast('Inventario aggiornato e salvato');
+  syncToCloud(false);
+}
+
+function renderInventoryTab() {
+  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM', 'Batterie'];
+  let html = '';
+  groups.forEach(grp => {
+    const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV);
+    if (!items.length) return;
+    html += `<div class="section-label">${grp}</div>`;
+    items.forEach(item => {
+      const orig = appState.inventory[item.id] || 0;
+      const eff = getEffectiveQty(item.id);
+      const isDirty = Object.prototype.hasOwnProperty.call(inventoryDraft, item.id);
+      const diff = eff - orig;
+      html += `
+        <div class="inv-row ${isDirty ? 'dirty' : ''}">
+          <div class="inv-info">
+            <div class="inv-name">${item.name}</div>
+            <div class="inv-sub">
+              <span class="code-tag">Cod. ${item.code}</span>
+              ${isDirty ? `<span class="delta-badge">${diff > 0 ? '+' + diff : diff} (Era ${orig})</span>` : ''}
+            </div>
+          </div>
+          <div class="inv-controls">
+            <button type="button" class="round-btn" onclick="stepDraftQty('${item.id}', -1)">−</button>
+            <input type="number" class="inv-num-input" value="${eff}" inputmode="numeric" onchange="setDraftQty('${item.id}', this.value)">
+            <button type="button" class="round-btn plus" onclick="stepDraftQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    });
+  });
+  document.getElementById('inventoryListContainer').innerHTML = html;
+  const profSel = document.getElementById('profileSelect');
+  if (profSel) profSel.value = ACTIVE_PROFILE;
+  document.getElementById('cloudUrlInput').value = appState.cloudUrl || '';
+  updateFloatingBars();
+}
+
+function copyInventoryText() {
+  const lines = [`INVENTARIO MAGAZZINO (${new Date().toLocaleDateString('it-IT')})`, ''];
+  ITEMS_CATALOG.forEach(item => {
+    if (item.isVirtualZV) return;
+    const q = appState.inventory[item.id] || 0;
+    if (q > 0) {
+      lines.push(`• [${item.code}] ${item.name}: ${q}`);
+    }
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Inventario copiato negli appunti'));
+}
+
+/* HISTORY, SEARCH, PDF EXPORT & RECONCILIATION */
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatMonthLabel(mk) {
+  const [y, m] = mk.split('-');
+  const months = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+  return `${months[parseInt(m, 10) - 1] || m} ${y}`;
+}
+
+function populateMonthSelector() {
+  const sel = document.getElementById('historyMonthSelect');
+  const prev = sel.value || getCurrentMonthKey();
+  const keys = new Set([getCurrentMonthKey()]);
+  appState.installations.forEach(i => { if (i.monthKey) keys.add(i.monthKey); });
+  const sorted = Array.from(keys).sort().reverse();
+  sel.innerHTML = sorted.map(k => `<option value="${k}">${formatMonthLabel(k)}</option>`).join('');
+  if (sorted.includes(prev)) sel.value = prev;
+}
+
+function clearSearch() {
+  document.getElementById('searchCodeInput').value = '';
+  renderHistoryTab();
+}
+
+function renderHistoryTab() {
+  populateMonthSelector();
+  const query = document.getElementById('searchCodeInput').value.trim().toLowerCase();
+  const selectedMonth = document.getElementById('historyMonthSelect').value;
+  document.getElementById('monthSelectorRow').classList.toggle('hidden', query.length > 0);
+
+  const list = query
+    ? appState.installations.filter(i => (i.clientCode || '').toLowerCase().includes(query))
+    : appState.installations.filter(i => i.monthKey === selectedMonth);
+
+  const container = document.getElementById('historyListContainer');
+  if (!list.length) {
+    container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nessuna installazione trovata.</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(inst => {
+    const devTags = (inst.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
+    return `
+      <div class="hist-card">
+        <div class="hist-top">
+          <div>
+            <div class="hist-code">Contratto #${escapeHtml(inst.clientCode)}</div>
+            <div class="hist-date">${escapeHtml(inst.dateStr)} · ${inst.paidElements} elem. pagati</div>
+          </div>
+          <div>
+            <div class="hist-pay">${formatEuro(inst.totalPay)}</div>
+            <div style="text-align:right; margin-top:4px;">
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:#fca5a5;" onclick="deleteInstallation(${inst.id})">Elimina</button>
+            </div>
+          </div>
+        </div>
+        <div class="hist-tags">
+          <span class="tag kit">${escapeHtml(inst.kitName)}</span>
+          ${inst.simName ? `<span class="tag">${escapeHtml(inst.simName)}</span>` : ''}
+          ${inst.mokColor ? `<span class="tag">${escapeHtml(inst.mokColor)}</span>` : ''}
+          ${devTags}
+        </div>
+        ${inst.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(inst.notes)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function copyMonthReport() {
+  const mk = document.getElementById('historyMonthSelect').value;
+  const list = appState.installations.filter(i => i.monthKey === mk);
+  const tot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const lines = [`RENDICONTO COMPENSI - ${formatMonthLabel(mk).toUpperCase()}`, `Totale Installazioni: ${list.length}`, `Compenso Totale: ${formatEuroPlain(tot)}`, ''];
+  list.forEach(i => {
+    lines.push(`• #${i.clientCode} (${i.dateStr}) - ${i.kitName}${i.simName ? ' [' + i.simName + ']' : ''} [${i.paidElements} elem.] -> ${formatEuroPlain(i.totalPay)}`);
+    if (i.notes) lines.push(`  Note: ${i.notes}`);
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
+}
+
+function exportMonthPDF() {
+  if (!window.jspdf) {
+    showToast('Libreria PDF non ancora pronta');
+    return;
+  }
+  const mk = document.getElementById('historyMonthSelect').value;
+  const list = appState.installations.filter(i => i.monthKey === mk);
+  const tot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text(`Rendiconto Mensile Compensi - ${formatMonthLabel(mk)}`, 14, 18);
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text(`Generato il ${new Date().toLocaleDateString('it-IT')} · Installazioni: ${list.length} · Totale Compensi: ${formatEuroPlain(tot)}`, 14, 25);
+
+  const rows = list.map(i => [
+    i.dateStr,
+    i.clientCode,
+    i.kitName + (i.simName ? ` [${i.simName}]` : '') + (i.mokColor ? ` (${i.mokColor})` : ''),
+    (i.devices || []).map(d => `${d.qty}x ${d.name}`).join(', ') + (i.notes ? ` | Note: ${i.notes}` : ''),
+    String(i.paidElements),
+    formatEuroPlain(i.totalPay)
+  ]);
+
+  doc.autoTable({
+    startY: 31,
+    head: [['Data', 'Contratto', 'Kit / SIM', 'Dispositivi & Note', 'Elem.', 'Compenso']],
+    body: rows,
+    styles: { fontSize: 8, cellPadding: 2.5 },
+    headStyles: { fillColor: [225, 29, 46] }
+  });
+
+  doc.save(`Rendiconto_Compensi_${mk}.pdf`);
+  showToast('PDF scaricato');
+}
+
+/* PDF RECONCILIATION */
+async function handleCompanyPdf(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  document.getElementById('pdfFileName').textContent = file.name;
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    let fullText = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const strings = content.items.map(it => it.str);
+      fullText += strings.join(' ') + '\n';
+    }
+    parseAndComparePdf(fullText);
+  } catch (err) {
+    showToast('Errore nella lettura del PDF');
+  }
+}
+
+function parseItalianNumber(str) {
+  if (!str) return 0;
+  return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+}
+
+function parseAndComparePdf(text) {
+  const contractRegex = /\b(\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2})\b/g;
+  const pdfMap = {};
+  let match;
+  while ((match = contractRegex.exec(text)) !== null) {
+    const code = match[1];
+    const elems = parseInt(match[2], 10);
+    const amount = parseItalianNumber(match[3]);
+    pdfMap[code] = { code, elems, amount };
+  }
+
+  const totalMatch = text.match(/TOTALE\s+(\d{1,3}(?:\.\d{3})*,\d{2})/i);
+  const pdfContracts = Object.values(pdfMap);
+  const pdfTotal = totalMatch
+    ? parseItalianNumber(totalMatch[1])
+    : pdfContracts.reduce((s, c) => s + c.amount, 0);
+
+  const mk = document.getElementById('historyMonthSelect').value;
+  const appList = appState.installations.filter(i => i.monthKey === mk);
+  const appTotal = appList.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const diffTotal = appTotal - pdfTotal;
+
+  const appMap = {};
+  appList.forEach(i => { appMap[String(i.clientCode).trim()] = i; });
+
+  const allCodes = Array.from(new Set([...Object.keys(appMap), ...Object.keys(pdfMap)]));
+  let rowsHtml = '';
+
+  allCodes.forEach(code => {
+    const a = appMap[code];
+    const p = pdfMap[code];
+    if (a && p) {
+      const dPay = a.totalPay - p.amount;
+      const dEl = a.paidElements - p.elems;
+      const isOk = Math.abs(dPay) < 0.01;
+      rowsHtml += `
+        <div class="rec-row ${isOk ? 'ok' : 'diff'}">
+          <div style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>#${code} · ${isOk ? 'Quadrato' : 'Differenza'}</span>
+            <span>${isOk ? '0,00 €' : (dPay > 0 ? '+' : '') + formatEuro(dPay)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+            Tuo: ${a.paidElements} elem. (${formatEuro(a.totalPay)}) · PDF: ${p.elems} elem. (${formatEuro(p.amount)}) ${dEl !== 0 ? `[Δ ${dEl > 0 ? '+' + dEl : dEl} elem.]` : ''}
+          </div>
+        </div>
+      `;
+    } else if (a && !p) {
+      rowsHtml += `
+        <div class="rec-row miss">
+          <div style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>#${code} · Mancante nel PDF</span>
+            <span>+${formatEuro(a.totalPay)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">Registrato nell'app (${a.paidElements} elem.) ma assente dal prospetto</div>
+        </div>
+      `;
+    } else if (!a && p) {
+      rowsHtml += `
+        <div class="rec-row extra">
+          <div style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>#${code} · Solo nel PDF</span>
+            <span>-${formatEuro(p.amount)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">Presente nel PDF (${p.elems} elem.) ma non registrato nell'app</div>
+        </div>
+      `;
+    }
+  });
+
+  document.getElementById('reconciliationResult').innerHTML = `
+    <div class="rec-summary">
+      <div class="rec-box">
+        <div class="rec-box-lbl">Tuo App</div>
+        <div class="rec-box-val" style="color:var(--green);">${formatEuro(appTotal)}</div>
+      </div>
+      <div class="rec-box">
+        <div class="rec-box-lbl">Dichiarato PDF</div>
+        <div class="rec-box-val">${formatEuro(pdfTotal)}</div>
+      </div>
+      <div class="rec-box">
+        <div class="rec-box-lbl">Differenza</div>
+        <div class="rec-box-val" style="color:${Math.abs(diffTotal) < 0.01 ? 'var(--green)' : 'var(--amber)'};">
+          ${diffTotal > 0 ? '+' : ''}${formatEuro(diffTotal)}
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Rilevati ${pdfContracts.length} contratti nel PDF:</div>
+    ${rowsHtml || '<div class="card-sub">Nessun contratto abbinabile trovato nel documento.</div>'}
+  `;
+}
+
+/* CLOUD SYNC & AUTOMATIC DAILY BACKUP */
+function getTodayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function setSyncIndicator(status, text) {
+  const dot = document.getElementById('syncDot');
+  dot.className = 'sync-dot ' + (status || '');
+  if (text) document.getElementById('cloudStatusText').textContent = text;
+}
+
+function saveCloudUrl() {
+  const url = document.getElementById('cloudUrlInput').value.trim();
+  appState.cloudUrl = url;
+  saveStateLocal();
+  showToast('URL Cloud salvato');
+  if (url) syncToCloud(true, true);
+}
+
+async function syncToCloud(manual, forceDaily) {
+  if (!appState.cloudUrl) {
+    if (manual) showToast('Inserisci prima l\'URL Google Apps Script');
+    return;
+  }
+  const todayKey = getTodayKey();
+  const isDailyBackup = !!forceDaily || appState.lastDailyBackupDate !== todayKey;
+
+  setSyncIndicator('busy', isDailyBackup ? 'Backup giornaliero in corso...' : 'Sincronizzazione in corso...');
+  const inventoryList = ITEMS_CATALOG.filter(i => !i.isVirtualZV).map(i => ({
+    id: i.id,
+    code: i.code,
+    name: i.name,
+    qty: appState.inventory[i.id] || 0
+  }));
+
+  try {
+    await fetch(appState.cloudUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        profile: ACTIVE_PROFILE,
+        dailyBackupDate: isDailyBackup ? todayKey : '',
+        installations: appState.installations,
+        maintenances: appState.maintenances,
+        inventoryList,
+        rawBackup: appState
+      })
+    });
+    if (isDailyBackup) {
+      appState.lastDailyBackupDate = todayKey;
+      saveStateLocal();
+    }
+    const timeStr = new Date().toLocaleTimeString('it-IT');
+    setSyncIndicator('ok', `Cloud OK (${timeStr}) · Backup giornaliero: ${appState.lastDailyBackupDate || todayKey}`);
+    if (manual) showToast(isDailyBackup ? 'Dati e Backup Giornaliero salvati nel Cloud' : 'Dati inviati al Cloud Google');
+  } catch (e) {
+    setSyncIndicator('err', 'Errore di connessione al Cloud');
+    if (manual) showToast('Errore invio Cloud');
+  }
+}
+
+async function restoreFromCloud(manual) {
+  if (!appState.cloudUrl) return;
+  setSyncIndicator('busy', 'Lettura dal Cloud...');
+  try {
+    const res = await fetch(appState.cloudUrl);
+    const data = await res.json();
+    if (data && data.status === 'ok' && data.rawBackup) {
+      const defInv = buildDefaultInventory();
+      const merged = { ...defInv, ...(data.rawBackup.inventory || {}) };
+      delete merged.spacer_5;
+      delete merged.spacer_10;
+      appState.inventory = merged;
+      appState.installations = Array.isArray(data.rawBackup.installations) ? data.rawBackup.installations : appState.installations;
+      appState.maintenances = Array.isArray(data.rawBackup.maintenances) ? data.rawBackup.maintenances : appState.maintenances;
+      saveStateLocal();
+      renderAll();
+      setSyncIndicator('ok', 'Sincronizzato dal Cloud: ' + new Date().toLocaleTimeString('it-IT'));
+      if (manual) showToast('Dati ripristinati dal Cloud Google');
+    } else {
+      setSyncIndicator('ok', 'Cloud connesso (nessun backup precedente)');
+    }
+    // Se oggi non è ancora stato eseguito il backup giornaliero, lo invia in automatico
+    if (appState.lastDailyBackupDate !== getTodayKey()) {
+      syncToCloud(false, true);
+    }
+  } catch (e) {
+    setSyncIndicator('err', 'Impossibile leggere dal Cloud');
+    if (manual) showToast('Errore ripristino Cloud');
+  }
+}
+
+const GOOGLE_APPS_SCRIPT_CODE = `function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName('BackupRaw') || ss.getSheets()[0];
+    const raw = sh.getRange('A1').getValue();
+    if (!raw) {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', rawBackup: null }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', rawBackup: JSON.parse(raw) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const now = new Date();
+
+    // 1. Backup completo JSON per ripristino immediato
+    let shRaw = ss.getSheetByName('BackupRaw');
+    if (!shRaw) shRaw = ss.insertSheet('BackupRaw');
+    shRaw.clear();
+    shRaw.getRange('A1').setValue(JSON.stringify(payload.rawBackup || {}));
+    shRaw.getRange('B1').setValue(now);
+
+    // 2. Snapshot giornaliero automatico (mantiene ultimi 30 giorni)
+    if (payload.dailyBackupDate) {
+      let shDaily = ss.getSheetByName('BackupGiornaliero');
+      if (!shDaily) {
+        shDaily = ss.insertSheet('BackupGiornaliero');
+        shDaily.appendRow(['Data Backup', 'Ora Salvataggio', 'N. Installazioni', 'N. Manutenzioni', 'JSON Completo']);
+      }
+      const rows = shDaily.getDataRange().getValues();
+      let updated = false;
+      for (let r = 1; r < rows.length; r++) {
+        if (String(rows[r][0]) === String(payload.dailyBackupDate)) {
+          shDaily.getRange(r + 1, 2, 1, 4).setValues([[
+            now,
+            (payload.installations || []).length,
+            (payload.maintenances || []).length,
+            JSON.stringify(payload.rawBackup || {})
+          ]]);
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) {
+        shDaily.appendRow([
+          payload.dailyBackupDate,
+          now,
+          (payload.installations || []).length,
+          (payload.maintenances || []).length,
+          JSON.stringify(payload.rawBackup || {})
+        ]);
+        if (shDaily.getLastRow() > 31) shDaily.deleteRow(2);
+      }
+    }
+
+    // 3. Foglio Installazioni leggibile
+    let shInst = ss.getSheetByName('Installazioni');
+    if (!shInst) shInst = ss.insertSheet('Installazioni');
+    shInst.clear();
+    shInst.appendRow(['Mese', 'Data', 'Contratto', 'Kit', 'SIM', 'MOK', 'Elementi Pagati', 'Compenso (€)', 'Dettagli / Note']);
+    (payload.installations || []).forEach(i => {
+      shInst.appendRow([
+        i.monthKey || '',
+        i.dateStr || '',
+        i.clientCode || '',
+        i.kitName || '',
+        i.simName || '',
+        i.mokColor || '',
+        i.paidElements || 0,
+        i.totalPay || 0,
+        i.summaryText || ''
+      ]);
+    });
+
+    // 4. Foglio Inventario leggibile
+    let shInv = ss.getSheetByName('Inventario');
+    if (!shInv) shInv = ss.insertSheet('Inventario');
+    shInv.clear();
+    shInv.appendRow(['ID', 'Codice', 'Articolo', 'Giacenza', 'Aggiornato il']);
+    (payload.inventoryList || []).forEach(item => {
+      shInv.appendRow([item.id, item.code, item.name, item.qty, now]);
+    });
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+function openAppsScriptModal() {
+  document.getElementById('appsScriptCodeArea').value = GOOGLE_APPS_SCRIPT_CODE;
+  document.getElementById('appsScriptModal').classList.add('open');
+}
+
+function copyAppsScriptCode() {
+  const area = document.getElementById('appsScriptCodeArea');
+  navigator.clipboard.writeText(area.value).then(() => showToast('Codice Apps Script copiato'));
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+function updateHeaderStats() {
+  const mk = getCurrentMonthKey();
+  const monthList = appState.installations.filter(i => i.monthKey === mk);
+  const monthTotal = monthList.reduce((s, i) => s + (i.totalPay || 0), 0);
+  document.getElementById('headerMonthTotal').textContent = formatEuro(monthTotal);
+  document.getElementById('navMonthBadge').textContent = monthList.length;
+}
+
+let MAINTENANCES_CATALOG = [];
+
+function setMaintTodayDateInput() {
+  const el = document.getElementById('maintDateInput');
+  if (el && !el.value) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    el.value = `${yyyy}-${mm}-${dd}`;
+  }
+}
+
+function resetMaintForm() {
+  const c = document.getElementById('maintClientCodeInput');
+  const n = document.getElementById('maintNotesInput');
+  if (c) c.value = '';
+  if (n) n.value = '';
+  const d = document.getElementById('maintDateInput');
+  if (d) d.value = '';
+  setMaintTodayDateInput();
+  renderMaintTab();
+}
+
+function deleteMaintenance(id) {
+  const idx = (appState.maintenances || []).findIndex(m => m.id === id);
+  if (idx === -1) return;
+  const item = appState.maintenances[idx];
+  if (!confirm(`Eliminare la manutenzione ${item.clientCode || ''}?`)) return;
+  if (item.stockDeductions) {
+    Object.entries(item.stockDeductions).forEach(([itemId, q]) => {
+      appState.inventory[itemId] = (appState.inventory[itemId] || 0) + q;
+    });
+  }
+  appState.maintenances.splice(idx, 1);
+  saveStateLocal();
+  renderAll();
+  showToast('Manutenzione eliminata');
+  syncToCloud(false);
+}
+
+function renderMaintTab() {
+  setMaintTodayDateInput();
+  const list = appState.maintenances || [];
+  const container = document.getElementById('maintHistoryListContainer');
+  if (!container) return;
+  if (!list.length) {
+    container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:8px 0;">Nessuna manutenzione registrata finora.</div>`;
+    return;
+  }
+  container.innerHTML = list.map(m => `
+    <div class="hist-card" style="margin-bottom:8px;">
+      <div class="hist-top">
+        <div>
+          <div class="hist-code">Contratto #${escapeHtml(m.clientCode || '-')}</div>
+          <div class="hist-date">${escapeHtml(m.dateStr || '')}${m.typeName ? ' · ' + escapeHtml(m.typeName) : ''}</div>
+        </div>
+        <div>
+          <div class="hist-pay">${formatEuro(m.totalPay || 0)}</div>
+          <div style="text-align:right; margin-top:4px;">
+            <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:#fca5a5;" onclick="deleteMaintenance(${m.id})">Elimina</button>
+          </div>
+        </div>
+      </div>
+      ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  updateTopToggles();
+  updateHeaderStats();
+  renderNewTab();
+  renderMaintTab();
+  renderHistoryTab();
+  renderInventoryTab();
+  updateFloatingBars();
+}
+
+// Init
+loadState();
+setTodayDateInput();
+renderAll();
+if (appState.cloudUrl) {
+  restoreFromCloud(false);
+}
+</script>
+</body>
+</html>
