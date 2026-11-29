@@ -1889,8 +1889,15 @@ function updateFloatingBars() {
 function selectKit(kitId) {
   selectedKitId = (selectedKitId === kitId) ? '' : kitId;
   const kit = getSelectedKit();
-  if (!kit || !kit.isPremium) selectedMok = '';
-  if (!kit || !kit.usesKitBox) selectedSim = '';
+  if (!kit) {
+    selectedMok = '';
+    selectedSim = '';
+    currentSelection = {};
+    variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  } else {
+    if (!kit.isPremium) selectedMok = '';
+    if (!kit.usesKitBox) selectedSim = '';
+  }
   renderNewTab();
   renderMaintTab();
 }
@@ -2177,6 +2184,24 @@ function renderNewTab() {
   const container = document.getElementById('deviceGroupsContainer');
   let html = '';
 
+  if (!kit) {
+    html = `
+      <div class="card" style="text-align:center; padding:20px 16px; border-style:dashed;">
+        <div style="font-size:13.5px; font-weight:800; color:var(--text); margin-bottom:4px;">Dispositivi extra bloccati</div>
+        <div class="card-sub">Seleziona prima una <strong>Tipologia Kit</strong> qui sopra per sbloccare sensori, telecamere, SmartLock e accessori extra.</div>
+      </div>
+    `;
+    container.innerHTML = html;
+
+    const calc = calculateCurrentInstall();
+    const base11 = Math.min(10, calc.paidElements);
+    const extra5 = Math.max(0, calc.paidElements - 10);
+    document.getElementById('paidElementsBreakdown').textContent =
+      `Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
+    document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
+    return;
+  }
+
   groups.forEach(grp => {
     const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
     if (!items.length) return;
@@ -2245,8 +2270,9 @@ function openInstallConfirmModal() {
   }
 
   const calc = calculateCurrentInstall();
-  if (!calc.kit && calc.paidElements === 0 && calc.selectedDevices.length === 0) {
-    showToast('⚠️ Seleziona una tipologia di kit o almeno un dispositivo');
+  if (!calc.kit) {
+    showToast('⚠️ Errore: la scelta della Tipologia Kit è obbligatoria');
+    document.getElementById('kitConfigCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
