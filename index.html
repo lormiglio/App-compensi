@@ -33,7 +33,7 @@
     --amber-bg: rgba(245, 158, 11, 0.15);
     --blue: #3b82f6;
   }
-  body.light-theme {
+  :root.light-theme, body.light-theme {
     --bg: #f3f4f6;
     --card: #ffffff;
     --card-inner: #f8fafc;
@@ -158,8 +158,10 @@
   /* Main Container */
   .container {
     max-width: 640px;
+    min-height: 100dvh;
     margin: 0 auto;
     padding: 12px 12px 155px 12px;
+    background: var(--bg);
   }
 
   .card {
