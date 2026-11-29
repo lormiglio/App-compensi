@@ -1159,7 +1159,7 @@
       <div class="two-col-inputs">
         <div class="input-group">
           <label class="input-label">Codice Contratto *</label>
-          <input type="text" id="clientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric">
+          <input type="text" id="clientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric" maxlength="7">
         </div>
         <div class="input-group">
           <label class="input-label">Data Installazione</label>
@@ -1236,7 +1236,7 @@
       <div class="two-col-inputs">
         <div class="input-group">
           <label class="input-label">Codice Contratto *</label>
-          <input type="text" id="maintClientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric">
+          <input type="text" id="maintClientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric" maxlength="7">
         </div>
         <div class="input-group">
           <label class="input-label">Data Manutenzione</label>
@@ -2235,6 +2235,11 @@ function openInstallConfirmModal() {
   const code = document.getElementById('clientCodeInput').value.trim();
   if (!code) {
     showToast('⚠️ Inserisci il Codice Contratto');
+    document.getElementById('clientCodeInput').focus();
+    return;
+  }
+  if (!/^\d{7}$/.test(code)) {
+    showToast('⚠️ Errore: il Codice Contratto deve essere esattamente di 7 cifre');
     document.getElementById('clientCodeInput').focus();
     return;
   }
