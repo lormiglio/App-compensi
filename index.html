@@ -1645,13 +1645,13 @@ const ITEMS_CATALOG = [
   { id: 'sim_tim', code: '203111', name: 'SIM TIM', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
   { id: 'sim_orange', code: '203117', name: 'SIM Orange', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
 
-  { id: 'bat_centr', code: '205086', name: 'Batteria Centralina (Verde)', group: 'Batterie', paid: false, defaultQty: 4 },
-  { id: 'bat_aaa', code: '205036', name: 'Ministilo AAA', group: 'Batterie', paid: false, defaultQty: 0 },
-  { id: 'bat_tel', code: '7008', name: 'Batteria Telecomando', group: 'Batterie', paid: false, defaultQty: 0 },
-  { id: 'bat_aa', code: '7014', name: 'Stilo AA', group: 'Batterie', paid: false, defaultQty: 0 },
-  { id: 'bat_sl', code: '7002', name: 'Batteria SmartLock (CR123)', group: 'Batterie', paid: false, defaultQty: 0 },
-  { id: 'bat_mok', code: '205114', name: 'Batteria MOK Litio (Ministilo)', group: 'Batterie', paid: false, defaultQty: 0 },
-  { id: 'bat_aquila', code: '205112', name: 'Batterie Stilo Litio Aquila', group: 'Batterie', paid: false, defaultQty: 0 }
+  { id: 'bat_centr', code: '205086', name: 'Batteria Centralina (Verde)', group: 'Batterie', paid: false, defaultQty: 4, hideInInstall: true },
+  { id: 'bat_aaa', code: '205036', name: 'Ministilo AAA', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
+  { id: 'bat_tel', code: '7008', name: 'Batteria Telecomando', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
+  { id: 'bat_aa', code: '7014', name: 'Stilo AA', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
+  { id: 'bat_sl', code: '7002', name: 'Batteria SmartLock (CR123)', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
+  { id: 'bat_mok', code: '205114', name: 'Batteria MOK Litio (Ministilo)', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
+  { id: 'bat_aquila', code: '205112', name: 'Batterie Stilo Litio Aquila', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true }
 ];
 
 const SIM_LABELS = {
@@ -2173,7 +2173,7 @@ function renderNewTab() {
     });
   }
 
-  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM', 'Batterie'];
+  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM'];
   const container = document.getElementById('deviceGroupsContainer');
   let html = '';
 
