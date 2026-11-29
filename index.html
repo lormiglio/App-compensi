@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Gestione Compensi &amp; Inventario</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#070709">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,101 +18,153 @@
   }
 </script>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
   :root {
-    --bg: #0b0d10;
-    --card: #16191f;
-    --card-inner: #1d2129;
-    --border: #2a2f3a;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --accent: #e11d2e;
-    --accent-dark: #b91c1c;
+    --bg: #070709;
+    --bg-gradient: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.16), transparent 45%), #070709;
+    --surface: #111115;
+    --surface-2: #18181e;
+    --surface-3: #22222a;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #ffffff;
+    --text-soft: #d4d4d8;
+    --muted: #8e8e9a;
+    --red: #e30613;
+    --red-hover: #ff1e2b;
+    --red-dark: #99040d;
+    --red-soft: rgba(227, 6, 19, 0.15);
+    --red-glow: rgba(227, 6, 19, 0.35);
     --green: #10b981;
-    --green-bg: rgba(16, 185, 129, 0.14);
+    --green-soft: rgba(16, 185, 129, 0.15);
     --amber: #f59e0b;
-    --amber-bg: rgba(245, 158, 11, 0.15);
+    --amber-soft: rgba(245, 158, 11, 0.15);
     --blue: #3b82f6;
+    --glass: rgba(17, 17, 21, 0.88);
+    --dock-bg: rgba(20, 20, 26, 0.92);
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.65);
   }
+
   :root.light-theme, body.light-theme {
-    --bg: #f3f4f6;
-    --card: #ffffff;
-    --card-inner: #f8fafc;
-    --border: #cbd5e1;
-    --text: #0f172a;
-    --muted: #64748b;
+    --bg: #f4f4f6;
+    --bg-gradient: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.07), transparent 42%), #f4f4f6;
+    --surface: #ffffff;
+    --surface-2: #f8f8fa;
+    --surface-3: #ededf1;
+    --border: rgba(10, 10, 14, 0.09);
+    --border-strong: rgba(10, 10, 14, 0.18);
+    --text: #0a0a0d;
+    --text-soft: #27272a;
+    --muted: #6e6e7a;
+    --red: #e30613;
+    --red-hover: #c80510;
+    --red-dark: #8a030b;
+    --red-soft: rgba(227, 6, 19, 0.1);
+    --red-glow: rgba(227, 6, 19, 0.25);
+    --glass: rgba(255, 255, 255, 0.9);
+    --dock-bg: rgba(15, 15, 19, 0.95);
+    --shadow-card: 0 8px 24px rgba(10, 10, 14, 0.06);
+    --shadow-float: 0 14px 34px rgba(10, 10, 14, 0.16);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
     margin: 0;
     padding: 0;
     min-height: 100dvh;
     background: var(--bg);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
     touch-action: pan-y;
     overflow-x: hidden;
   }
+
   button, input, select, textarea {
     font-family: inherit;
     touch-action: manipulation;
   }
 
-  /* Top Header Bar */
+  /* HEADER ARCHITETTONICO */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: var(--card);
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 12px;
+    padding: 12px 16px;
+  }
+
+  .topbar-inner {
+    max-width: 640px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
   }
+
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     min-width: 0;
   }
-  .brand-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--accent);
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, var(--red) 0%, var(--red-dark) 100%);
+    box-shadow: 0 4px 14px var(--red-glow);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 16px;
     color: #fff;
     flex-shrink: 0;
   }
-  .brand-text { min-width: 0; }
+
   .brand-title {
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .brand-sub {
-    font-size: 11.5px;
-    color: var(--muted);
+
+  .brand-meta {
     display: flex;
     align-items: center;
     gap: 6px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
   }
-  .profile-pill {
-    background: rgba(225, 29, 46, 0.16);
-    color: #fca5a5;
-    border: 1px solid rgba(225, 29, 46, 0.35);
-    padding: 1px 7px;
+
+  .profile-chip {
+    background: var(--text);
+    color: var(--bg);
+    padding: 1px 8px;
     border-radius: 99px;
     font-size: 10px;
     font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
+
   .sync-dot {
     width: 7px;
     height: 7px;
@@ -120,161 +172,275 @@
     background: var(--muted);
     display: inline-block;
   }
-  .sync-dot.ok { background: var(--green); }
+  .sync-dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
   .sync-dot.busy { background: var(--amber); }
-  .sync-dot.err { background: var(--accent); }
+  .sync-dot.err { background: var(--red); }
 
-  .top-actions {
+  .top-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     flex-shrink: 0;
   }
+
   .icon-btn {
-    background: var(--card-inner);
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 14px;
     padding: 0;
+    transition: transform 0.12s ease, border-color 0.15s ease;
   }
-  .month-pill {
-    background: var(--card-inner);
-    border: 1px solid var(--border);
-    border-radius: 99px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .month-pill span { color: var(--green); }
+  .icon-btn:active { transform: scale(0.92); }
 
-  /* Main Container */
+  /* HERO KPI BANNER */
   .container {
     max-width: 640px;
     min-height: 100dvh;
     margin: 0 auto;
-    padding: 12px 12px 155px 12px;
-    background: var(--bg);
+    padding: 14px 14px 175px 14px;
   }
 
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
+  .kpi-banner {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--red);
     border-radius: 18px;
-    padding: 14px;
-    margin-bottom: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-card);
   }
+
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .kpi-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-badge {
+    background: var(--red-soft);
+    border: 1px solid rgba(227, 6, 19, 0.35);
+    color: var(--red);
+    padding: 6px 11px;
+    border-radius: 11px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-card);
+  }
+
   .card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
+
   .card-title-upper {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
+    letter-spacing: 0.08em;
+    color: var(--text);
     margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
   }
+
+  .card-title-upper::before {
+    content: "";
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--red);
+    display: inline-block;
+  }
+
   .card-title {
     font-size: 17px;
     font-weight: 800;
+    letter-spacing: -0.02em;
     margin: 0;
   }
+
   .card-sub {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted);
     margin-top: 3px;
-    line-height: 1.3;
+    line-height: 1.35;
   }
+
   .reset-link {
-    background: none;
-    border: none;
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 700;
+    background: var(--red-soft);
+    border: 1px solid rgba(227, 6, 19, 0.3);
+    border-radius: 9px;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
-    padding: 0;
+    padding: 6px 10px;
   }
+  .reset-link:active { transform: scale(0.95); }
+
   .section-label {
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     color: var(--muted);
-    margin: 14px 0 8px 2px;
+    margin: 18px 0 10px 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--red);
+  }
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
   }
 
-  /* Two-column header fields */
+  /* INPUTS ALLINEATI PERFETTAMENTE */
   .two-col-inputs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    align-items: end;
   }
-  .input-group { margin-bottom: 11px; min-width: 0; }
+  .input-group {
+    margin-bottom: 12px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .two-col-inputs .input-group {
+    margin-bottom: 12px;
+  }
   .input-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
     color: var(--muted);
-    margin-bottom: 5px;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 16px;
+    line-height: 1.2;
   }
   .input-field, .select-field, .textarea-field {
     width: 100%;
-    background: var(--card-inner);
-    border: 1px solid var(--border);
+    height: 46px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
     color: var(--text);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 0 12px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     outline: none;
+    line-height: normal;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="date"].input-field {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
   }
   .input-field:focus, .select-field:focus, .textarea-field:focus {
-    border-color: var(--accent);
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px var(--red-soft);
   }
   .textarea-field {
-    min-height: 58px;
+    height: auto;
+    min-height: 60px;
+    padding: 11px 13px;
     resize: vertical;
     font-weight: 500;
   }
 
-  /* Kit Grid Cards */
+  /* KIT CARDS (BIANCO / ROSSO / NERO) */
   .kit-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
   .kit-card {
-    background: var(--card-inner);
+    background: var(--surface-2);
     border: 1.5px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 11px;
+    border-radius: 15px;
+    padding: 12px;
     cursor: pointer;
     min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 8px;
-    transition: border-color 0.15s, background 0.15s;
+    gap: 10px;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
   }
+  .kit-card:active { transform: scale(0.97); }
   .kit-card.active {
-    border-color: var(--accent);
-    background: rgba(225, 29, 46, 0.12);
+    border-color: var(--red);
+    background: linear-gradient(155deg, rgba(227, 6, 19, 0.2) 0%, rgba(227, 6, 19, 0.05) 100%);
+    box-shadow: 0 4px 16px var(--red-soft);
   }
-  .kit-card.full-span {
-    grid-column: span 2;
-  }
+  .kit-card.full-span { grid-column: span 2; }
   .kit-card-top {
     display: flex;
     align-items: flex-start;
@@ -285,58 +451,63 @@
     font-size: 13.5px;
     font-weight: 800;
     line-height: 1.25;
+    letter-spacing: -0.01em;
   }
-  .radio-circle {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
+  .radio-check {
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+    border: 2px solid var(--border-strong);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-top: 1px;
   }
-  .kit-card.active .radio-circle {
-    border-color: var(--accent);
-    background: rgba(225, 29, 46, 0.25);
+  .kit-card.active .radio-check {
+    border-color: var(--red);
+    background: var(--red);
   }
-  .kit-card.active .radio-circle::after {
+  .kit-card.active .radio-check::after {
     content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #fb7185;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: #fff;
   }
   .kit-pill-badge {
     display: inline-block;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 4px 9px;
     border-radius: 7px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--surface-3);
     color: var(--muted);
     align-self: flex-start;
+    font-variant-numeric: tabular-nums;
   }
-  .kit-pill-badge.premium {
-    background: rgba(245, 158, 11, 0.14);
-    color: #d97706;
+  .kit-card.active .kit-pill-badge {
+    background: var(--red);
+    color: #fff;
   }
 
-  /* MOK & SIM Mandatory Selectors inside Kit Card */
+  /* MOK & SIM */
   .mok-box {
-    margin-top: 12px;
-    padding-top: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
     border-top: 1px solid var(--border);
   }
   .mok-box.missing-choice {
-    border-color: rgba(245, 158, 11, 0.55);
+    border-color: rgba(227, 6, 19, 0.5);
   }
   .req-tag {
-    color: var(--amber);
-    font-size: 11px;
+    color: #fff;
+    background: var(--red);
+    font-size: 9.5px;
     font-weight: 800;
-    margin-left: 4px;
+    margin-left: 6px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.04em;
   }
   .mok-row {
     display: grid;
@@ -349,80 +520,70 @@
     gap: 8px;
   }
   .mok-btn {
-    background: var(--card-inner);
+    background: var(--surface-2);
     border: 1.5px solid var(--border);
     color: var(--text);
-    border-radius: 12px;
-    padding: 10px 8px;
+    border-radius: 13px;
+    padding: 11px 8px;
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 800;
     text-align: center;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 3px;
   }
+  .mok-btn:active { transform: scale(0.96); }
   .mok-btn.active {
-    border-color: var(--accent);
-    background: rgba(225, 29, 46, 0.16);
+    border-color: var(--red);
+    background: var(--red);
     color: #fff;
+    box-shadow: 0 4px 14px var(--red-glow);
   }
-  body.light-theme .mok-btn.active {
-    color: var(--accent-dark);
+  .mok-btn.active .mok-btn-sub {
+    color: rgba(255, 255, 255, 0.85);
   }
   .mok-btn-sub {
     font-size: 10.5px;
     font-weight: 600;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* 2-Column Device Grid */
+  /* DEVICE TILES */
   .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 9px;
   }
   .item-tile {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 11px;
+    box-shadow: var(--shadow-card);
   }
   .item-tile.selected {
-    border-color: var(--green);
-    background: rgba(16, 185, 129, 0.08);
+    border-color: var(--red);
+    background: linear-gradient(160deg, rgba(227, 6, 19, 0.14) 0%, var(--surface) 100%);
   }
   .tile-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 4px;
+    gap: 5px;
   }
   .tile-name {
     font-size: 13px;
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: 800;
+    line-height: 1.25;
     word-break: break-word;
-  }
-  .rate-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 6px;
-    background: var(--green-bg);
-    color: var(--green);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .rate-badge.zero {
-    background: rgba(156, 163, 175, 0.14);
-    color: var(--muted);
   }
   .tile-meta {
     display: flex;
@@ -431,84 +592,95 @@
     gap: 4px;
     font-size: 11px;
     color: var(--muted);
-    margin-top: 4px;
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
   }
   .code-tag {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--muted);
-    font-size: 10.5px;
+    font-size: 10px;
+    background: var(--surface-3);
+    padding: 2px 6px;
+    border-radius: 5px;
   }
 
   .tile-stepper {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 3px;
   }
   .round-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--card-inner);
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    border: none;
+    background: var(--surface);
     color: var(--text);
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 800;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .round-btn.plus { color: var(--green); }
+  .round-btn:active { transform: scale(0.9); }
+  .round-btn.plus {
+    background: var(--red);
+    color: #fff;
+  }
   .step-val {
     font-size: 14px;
-    font-weight: 800;
-    min-width: 24px;
+    font-weight: 900;
+    min-width: 26px;
     text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Variant / Cylinder Picker Grid in Modal */
+  /* VARIANT PICKER */
   .cyl-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 8px;
+    gap: 9px;
+    margin-top: 10px;
   }
   .cyl-option {
-    background: var(--card-inner);
+    background: var(--surface-2);
     border: 1.5px solid var(--border);
     color: var(--text);
-    border-radius: 12px;
-    padding: 10px 10px;
+    border-radius: 13px;
+    padding: 11px 12px;
     text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
   .cyl-option:active, .cyl-option.picked {
-    border-color: var(--green);
-    background: rgba(16, 185, 129, 0.14);
+    border-color: var(--red);
+    background: var(--red-soft);
   }
-  .cyl-option-title {
-    font-size: 13px;
-    font-weight: 800;
-  }
+  .cyl-option-title { font-size: 13px; font-weight: 800; }
   .cyl-option-sub {
     font-size: 11px;
     color: var(--muted);
     display: flex;
     justify-content: space-between;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Carico Rapido Box */
+  /* CARICO RAPIDO */
   .quick-box {
-    background: rgba(16, 185, 129, 0.05);
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--red);
     border-radius: 16px;
-    padding: 12px;
-    margin-top: 8px;
+    padding: 13px;
+    margin-top: 10px;
   }
   .quick-header {
     display: flex;
@@ -517,15 +689,15 @@
     margin-bottom: 10px;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.04em;
-    color: var(--green);
+    letter-spacing: 0.06em;
+    color: var(--red);
   }
   .carton-btn {
-    background: var(--card-inner);
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: var(--surface);
+    border: 1px solid var(--border);
     color: var(--text);
     border-radius: 12px;
-    padding: 9px 10px;
+    padding: 10px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -534,49 +706,47 @@
     cursor: pointer;
     text-align: left;
   }
+  .carton-btn:active { transform: scale(0.96); }
   .carton-label {
     font-size: 12px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .carton-pill {
-    background: var(--green);
-    color: #052e16;
+    background: var(--text);
+    color: var(--bg);
     font-size: 11px;
     font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 99px;
+    padding: 3px 8px;
+    border-radius: 7px;
     flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Inventory Card Rows */
+  /* INVENTORY ROWS */
   .inv-row {
-    background: var(--card-inner);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 12px;
-    margin-bottom: 8px;
+    border-radius: 15px;
+    padding: 12px 13px;
+    margin-bottom: 9px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
   }
   .inv-row.dirty {
-    border-color: var(--amber);
-    background: rgba(245, 158, 11, 0.09);
+    border-color: var(--red);
+    background: var(--red-soft);
   }
   .inv-info { min-width: 0; flex: 1; }
-  .inv-name {
-    font-size: 13.5px;
-    font-weight: 700;
-    line-height: 1.25;
-  }
+  .inv-name { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
   .inv-sub {
     font-size: 11px;
     color: var(--muted);
-    margin-top: 3px;
+    margin-top: 4px;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -584,11 +754,11 @@
   }
   .delta-badge {
     font-size: 10.5px;
-    font-weight: 700;
-    color: var(--amber);
-    background: var(--amber-bg);
-    padding: 1px 6px;
-    border-radius: 5px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--red);
+    padding: 2px 7px;
+    border-radius: 6px;
   }
   .inv-controls {
     display: flex;
@@ -597,31 +767,36 @@
     flex-shrink: 0;
   }
   .inv-num-input {
-    width: 52px;
-    height: 32px;
-    background: var(--bg);
+    width: 54px;
+    height: 34px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 10px;
+    border-radius: 9px;
     text-align: center;
     font-size: 14px;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Floating Action Bars */
+  /* FLOATING ACTION PILL ABOVE DOCK */
   .floating-bar {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 62px;
+    left: 12px;
+    right: 12px;
+    bottom: 84px;
     z-index: 35;
-    background: var(--card);
-    border-top: 1px solid var(--border);
+    max-width: 616px;
+    margin: 0 auto;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
     padding: 10px 14px;
+    box-shadow: var(--shadow-float);
   }
   .floating-inner {
-    max-width: 640px;
-    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -629,72 +804,91 @@
   }
   .pay-summary-sub {
     font-size: 11px;
-    color: var(--text);
+    color: var(--text-soft);
     font-weight: 600;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
   .pay-summary-label {
-    font-size: 10px;
+    font-size: 9.5px;
     color: var(--muted);
     text-transform: uppercase;
-    font-weight: 700;
+    letter-spacing: 0.06em;
+    font-weight: 800;
   }
   .pay-summary-val {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--green);
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--text);
     line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
   .primary-btn {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
     color: #fff;
     border: none;
-    border-radius: 99px;
-    padding: 12px 18px;
-    font-size: 13.5px;
-    font-weight: 700;
+    border-radius: 13px;
+    padding: 12px 17px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: 0 6px 18px var(--red-glow);
   }
+  .primary-btn:active { transform: scale(0.96); }
   .primary-btn.green {
-    background: var(--green);
-    color: #052e16;
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   }
   .primary-btn.amber {
-    background: var(--amber);
-    color: #111;
+    background: var(--red);
+    color: #fff;
   }
   .sec-btn {
-    background: var(--card-inner);
-    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
     color: var(--text);
-    border-radius: 99px;
-    padding: 8px 13px;
-    font-size: 12.5px;
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
   }
+  .sec-btn:active { transform: scale(0.95); }
 
-  /* Bottom Navigation */
-  .bottom-nav {
+  /* NUOVO FLOATING DOCK INFERIORE A 4 SCHEDE */
+  .bottom-dock-wrap {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 62px;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
     z-index: 40;
-    background: var(--card);
-    border-top: 1px solid var(--border);
+    max-width: 616px;
+    margin: 0 auto;
+  }
+  .bottom-nav {
+    height: 64px;
+    background: var(--dock-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 5px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   }
   .nav-btn {
-    background: none;
+    background: transparent;
     border: none;
-    color: var(--muted);
+    border-radius: 16px;
+    color: #8e8e9a;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -704,103 +898,130 @@
     font-weight: 700;
     cursor: pointer;
     position: relative;
-    padding: 0 2px;
+    padding: 4px 2px;
+    transition: all 0.18s ease;
   }
-  .nav-btn.active { color: var(--accent); }
-  .nav-icon { font-size: 18px; line-height: 1; }
+  .nav-btn:active { transform: scale(0.93); }
+  .nav-btn.active {
+    background: var(--red);
+    color: #ffffff;
+    box-shadow: 0 4px 16px var(--red-glow);
+  }
+  .nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+  }
   .nav-badge {
     position: absolute;
-    top: 6px;
+    top: 4px;
     right: calc(50% - 22px);
-    background: var(--green);
-    color: #052e16;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 1px 6px;
+    background: #ffffff;
+    color: #070709;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 5px;
     border-radius: 99px;
+    min-width: 16px;
+    text-align: center;
+  }
+  .nav-btn.active .nav-badge {
+    background: #070709;
+    color: #ffffff;
   }
 
-  /* History Cards */
+  /* HISTORY CARDS */
   .hist-card {
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 12px;
-    margin-bottom: 9px;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-card);
   }
   .hist-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
-  .hist-code { font-size: 15px; font-weight: 800; }
-  .hist-date { font-size: 11px; color: var(--muted); }
+  .hist-code { font-size: 15.5px; font-weight: 800; }
+  .hist-date { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .hist-pay {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--green);
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--red);
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   .hist-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin: 6px 0;
+    gap: 6px;
+    margin: 8px 0 2px 0;
   }
   .tag {
     font-size: 11px;
-    padding: 3px 8px;
+    font-weight: 700;
+    padding: 4px 9px;
     border-radius: 8px;
-    background: var(--card-inner);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
     color: var(--text);
   }
-  .tag.kit { background: rgba(225, 29, 46, 0.16); color: #fca5a5; font-weight: 700; }
+  .tag.kit {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
   .note-box {
-    background: rgba(59, 130, 246, 0.1);
-    border-left: 3px solid var(--blue);
-    padding: 6px 9px;
-    border-radius: 6px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--red);
+    padding: 8px 10px;
+    border-radius: 8px;
     font-size: 12px;
-    color: #dbeafe;
-    margin-top: 7px;
+    color: var(--text);
+    margin-top: 9px;
   }
 
-  /* Reconciliation */
+  /* RECONCILIATION */
   .rec-summary {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin: 10px 0;
+    gap: 8px;
+    margin: 12px 0;
   }
   .rec-box {
-    background: var(--bg);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 8px;
+    border-radius: 13px;
+    padding: 10px 8px;
     text-align: center;
   }
-  .rec-box-lbl { font-size: 10px; color: var(--muted); }
-  .rec-box-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+  .rec-box-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .rec-box-val { font-size: 14px; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .rec-row {
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin-bottom: 6px;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 7px;
     font-size: 12px;
     border: 1px solid var(--border);
   }
-  .rec-row.ok { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); }
-  .rec-row.diff { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
-  .rec-row.miss { background: rgba(225, 29, 46, 0.12); border-color: rgba(225, 29, 46, 0.4); }
+  .rec-row.ok { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.35); }
+  .rec-row.diff { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.4); }
+  .rec-row.miss { background: var(--red-soft); border-color: rgba(227, 6, 19, 0.4); }
   .rec-row.extra { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.4); }
 
-  /* Modal */
+  /* MODAL */
   .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -808,78 +1029,81 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
     width: 100%;
     max-width: 560px;
     max-height: 86vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    box-shadow: var(--shadow-float);
   }
   .modal-head {
-    padding: 14px 16px;
+    padding: 16px 18px;
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
   .modal-body {
-    padding: 14px 16px;
+    padding: 16px 18px;
     overflow-y: auto;
-    font-size: 13px;
+    font-size: 13.5px;
   }
   .modal-foot {
-    padding: 12px 16px;
+    padding: 13px 18px;
     border-top: 1px solid var(--border);
+    background: var(--surface-2);
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 9px;
   }
   .confirm-line {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
     gap: 8px;
   }
   .del-choice-btn {
     width: 100%;
     text-align: left;
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 8px;
+    border-radius: 15px;
+    padding: 13px 15px;
+    margin-bottom: 9px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
   .del-choice-btn.yes {
-    background: rgba(16, 185, 129, 0.16);
+    background: var(--green-soft);
     border: 1.5px solid var(--green);
     color: var(--text);
   }
   .del-choice-btn.no {
-    background: rgba(225, 29, 46, 0.16);
-    border: 1.5px solid var(--accent);
+    background: var(--red-soft);
+    border: 1.5px solid var(--red);
     color: var(--text);
   }
+
   .toast {
     position: fixed;
-    top: 64px;
+    top: 72px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 80;
-    background: #1f242d;
-    color: #fff;
-    border: 1px solid var(--green);
-    padding: 9px 16px;
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--red);
+    padding: 10px 18px;
     border-radius: 99px;
     font-size: 12.5px;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    font-weight: 800;
+    box-shadow: var(--shadow-float);
     display: none;
     max-width: 92vw;
     text-align: center;
@@ -892,37 +1116,49 @@
 <div id="toast" class="toast"></div>
 
 <header class="topbar">
-  <div class="brand">
-    <div class="brand-badge">V</div>
-    <div class="brand-text">
-      <div class="brand-title">Gestione Compensi &amp; Inventario</div>
-      <div class="brand-sub">
-        <span id="syncDot" class="sync-dot" title="Stato Cloud"></span>
-        <span id="tabSubtitle">Nuova Installazione</span>
-        <span id="profileBadge" class="profile-pill">Lorenzo</span>
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 14 8-14"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">Compensi &amp; Magazzino</div>
+        <div class="brand-meta">
+          <span id="syncDot" class="sync-dot" title="Stato Cloud"></span>
+          <span id="tabSubtitle">Nuova Installazione</span>
+          <span id="profileBadge" class="profile-chip">Lorenzo</span>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="top-actions">
-    <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Tema Chiaro/Scuro">☀️</button>
-    <button id="privacyToggleBtn" class="icon-btn" onclick="togglePrivacy()" title="Nascondi/Mostra importi">👁️</button>
-    <div class="month-pill">MESE: <span id="headerMonthTotal">0,00 €</span></div>
+    <div class="top-controls">
+      <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Tema Chiaro/Scuro">☀️</button>
+      <button id="privacyToggleBtn" class="icon-btn" onclick="togglePrivacy()" title="Nascondi/Mostra importi">👁️</button>
+    </div>
   </div>
 </header>
 
 <main class="container">
 
+  <!-- HERO KPI MESE -->
+  <div class="kpi-banner">
+    <div>
+      <div class="kpi-label">Totale Maturato Mese</div>
+      <div id="headerMonthTotal" class="kpi-value">0,00 €</div>
+    </div>
+    <div class="kpi-badge"><span id="headerMonthCount">0</span> Impianti</div>
+  </div>
+
   <!-- TAB 1: NUOVA INSTALLAZIONE -->
   <section id="view-new">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title-upper">DATI INSTALLAZIONE</h2>
-        <button type="button" class="reset-link" onclick="resetInstallForm()">Azzera Campi</button>
+        <h2 class="card-title-upper">Dati Installazione</h2>
+        <button type="button" class="reset-link" onclick="resetInstallForm()">Azzera</button>
       </div>
 
       <div class="two-col-inputs">
         <div class="input-group">
-          <label class="input-label">Codice Cliente / Contratto *</label>
+          <label class="input-label">Codice Contratto *</label>
           <input type="text" id="clientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric">
         </div>
         <div class="input-group">
@@ -940,17 +1176,17 @@
     <div class="card" id="kitConfigCard">
       <div class="card-header">
         <div style="display:flex; align-items:center; gap:8px;">
-          <h2 class="card-title-upper">TIPOLOGIA KIT</h2>
+          <h2 class="card-title-upper">Tipologia Kit</h2>
           <span class="code-tag">199014</span>
         </div>
-        <div style="font-size:12px; font-weight:700; color:var(--muted);">Giacenza Kit: <span id="kitStockHeader" style="color:var(--text);">7</span></div>
+        <div style="font-size:12px; font-weight:700; color:var(--muted);">Giacenza Kit: <span id="kitStockHeader" style="color:var(--text); font-weight:800;">7</span></div>
       </div>
 
       <div id="kitGridContainer" class="kit-grid"></div>
 
-      <!-- Scelta SIM Obbligatoria per tutti i Kit -->
-      <div id="simSection" class="mok-box">
-        <label class="input-label">SIM Installata nella Centralina <span class="req-tag">* OBBLIGATORIA</span></label>
+      <!-- Scelta SIM Obbligatoria -->
+      <div id="simSection" class="mok-box hidden">
+        <label class="input-label">SIM Centralina <span class="req-tag">OBBLIGATORIA</span></label>
         <div class="sim-row">
           <button type="button" class="mok-btn" data-sim="sim_vodafone" onclick="selectSim('sim_vodafone')">
             <span>Vodafone</span>
@@ -967,9 +1203,9 @@
         </div>
       </div>
 
-      <!-- Scelta Colore MOK Obbligatoria quando Kit Premium selezionato -->
+      <!-- Scelta Colore MOK Obbligatoria quando Premium selezionato -->
       <div id="mokSection" class="mok-box hidden">
-        <label class="input-label">Colore MOK incluso nel Kit Premium <span class="req-tag">* OBBLIGATORIO</span></label>
+        <label class="input-label">Colore MOK incluso nel Premium <span class="req-tag">OBBLIGATORIO</span></label>
         <div class="mok-row">
           <button type="button" class="mok-btn" data-mok="mok_n" onclick="selectMok('mok_n')">
             <span>Mok Nero (134039)</span>
@@ -994,12 +1230,12 @@
           <h2 class="card-title">Nuova Manutenzione</h2>
           <div class="card-sub">Struttura pronta per inserire il tuo elenco voci e tariffe</div>
         </div>
-        <button type="button" class="reset-link" onclick="resetMaintForm()">Azzera Campi</button>
+        <button type="button" class="reset-link" onclick="resetMaintForm()">Azzera</button>
       </div>
 
       <div class="two-col-inputs">
         <div class="input-group">
-          <label class="input-label">Codice Cliente / Contratto *</label>
+          <label class="input-label">Codice Contratto *</label>
           <input type="text" id="maintClientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric">
         </div>
         <div class="input-group">
@@ -1010,7 +1246,7 @@
 
       <div class="input-group">
         <label class="input-label">Voce / Tipologia Manutenzione</label>
-        <div id="maintPlaceholderBox" style="padding:12px; border-radius:12px; border:1px dashed var(--border); background:var(--card-inner); color:var(--muted); font-size:12.5px;">
+        <div id="maintPlaceholderBox" style="padding:13px; border-radius:12px; border:1px dashed var(--border-strong); background:var(--surface-2); color:var(--muted); font-size:12.5px; line-height:1.4;">
           Nessuna voce configurata al momento. Inviami il tuo foglio con le manutenzioni e i relativi compensi/scarichi magazzino così popoliamo questa sezione.
         </div>
       </div>
@@ -1086,9 +1322,9 @@
       <div class="card-header">
         <div>
           <h2 class="card-title" id="invCardTitle">Inventario Lorenzo</h2>
-          <div class="card-sub">Tocca Un Numero Per Modificare Manualmente</div>
+          <div class="card-sub">Tocca un numero per modificare manualmente</div>
         </div>
-        <button class="primary-btn green" style="padding:8px 14px; font-size:12.5px;" onclick="copyInventoryText()">📋 Copia Inventario</button>
+        <button class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="copyInventoryText()">📋 Copia</button>
       </div>
 
       <div class="quick-box">
@@ -1143,12 +1379,12 @@
         </select>
       </div>
 
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card-inner); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:11px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-bottom:12px;">
         <div>
           <div style="font-size:12.5px; font-weight:700;">Blocca profilo su questo telefono</div>
           <div style="font-size:11px; color:var(--muted);">Impedisce il cambio verso l'altro profilo e isola i dati</div>
         </div>
-        <input type="checkbox" id="lockProfileChk" style="width:20px; height:20px;" onchange="toggleProfileLock(this.checked)">
+        <input type="checkbox" id="lockProfileChk" style="width:20px; height:20px; accent-color:var(--red);" onchange="toggleProfileLock(this.checked)">
       </div>
 
       <div class="input-group">
@@ -1166,58 +1402,68 @@
 
 </main>
 
-<!-- Floating Bar: Nuova Installazione -->
+<!-- FLOATING SUMMARY PILL: NUOVA INSTALLAZIONE -->
 <div id="newFloatingBar" class="floating-bar">
   <div class="floating-inner">
     <div>
-      <div id="paidElementsBreakdown" class="pay-summary-sub">Totale Elementi Pagati: 4/10 A 11€</div>
-      <div class="pay-summary-label">Compenso Totale Installazione</div>
-      <div id="currentInstallPay" class="pay-summary-val">44,00 €</div>
+      <div id="paidElementsBreakdown" class="pay-summary-sub">Elementi Pagati: 0/10 A 11€</div>
+      <div class="pay-summary-label">Compenso Installazione</div>
+      <div id="currentInstallPay" class="pay-summary-val">0,00 €</div>
     </div>
-    <button type="button" class="primary-btn" onclick="openInstallConfirmModal()">✓ Salva Installazione</button>
+    <button type="button" class="primary-btn" onclick="openInstallConfirmModal()">✓ Salva Impianto</button>
   </div>
 </div>
 
-<!-- Floating Bar: Bozza Inventario -->
+<!-- FLOATING SUMMARY PILL: BOZZA INVENTARIO -->
 <div id="invFloatingBar" class="floating-bar hidden">
   <div class="floating-inner">
     <div>
       <div class="pay-summary-label">Modifiche in sospeso</div>
-      <div id="dirtyCountLabel" class="pay-summary-val" style="color:var(--amber); font-size:16px;">0 articoli</div>
+      <div id="dirtyCountLabel" class="pay-summary-val" style="color:var(--red); font-size:16px;">0 articoli</div>
     </div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="sec-btn" onclick="discardInventoryDraft()">Annulla</button>
-      <button type="button" class="primary-btn amber" onclick="openInvConfirmModal()">Salva Modifiche</button>
+      <button type="button" class="primary-btn" onclick="openInvConfirmModal()">Salva Modifiche</button>
     </div>
   </div>
 </div>
 
-<!-- Bottom Navigation -->
-<nav class="bottom-nav">
-  <button id="nav-new" class="nav-btn active" onclick="switchTab('new')">
-    <span class="nav-icon">＋</span>
-    <span>Installazioni</span>
-  </button>
-  <button id="nav-maint" class="nav-btn" onclick="switchTab('maint')">
-    <span class="nav-icon">🛠️</span>
-    <span>Manutenzioni</span>
-  </button>
-  <button id="nav-history" class="nav-btn" onclick="switchTab('history')">
-    <span class="nav-icon">📋</span>
-    <span>Storico</span>
-    <span id="navMonthBadge" class="nav-badge">0</span>
-  </button>
-  <button id="nav-inventory" class="nav-btn" onclick="switchTab('inventory')">
-    <span class="nav-icon">📦</span>
-    <span>Inventario</span>
-  </button>
-</nav>
+<!-- NUOVO DOCK INFERIORE A 4 SCHEDE -->
+<div class="bottom-dock-wrap">
+  <nav class="bottom-nav">
+    <button id="nav-new" class="nav-btn active" onclick="switchTab('new')">
+      <span class="nav-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span>Installazioni</span>
+    </button>
+    <button id="nav-maint" class="nav-btn" onclick="switchTab('maint')">
+      <span class="nav-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </span>
+      <span>Manutenzioni</span>
+    </button>
+    <button id="nav-history" class="nav-btn" onclick="switchTab('history')">
+      <span class="nav-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </span>
+      <span>Storico</span>
+      <span id="navMonthBadge" class="nav-badge">0</span>
+    </button>
+    <button id="nav-inventory" class="nav-btn" onclick="switchTab('inventory')">
+      <span class="nav-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      </span>
+      <span>Inventario</span>
+    </button>
+  </nav>
+</div>
 
-<!-- Modal Scelta Variante / Cilindro (Obbligatoria) -->
+<!-- MODAL SCELTA VARIANTE -->
 <div id="variantPickerModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-head">
-      <strong id="variantModalTitle" style="font-size:15px;">Seleziona Variante <span class="req-tag">* OBBLIGATORIA</span></strong>
+      <strong id="variantModalTitle" style="font-size:15px;">Seleziona Variante <span class="req-tag">OBBLIGATORIA</span></strong>
       <button class="icon-btn" onclick="cancelPendingGroupAdd()" title="Annulla aggiunta">✕</button>
     </div>
     <div class="modal-body">
@@ -1230,7 +1476,7 @@
   </div>
 </div>
 
-<!-- Modal Conferma Installazione -->
+<!-- MODAL CONFERMA INSTALLAZIONE -->
 <div id="installConfirmModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-head">
@@ -1240,12 +1486,12 @@
     <div id="installConfirmBody" class="modal-body"></div>
     <div class="modal-foot">
       <button class="sec-btn" onclick="closeModal('installConfirmModal')">Modifica</button>
-      <button class="primary-btn green" onclick="commitInstallation()">✓ Conferma e Registra</button>
+      <button class="primary-btn" onclick="commitInstallation()">✓ Conferma e Registra</button>
     </div>
   </div>
 </div>
 
-<!-- Modal Conferma Inventario -->
+<!-- MODAL CONFERMA INVENTARIO -->
 <div id="invConfirmModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-head">
@@ -1255,12 +1501,12 @@
     <div id="invConfirmBody" class="modal-body"></div>
     <div class="modal-foot">
       <button class="sec-btn" onclick="closeModal('invConfirmModal')">Indietro</button>
-      <button class="primary-btn green" onclick="commitInventoryDraft()">✓ Conferma e Salva</button>
+      <button class="primary-btn" onclick="commitInventoryDraft()">✓ Conferma e Salva</button>
     </div>
   </div>
 </div>
 
-<!-- Modal Disdetta / Elimina Installazione -->
+<!-- MODAL DISDETTA / ELIMINA -->
 <div id="deleteInstModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-head">
@@ -1284,10 +1530,10 @@ if (window.pdfjsLib) {
 }
 
 const KITS = [
-  { id: 'kit_vsr_home', name: 'Kit VSR Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
-  { id: 'kit_vsr_bus', name: 'Kit VSR Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
-  { id: 'kit_vsr_gc_home', name: 'Kit VSR GC Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
-  { id: 'kit_vsr_gc_bus', name: 'Kit VSR GC Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_home', name: 'VSR Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_bus', name: 'VSR Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_gc_home', name: 'VSR GC Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
+  { id: 'kit_vsr_gc_bus', name: 'VSR GC Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
   { id: 'kit_prem_home', name: 'Premium Home', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
   { id: 'kit_prem_bus', name: 'Premium Business', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
   { id: 'kit_prem_gc_home', name: 'Premium GC Home', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
@@ -1354,7 +1600,7 @@ const ITEMS_CATALOG = [
   { id: 'foto', code: '120213', name: 'Fotocamere', group: 'Dispositivi & Sensori', paid: true, defaultQty: 13 },
   { id: 'aquila_new', code: '120264', name: 'Aquila', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0 },
   { id: 'zerovision', code: '135101/104', name: 'ZeroVision', group: 'Dispositivi & Sensori', paid: true, defaultQty: 9, isVirtualZV: true },
-  { id: 'mok_group', code: '134039/052', name: 'MOK (Extra)', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0, isGroupSelector: true },
+  { id: 'mok_group', code: '134039/052', name: 'MOK', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0, isGroupSelector: true },
   { id: 'mok_n', code: '134039', name: 'Mok Nero', group: 'Dispositivi & Sensori', paid: true, defaultQty: 8, hideInInstall: true },
   { id: 'mok_b', code: '134052', name: 'Mok Bianco', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0, hideInInstall: true },
   { id: 'svk', code: '131179IT', name: 'SVK', group: 'Dispositivi & Sensori', paid: true, defaultQty: 2 },
@@ -1425,7 +1671,7 @@ let appState = {
 };
 
 let currentTab = 'new';
-let selectedKitId = 'kit_vsr_home';
+let selectedKitId = '';
 let selectedMok = '';
 let selectedSim = '';
 let currentSelection = {};
@@ -1529,6 +1775,7 @@ function switchProfile(newProf) {
   inventoryDraft = {};
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  selectedKitId = '';
   selectedSim = '';
   selectedMok = '';
   loadState();
@@ -1602,7 +1849,7 @@ function updateTopToggles() {
   document.documentElement.classList.toggle('light-theme', appState.lightTheme);
   document.body.classList.toggle('light-theme', appState.lightTheme);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', appState.lightTheme ? '#ffffff' : '#0b0d10');
+  if (metaTheme) metaTheme.setAttribute('content', appState.lightTheme ? '#f4f4f6' : '#070709');
   document.getElementById('themeToggleBtn').textContent = appState.lightTheme ? '🌙' : '☀️';
   document.getElementById('privacyToggleBtn').textContent = appState.privacyMode ? '🙈' : '👁️';
 }
@@ -1640,10 +1887,10 @@ function updateFloatingBars() {
 }
 
 function selectKit(kitId) {
-  selectedKitId = kitId;
+  selectedKitId = (selectedKitId === kitId) ? '' : kitId;
   const kit = getSelectedKit();
-  if (!kit.isPremium) selectedMok = '';
-  if (!kit.usesKitBox) selectedSim = '';
+  if (!kit || !kit.isPremium) selectedMok = '';
+  if (!kit || !kit.usesKitBox) selectedSim = '';
   renderNewTab();
   renderMaintTab();
 }
@@ -1661,29 +1908,32 @@ function selectSim(simId) {
 }
 
 function getSelectedKit() {
-  return KITS.find(k => k.id === selectedKitId) || KITS[0];
+  if (!selectedKitId) return null;
+  return KITS.find(k => k.id === selectedKitId) || null;
 }
 
 function resetInstallForm() {
   document.getElementById('clientCodeInput').value = '';
   document.getElementById('installNotesInput').value = '';
-  selectedKitId = 'kit_vsr_home';
+  selectedKitId = '';
   selectedMok = '';
   selectedSim = '';
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  const dateEl = document.getElementById('installDateInput');
+  if (dateEl) dateEl.value = '';
   setTodayDateInput();
   renderNewTab();
   renderMaintTab();
   showToast('Campi azzerati');
 }
 
-/* FINESTRA DI SCELTA VARIANTE (SmartLock, MOK, Pannello Solare, Telecomando) */
+/* FINESTRA DI SCELTA VARIANTE */
 function openVariantPickerModal(groupKey) {
   const cfg = VARIANT_GROUPS[groupKey];
   if (!cfg) return;
   activePickerGroupKey = groupKey;
-  document.getElementById('variantModalTitle').innerHTML = `${escapeHtml(cfg.title)} <span class="req-tag">* OBBLIGATORIA</span>`;
+  document.getElementById('variantModalTitle').innerHTML = `${escapeHtml(cfg.title)} <span class="req-tag">OBBLIGATORIA</span>`;
   document.getElementById('variantModalDesc').textContent = cfg.desc;
   document.getElementById('variantCancelBtn').textContent = cfg.cancelLabel;
 
@@ -1698,7 +1948,7 @@ function openVariantPickerModal(groupKey) {
         <span class="cyl-option-title">${escapeHtml(titleLabel)}</span>
         <span class="cyl-option-sub">
           <span>Cod. ${item ? item.code : '-'}</span>
-          <span style="color:${avail > 0 ? 'var(--green)' : 'var(--accent)'}; font-weight:700;">Disp: ${avail}</span>
+          <span style="color:${avail > 0 ? 'var(--green)' : 'var(--red)'}; font-weight:700;">Disp: ${avail}</span>
         </span>
       </button>
     `;
@@ -1796,7 +2046,7 @@ function applyBatteryRulesForDevice(deviceId, qty, addDeduct) {
 
 function calculateCurrentInstall() {
   const kit = getSelectedKit();
-  let paidElements = kit.paidCount;
+  let paidElements = kit ? kit.paidCount : 0;
   const selectedDevices = [];
 
   ITEMS_CATALOG.forEach(item => {
@@ -1816,7 +2066,7 @@ function calculateCurrentInstall() {
     stockDeductions[id] = (stockDeductions[id] || 0) + q;
   };
 
-  if (kit.usesKitBox) {
+  if (kit && kit.usesKitBox) {
     addDeduct('kit', 1);
     if (selectedSim) {
       addDeduct(selectedSim, 1);
@@ -1863,16 +2113,14 @@ function renderKitCards() {
   const container = document.getElementById('kitGridContainer');
   container.innerHTML = KITS.map(k => {
     const isActive = k.id === selectedKitId;
-    const badgeText = k.usesKitBox
-      ? `${k.paidCount} Elem. • ${appState.privacyMode ? '••€' : k.baseEuro + '€'}`
-      : 'Solo dispositivi selezionati';
+    const badgeText = `${k.paidCount} Elementi`;
     return `
-      <div class="kit-card ${isActive ? 'active' : ''} ${k.fullSpan ? 'full-span' : ''}" onclick="selectKit('${k.id}')">
+      <div class="kit-card ${isActive ? 'active' : ''}" onclick="selectKit('${k.id}')">
         <div class="kit-card-top">
           <div class="kit-card-name">${k.name}</div>
-          <div class="radio-circle"></div>
+          <div class="radio-check"></div>
         </div>
-        <div class="kit-pill-badge ${k.isPremium ? 'premium' : ''}">${badgeText}</div>
+        <div class="kit-pill-badge">${badgeText}</div>
       </div>
     `;
   }).join('');
@@ -1892,7 +2140,7 @@ function renderVariantBreakdownBadge(groupKey, qty) {
     });
   return pickedList.length
     ? `<div style="margin-top:5px; font-size:11px; font-weight:700; color:var(--green);">${cfg.badgePrefix}${pickedList.join(', ')}</div>`
-    : `<div style="margin-top:5px; font-size:11px; font-weight:600; color:var(--amber);">⚠️ Seleziona variante</div>`;
+    : `<div style="margin-top:5px; font-size:11px; font-weight:700; color:var(--red);">⚠️ Seleziona variante</div>`;
 }
 
 function renderNewTab() {
@@ -1901,8 +2149,9 @@ function renderNewTab() {
   renderKitCards();
 
   const simSec = document.getElementById('simSection');
-  simSec.classList.toggle('hidden', !kit.usesKitBox);
-  if (kit.usesKitBox) {
+  const showSim = !!(kit && kit.usesKitBox);
+  simSec.classList.toggle('hidden', !showSim);
+  if (showSim) {
     simSec.classList.toggle('missing-choice', !selectedSim);
     document.getElementById('simVodStock').textContent = appState.inventory.sim_vodafone || 0;
     document.getElementById('simTimStock').textContent = appState.inventory.sim_tim || 0;
@@ -1913,8 +2162,9 @@ function renderNewTab() {
   }
 
   const mokSec = document.getElementById('mokSection');
-  mokSec.classList.toggle('hidden', !kit.isPremium);
-  if (kit.isPremium) {
+  const showMok = !!(kit && kit.isPremium);
+  mokSec.classList.toggle('hidden', !showMok);
+  if (showMok) {
     mokSec.classList.toggle('missing-choice', !selectedMok);
     document.getElementById('mokNStock').textContent = appState.inventory.mok_n || 0;
     document.getElementById('mokBStock').textContent = appState.inventory.mok_b || 0;
@@ -1953,7 +2203,6 @@ function renderNewTab() {
           <div>
             <div class="tile-top">
               <div class="tile-name">${item.name}</div>
-              <span class="rate-badge ${item.paid ? '' : 'zero'}">${item.paid ? '11€/5€' : '0€'}</span>
             </div>
             <div class="tile-meta">
               <span class="code-tag">${item.code}</span>
@@ -1977,31 +2226,31 @@ function renderNewTab() {
   const calc = calculateCurrentInstall();
   const extra5 = Math.max(0, calc.paidElements - 10);
   document.getElementById('paidElementsBreakdown').textContent =
-    `Totale Elementi Pagati: ${calc.paidElements}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
+    `Elementi Pagati: ${calc.paidElements}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
   document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
 }
 
 function openInstallConfirmModal() {
   const code = document.getElementById('clientCodeInput').value.trim();
   if (!code) {
-    showToast('⚠️ Inserisci il Codice Cliente / Contratto');
+    showToast('⚠️ Inserisci il Codice Contratto');
     document.getElementById('clientCodeInput').focus();
     return;
   }
 
   const calc = calculateCurrentInstall();
-  if (calc.paidElements === 0 && calc.selectedDevices.length === 0) {
-    showToast('⚠️ Seleziona almeno un kit o un dispositivo');
+  if (!calc.kit && calc.paidElements === 0 && calc.selectedDevices.length === 0) {
+    showToast('⚠️ Seleziona una tipologia di kit o almeno un dispositivo');
     return;
   }
 
-  if (calc.kit.usesKitBox && !selectedSim) {
+  if (calc.kit && calc.kit.usesKitBox && !selectedSim) {
     showToast('⚠️ Seleziona obbligatoriamente la SIM installata (Vodafone, TIM o Orange)');
     document.getElementById('simSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
-  if (calc.kit.isPremium && !selectedMok) {
+  if (calc.kit && calc.kit.isPremium && !selectedMok) {
     showToast('⚠️ Seleziona obbligatoriamente il colore del Mok (Nero o Bianco)');
     document.getElementById('mokSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
@@ -2009,7 +2258,7 @@ function openInstallConfirmModal() {
 
   const groupChecks = [
     { groupKey: 'smartlock', varIds: CYLINDER_IDS, msg: '⚠️ Seleziona obbligatoriamente la misura del cilindro per la SmartLock' },
-    { groupKey: 'mok_group', varIds: ['mok_n', 'mok_b'], msg: '⚠️ Seleziona il colore del MOK extra (Nero o Bianco)' },
+    { groupKey: 'mok_group', varIds: ['mok_n', 'mok_b'], msg: '⚠️ Seleziona il colore del MOK (Nero o Bianco)' },
     { groupKey: 'solar_group', varIds: ['solar_old', 'solar_new'], msg: '⚠️ Seleziona il modello del Pannello Solare (Vecchio o Nuovo)' },
     { groupKey: 'tel_group', varIds: ['tel_rosso', 'tel_grigio'], msg: '⚠️ Seleziona il colore del Telecomando (Rosso o Grigio)' }
   ];
@@ -2026,8 +2275,9 @@ function openInstallConfirmModal() {
   const notes = document.getElementById('installNotesInput').value.trim();
   const rawDate = document.getElementById('installDateInput').value;
   const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : new Date().toLocaleDateString('it-IT');
-  const simLabel = SIM_LABELS[selectedSim] || '-';
-  const mokLabel = calc.kit.isPremium
+  const kitLabel = calc.kit ? calc.kit.name : 'Nessun Kit base (solo dispositivi)';
+  const simLabel = (calc.kit && calc.kit.usesKitBox) ? (SIM_LABELS[selectedSim] || '-') : 'Non prevista';
+  const mokLabel = (calc.kit && calc.kit.isPremium)
     ? (selectedMok === 'mok_b' ? 'Mok Bianco (incluso nel Premium)' : 'Mok Nero (incluso nel Premium)')
     : 'Non incluso nel Kit VSR base';
 
@@ -2042,7 +2292,7 @@ function openInstallConfirmModal() {
           <strong>${item ? item.name : id}</strong>
           <div style="font-size:11px; color:var(--muted);">Cod. ${item ? item.code : '-'} · Scarico: -${q}</div>
         </div>
-        <div style="text-align:right; font-weight:700; color:${next < 0 ? 'var(--accent)' : 'var(--text)'};">
+        <div style="text-align:right; font-weight:800; color:${next < 0 ? 'var(--red)' : 'var(--text)'};">
           ${cur} → ${next}
         </div>
       </div>
@@ -2057,18 +2307,18 @@ function openInstallConfirmModal() {
     <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
     <div class="confirm-line"><span>Codice Contratto</span><strong>${escapeHtml(code)}</strong></div>
     <div class="confirm-line"><span>Data Installazione</span><strong>${escapeHtml(formattedDate)}</strong></div>
-    <div class="confirm-line"><span>Tipologia Kit</span><strong>${escapeHtml(calc.kit.name)}</strong></div>
+    <div class="confirm-line"><span>Tipologia Kit</span><strong>${escapeHtml(kitLabel)}</strong></div>
     <div class="confirm-line"><span>SIM Centralina</span><strong>${escapeHtml(simLabel)}</strong></div>
     <div class="confirm-line"><span>Mok Kit</span><strong>${mokLabel}</strong></div>
     <div class="confirm-line"><span>Elementi Pagati</span><strong>${calc.paidElements} elem.</strong></div>
-    <div class="confirm-line"><span>Compenso Totale</span><strong style="color:var(--green); font-size:16px;">${formatEuro(calc.totalPay)}</strong></div>
+    <div class="confirm-line"><span>Compenso Totale</span><strong style="color:var(--red); font-size:16px;">${formatEuro(calc.totalPay)}</strong></div>
     <div style="margin-top:10px;">
       <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Dispositivi Selezionati</div>
       <div style="margin-top:3px;">${escapeHtml(devList)}</div>
     </div>
     ${notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(notes)}</div>` : ''}
-    <div style="margin-top:12px; font-size:11px; color:var(--amber); font-weight:700; text-transform:uppercase;">Scarico Magazzino Previsto (incluse SIM e batterie)</div>
-    ${deductHtml}
+    <div style="margin-top:12px; font-size:11px; color:var(--red); font-weight:800; text-transform:uppercase;">Scarico Magazzino Previsto (incluse SIM e batterie)</div>
+    ${deductHtml || '<div class="card-sub">Nessuno scarico magazzino</div>'}
   `;
   document.getElementById('installConfirmModal').classList.add('open');
 }
@@ -2091,9 +2341,11 @@ function commitInstallation() {
     appState.inventory[id] = (appState.inventory[id] || 0) - q;
   });
 
-  const simName = calc.kit.usesKitBox && selectedSim ? (SIM_LABELS[selectedSim] || '') : '';
-  const mokName = calc.kit.isPremium ? (selectedMok === 'mok_b' ? 'Mok Bianco' : 'Mok Nero') : '';
-  const summaryParts = [calc.kit.name];
+  const kitId = calc.kit ? calc.kit.id : 'solo_dispositivi';
+  const kitName = calc.kit ? calc.kit.name : 'Solo Dispositivi';
+  const simName = (calc.kit && calc.kit.usesKitBox && selectedSim) ? (SIM_LABELS[selectedSim] || '') : '';
+  const mokName = (calc.kit && calc.kit.isPremium) ? (selectedMok === 'mok_b' ? 'Mok Bianco' : 'Mok Nero') : '';
+  const summaryParts = [kitName];
   if (simName) summaryParts.push(simName);
   if (mokName) summaryParts.push(mokName);
   calc.selectedDevices.forEach(d => summaryParts.push(`${d.qty}x ${d.name}`));
@@ -2104,8 +2356,8 @@ function commitInstallation() {
     monthKey,
     dateStr,
     clientCode: code,
-    kitId: calc.kit.id,
-    kitName: calc.kit.name,
+    kitId,
+    kitName,
     simName,
     mokColor: mokName,
     devices: calc.selectedDevices.map(d => ({ id: d.id, code: d.code, name: d.name, qty: d.qty, paid: d.paid })),
@@ -2121,6 +2373,7 @@ function commitInstallation() {
 
   document.getElementById('clientCodeInput').value = '';
   document.getElementById('installNotesInput').value = '';
+  selectedKitId = '';
   selectedSim = '';
   selectedMok = '';
   currentSelection = {};
@@ -2130,7 +2383,7 @@ function commitInstallation() {
   syncToCloud(false);
 }
 
-/* DISDETTA / ELIMINAZIONE INSTALLAZIONE CON SCELTA RIENTRO MATERIALE */
+/* DISDETTA / ELIMINAZIONE INSTALLAZIONE */
 function openDeleteInstModal(id) {
   const inst = appState.installations.find(i => i.id === id);
   if (!inst) return;
@@ -2139,7 +2392,7 @@ function openDeleteInstModal(id) {
     <p style="margin-top:0; line-height:1.45;">
       Stai eliminando l'installazione <strong>#${escapeHtml(inst.clientCode)}</strong> (${escapeHtml(inst.kitName)}, compenso <strong>${formatEuro(inst.totalPay)}</strong>).
     </p>
-    <p style="font-weight:700; color:var(--amber); margin-bottom:12px;">
+    <p style="font-weight:700; color:var(--red); margin-bottom:12px;">
       Il materiale di questo impianto rientra fisicamente nel tuo inventario?
     </p>
     <button type="button" class="del-choice-btn yes" onclick="confirmDeleteInstallation(true)">
@@ -2147,7 +2400,7 @@ function openDeleteInstModal(id) {
       <span style="font-size:11.5px; color:var(--muted);">Hai eseguito tu lo smontaggio: azzera il compenso e riaggiunge kit, SIM, sensori e batterie alle giacenze.</span>
     </button>
     <button type="button" class="del-choice-btn no" onclick="confirmDeleteInstallation(false)">
-      <strong style="font-size:13.5px; color:#fca5a5;">❌ No, non rientra in inventario</strong>
+      <strong style="font-size:13.5px; color:var(--red);">❌ No, non rientra in inventario</strong>
       <span style="font-size:11.5px; color:var(--muted);">Smontaggio effettuato da altri: azzera solo il compenso lasciando invariate le giacenze.</span>
     </button>
   `;
@@ -2241,7 +2494,7 @@ function openInvConfirmModal() {
         </div>
         <div style="text-align:right;">
           <div style="font-weight:800;">${oldVal} → ${newVal}</div>
-          <div style="font-size:11px; font-weight:700; color:${diff > 0 ? 'var(--green)' : 'var(--accent)'};">${diffStr} pz</div>
+          <div style="font-size:11px; font-weight:700; color:${diff > 0 ? 'var(--green)' : 'var(--red)'};">${diffStr} pz</div>
         </div>
       </div>
     `;
@@ -2365,7 +2618,7 @@ function renderHistoryTab() {
           <div>
             <div class="hist-pay">${formatEuro(inst.totalPay)}</div>
             <div style="text-align:right; margin-top:4px;">
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:#fca5a5;" onclick="openDeleteInstModal(${inst.id})">Elimina</button>
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="openDeleteInstModal(${inst.id})">Elimina</button>
             </div>
           </div>
         </div>
@@ -2424,7 +2677,7 @@ function exportMonthPDF() {
     head: [['Data', 'Contratto', 'Kit / SIM', 'Dispositivi & Note', 'Elem.', 'Compenso']],
     body: rows,
     styles: { fontSize: 8, cellPadding: 2.5 },
-    headStyles: { fillColor: [225, 29, 46] }
+    headStyles: { fillColor: [227, 6, 19] }
   });
 
   doc.save(`Rendiconto_${PROFILE_NAMES[currentProfile]}_${mk}.pdf`);
@@ -2539,7 +2792,7 @@ function parseAndComparePdf(text) {
       </div>
       <div class="rec-box">
         <div class="rec-box-lbl">Differenza</div>
-        <div class="rec-box-val" style="color:${Math.abs(diffTotal) < 0.01 ? 'var(--green)' : 'var(--amber)'};">
+        <div class="rec-box-val" style="color:${Math.abs(diffTotal) < 0.01 ? 'var(--green)' : 'var(--red)'};">
           ${diffTotal > 0 ? '+' : ''}${formatEuro(diffTotal)}
         </div>
       </div>
@@ -2657,6 +2910,7 @@ function updateHeaderStats() {
   const monthList = appState.installations.filter(i => i.monthKey === mk);
   const monthTotal = monthList.reduce((s, i) => s + (i.totalPay || 0), 0);
   document.getElementById('headerMonthTotal').textContent = formatEuro(monthTotal);
+  document.getElementById('headerMonthCount').textContent = monthList.length;
   document.getElementById('navMonthBadge').textContent = monthList.length;
 }
 
@@ -2720,7 +2974,7 @@ function renderMaintTab() {
         <div>
           <div class="hist-pay">${formatEuro(m.totalPay || 0)}</div>
           <div style="text-align:right; margin-top:4px;">
-            <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:#fca5a5;" onclick="deleteMaintenance(${m.id})">Elimina</button>
+            <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
           </div>
         </div>
       </div>
