@@ -2224,9 +2224,10 @@ function renderNewTab() {
   container.innerHTML = html;
 
   const calc = calculateCurrentInstall();
+  const base11 = Math.min(10, calc.paidElements);
   const extra5 = Math.max(0, calc.paidElements - 10);
   document.getElementById('paidElementsBreakdown').textContent =
-    `Elementi Pagati: ${calc.paidElements}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
+    `Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
   document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
 }
 
