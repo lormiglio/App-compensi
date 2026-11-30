@@ -785,7 +785,7 @@
   }
   .delta-quick-btn {
     height: 34px;
-    padding: 0 8px;
+    padding: 0 9px;
     border-radius: 9px;
     background: var(--surface-2);
     border: 1px solid var(--border-strong);
@@ -797,8 +797,14 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.1s ease, background-color 0.1s ease;
   }
-  .delta-quick-btn:active { transform: scale(0.92); border-color: var(--red); color: var(--red); }
+  .delta-quick-btn:active {
+    transform: scale(0.93);
+    background: var(--surface-3);
+  }
 
   /* FLOATING ACTION PILL ABOVE DOCK */
   .floating-bar {
@@ -1163,15 +1169,6 @@
 
 <main class="container">
 
-  <!-- HERO KPI MESE -->
-  <div class="kpi-banner">
-    <div>
-      <div class="kpi-label">Totale Maturato Mese</div>
-      <div id="headerMonthTotal" class="kpi-value">0,00 €</div>
-    </div>
-    <div class="kpi-badge"><span id="headerMonthCount">0</span> Impianti</div>
-  </div>
-
   <!-- TAB 1: NUOVA INSTALLAZIONE -->
   <section id="view-new">
     <div id="editModeBanner" class="card hidden" style="border-color: var(--amber); background: var(--amber-soft); padding: 12px 14px;">
@@ -1303,6 +1300,15 @@
 
   <!-- TAB 3: STORICO MESE & CONTROLLO -->
   <section id="view-history" class="hidden">
+    <!-- HERO KPI MESE -->
+    <div class="kpi-banner">
+      <div>
+        <div class="kpi-label" id="kpiMonthLabel">Totale Maturato Mese</div>
+        <div id="headerMonthTotal" class="kpi-value">0,00 €</div>
+      </div>
+      <div class="kpi-badge"><span id="headerMonthCount">0</span> Impianti</div>
+    </div>
+
     <div class="card">
       <div class="card-header">
         <div>
@@ -2675,7 +2681,7 @@ function openDeltaAdjustModal(id) {
   inp.value = '';
   updateDeltaModalPreview();
   document.getElementById('deltaAdjustModal').classList.add('open');
-  setTimeout(() => inp.focus(), 100);
+  setTimeout(() => inp.focus(), 180);
 }
 
 function updateDeltaModalPreview() {
@@ -2702,11 +2708,10 @@ function applyDeltaModal(sign) {
   }
   const curEff = getEffectiveQty(activeDeltaItemId);
   const nextVal = Math.max(0, curEff + (sign * val));
-  setDraftQty(activeDeltaItemId, nextVal);
   const item = ITEMS_CATALOG.find(i => i.id === activeDeltaItemId);
+  setDraftQty(activeDeltaItemId, nextVal);
   closeModal('deltaAdjustModal');
   showToast(`${sign > 0 ? '+' + val : '−' + val} ${item ? item.name : ''} in bozza (premi Salva Modifiche)`);
-  activeDeltaItemId = null;
 }
 
 function stepDraftQty(id, delta) {
@@ -2945,6 +2950,7 @@ function renderHistoryTab() {
   populateMonthSelector();
   const query = document.getElementById('searchCodeInput').value.trim().toLowerCase();
   const selectedMonth = document.getElementById('historyMonthSelect').value;
+  updateHeaderStats(selectedMonth);
   document.getElementById('monthSelectorRow').classList.toggle('hidden', query.length > 0);
 
   const list = query
@@ -2995,7 +3001,8 @@ function copyMonthReport() {
     lines.push(`• #${i.clientCode} (${i.dateStr}) - ${i.kitName}${i.simName ? ' [' + i.simName + ']' : ''} [${i.paidElements} elem.] -> ${formatEuroPlain(i.totalPay)}`);
     if (i.notes) lines.push(`  Note: ${i.notes}`);
   });
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
+  navigator.clipboard.writeText(lines.join('
+')).then(() => showToast('Rendiconto copiato'));
 }
 
 function exportMonthPDF() {
@@ -3050,7 +3057,8 @@ async function handleCompanyPdf(event) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
       const strings = content.items.map(it => it.str);
-      fullText += strings.join(' ') + '\n';
+      fullText += strings.join(' ') + '
+';
     }
     parseAndComparePdf(fullText);
   } catch (err) {
@@ -3064,7 +3072,7 @@ function parseItalianNumber(str) {
 }
 
 function parseAndComparePdf(text) {
-  const contractRegex = /\b(\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2})\b/g;
+  const contractRegex = / (\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2}) /g;
   const pdfMap = {};
   let match;
   while ((match = contractRegex.exec(text)) !== null) {
@@ -3171,7 +3179,7 @@ function saveCloudUrl() {
 
 async function syncToCloud(manual) {
   if (!appState.cloudUrl) {
-    if (manual) showToast('Inserisci prima l\'URL Google Apps Script');
+    if (manual) showToast('Inserisci prima l'URL Google Apps Script');
     return;
   }
   setSyncIndicator('busy', 'Sincronizzazione in corso...');
@@ -3250,20 +3258,34 @@ async function restoreFromCloud(manual) {
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  if (id === 'deltaAdjustModal') {
+    activeDeltaItemId = null;
+  }
 }
 
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 }
 
-function updateHeaderStats() {
-  const mk = getCurrentMonthKey();
+function updateHeaderStats(targetMonthKey) {
+  const selEl = document.getElementById('historyMonthSelect');
+  const mk = targetMonthKey || (selEl && selEl.value) || getCurrentMonthKey();
   const monthList = appState.installations.filter(i => i.monthKey === mk);
   const monthTotal = monthList.reduce((s, i) => s + (i.totalPay || 0), 0);
+
+  const lblEl = document.getElementById('kpiMonthLabel');
+  if (lblEl) lblEl.textContent = 'Totale Maturato · ' + formatMonthLabel(mk);
+
   document.getElementById('headerMonthTotal').textContent = formatEuro(monthTotal);
   document.getElementById('headerMonthCount').textContent = monthList.length;
-  document.getElementById('navMonthBadge').textContent = monthList.length;
+
+  const currentMonthCount = appState.installations.filter(i => i.monthKey === getCurrentMonthKey()).length;
+  document.getElementById('navMonthBadge').textContent = currentMonthCount;
 }
 
 let MAINTENANCES_CATALOG = [];
