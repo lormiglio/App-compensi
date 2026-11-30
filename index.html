@@ -2995,8 +2995,7 @@ function copyMonthReport() {
     lines.push(`• #${i.clientCode} (${i.dateStr}) - ${i.kitName}${i.simName ? ' [' + i.simName + ']' : ''} [${i.paidElements} elem.] -> ${formatEuroPlain(i.totalPay)}`);
     if (i.notes) lines.push(`  Note: ${i.notes}`);
   });
-  navigator.clipboard.writeText(lines.join('
-')).then(() => showToast('Rendiconto copiato'));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
 }
 
 function exportMonthPDF() {
@@ -3051,8 +3050,7 @@ async function handleCompanyPdf(event) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
       const strings = content.items.map(it => it.str);
-      fullText += strings.join(' ') + '
-';
+      fullText += strings.join(' ') + '\n';
     }
     parseAndComparePdf(fullText);
   } catch (err) {
@@ -3066,7 +3064,7 @@ function parseItalianNumber(str) {
 }
 
 function parseAndComparePdf(text) {
-  const contractRegex = / (\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2}) /g;
+  const contractRegex = /\b(\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2})\b/g;
   const pdfMap = {};
   let match;
   while ((match = contractRegex.exec(text)) !== null) {
