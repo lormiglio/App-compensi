@@ -3001,8 +3001,7 @@ function copyMonthReport() {
     lines.push(`• #${i.clientCode} (${i.dateStr}) - ${i.kitName}${i.simName ? ' [' + i.simName + ']' : ''} [${i.paidElements} elem.] -> ${formatEuroPlain(i.totalPay)}`);
     if (i.notes) lines.push(`  Note: ${i.notes}`);
   });
-  navigator.clipboard.writeText(lines.join('
-')).then(() => showToast('Rendiconto copiato'));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
 }
 
 function exportMonthPDF() {
@@ -3057,8 +3056,7 @@ async function handleCompanyPdf(event) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
       const strings = content.items.map(it => it.str);
-      fullText += strings.join(' ') + '
-';
+      fullText += strings.join(' ') + '\n';
     }
     parseAndComparePdf(fullText);
   } catch (err) {
@@ -3179,7 +3177,7 @@ function saveCloudUrl() {
 
 async function syncToCloud(manual) {
   if (!appState.cloudUrl) {
-    if (manual) showToast('Inserisci prima l'URL Google Apps Script');
+    if (manual) showToast('Inserisci prima l\'URL Google Apps Script');
     return;
   }
   setSyncIndicator('busy', 'Sincronizzazione in corso...');
