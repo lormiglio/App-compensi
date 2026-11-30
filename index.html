@@ -1150,6 +1150,15 @@
 
   <!-- TAB 1: NUOVA INSTALLAZIONE -->
   <section id="view-new">
+    <div id="editModeBanner" class="card hidden" style="border-color: var(--amber); background: var(--amber-soft); padding: 12px 14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <div style="font-size:11px; font-weight:800; color:var(--amber); text-transform:uppercase; letter-spacing:0.05em;">✏️ Modalità Modifica Attiva</div>
+          <div id="editModeLabel" style="font-size:13px; font-weight:700; margin-top:2px;">Stai modificando il contratto #</div>
+        </div>
+        <button type="button" class="sec-btn" style="border-color:var(--amber); color:var(--text);" onclick="cancelEditInstallation()">Annulla</button>
+      </div>
+    </div>
     <div class="card">
       <div class="card-header">
         <h2 class="card-title-upper">Dati Installazione</h2>
@@ -1410,7 +1419,7 @@
       <div class="pay-summary-label">Compenso Installazione</div>
       <div id="currentInstallPay" class="pay-summary-val">0,00 €</div>
     </div>
-    <button type="button" class="primary-btn" onclick="openInstallConfirmModal()">✓ Salva Impianto</button>
+    <button type="button" id="saveInstallBtn" class="primary-btn" onclick="openInstallConfirmModal()">✓ Salva Impianto</button>
   </div>
 </div>
 
@@ -1684,6 +1693,7 @@ let variantHistory = {
 let activePickerGroupKey = null;
 let inventoryDraft = {};
 let pendingDeleteInstallId = null;
+let editingInstallId = null;
 
 function getProfileStorageKey(prof) {
   return `${BASE_STORAGE_KEY}_${prof}`;
@@ -1919,7 +1929,65 @@ function getSelectedKit() {
   return KITS.find(k => k.id === selectedKitId) || null;
 }
 
+
+function editInstallation(id) {
+  const inst = appState.installations.find(i => i.id === id);
+  if (!inst) return;
+
+  editingInstallId = id;
+  document.getElementById('clientCodeInput').value = inst.clientCode || '';
+  document.getElementById('installNotesInput').value = inst.notes || '';
+
+  if (inst.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(inst.dateStr)) {
+    const [dd, mm, yyyy] = inst.dateStr.split('/');
+    document.getElementById('installDateInput').value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  selectedKitId = KITS.some(k => k.id === inst.kitId) ? inst.kitId : '';
+
+  selectedSim = '';
+  if (inst.simName) {
+    const simEntry = Object.entries(SIM_LABELS).find(([, lbl]) => lbl === inst.simName);
+    if (simEntry) selectedSim = simEntry[0];
+  }
+
+  selectedMok = '';
+  if (inst.mokColor === 'Mok Bianco') selectedMok = 'mok_b';
+  else if (inst.mokColor === 'Mok Nero') selectedMok = 'mok_n';
+
+  currentSelection = {};
+  variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+
+  (inst.devices || []).forEach(d => {
+    currentSelection[d.id] = (currentSelection[d.id] || 0) + d.qty;
+    if (CYLINDER_IDS.includes(d.id)) {
+      for (let k = 0; k < d.qty; k++) variantHistory.smartlock.push(d.id);
+    } else if (d.id === 'mok_n' || d.id === 'mok_b') {
+      currentSelection['mok_group'] = (currentSelection['mok_group'] || 0) + d.qty;
+      for (let k = 0; k < d.qty; k++) variantHistory.mok_group.push(d.id);
+    } else if (d.id === 'solar_old' || d.id === 'solar_new') {
+      currentSelection['solar_group'] = (currentSelection['solar_group'] || 0) + d.qty;
+      for (let k = 0; k < d.qty; k++) variantHistory.solar_group.push(d.id);
+    } else if (d.id === 'tel_rosso' || d.id === 'tel_grigio') {
+      currentSelection['tel_group'] = (currentSelection['tel_group'] || 0) + d.qty;
+      for (let k = 0; k < d.qty; k++) variantHistory.tel_group.push(d.id);
+    }
+  });
+
+  switchTab('new');
+  renderNewTab();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast(`Modifica contratto #${inst.clientCode}`);
+}
+
+function cancelEditInstallation() {
+  editingInstallId = null;
+  resetInstallForm();
+  showToast('Modifica annullata');
+}
+
 function resetInstallForm() {
+  editingInstallId = null;
   document.getElementById('clientCodeInput').value = '';
   document.getElementById('installNotesInput').value = '';
   selectedKitId = '';
@@ -2151,6 +2219,17 @@ function renderVariantBreakdownBadge(groupKey, qty) {
 }
 
 function renderNewTab() {
+  const banner = document.getElementById('editModeBanner');
+  const saveBtn = document.getElementById('saveInstallBtn');
+  if (editingInstallId !== null) {
+    const edInst = appState.installations.find(i => i.id === editingInstallId);
+    banner.classList.remove('hidden');
+    document.getElementById('editModeLabel').textContent = `Stai modificando il contratto #${edInst ? edInst.clientCode : ''}`;
+    if (saveBtn) saveBtn.textContent = '✓ Aggiorna Impianto';
+  } else {
+    banner.classList.add('hidden');
+    if (saveBtn) saveBtn.textContent = '✓ Salva Impianto';
+  }
   const kit = getSelectedKit();
   document.getElementById('kitStockHeader').textContent = appState.inventory.kit || 0;
   renderKitCards();
@@ -2309,22 +2388,33 @@ function openInstallConfirmModal() {
   const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : new Date().toLocaleDateString('it-IT');
   const kitLabel = calc.kit ? calc.kit.name : 'Nessun Kit base (solo dispositivi)';
   const simLabel = (calc.kit && calc.kit.usesKitBox) ? (SIM_LABELS[selectedSim] || '-') : 'Non prevista';
-  const mokLabel = (calc.kit && calc.kit.isPremium)
-    ? (selectedMok === 'mok_b' ? 'Mok Bianco (incluso nel Premium)' : 'Mok Nero (incluso nel Premium)')
-    : 'Non incluso nel Kit VSR base';
+  const mokLineHtml = (calc.kit && calc.kit.isPremium)
+    ? `<div class="confirm-line"><span>Mok Kit</span><strong>${selectedMok === 'mok_b' ? 'Mok Bianco (incluso nel Premium)' : 'Mok Nero (incluso nel Premium)'}</strong></div>`
+    : '';
+
+  const prevInst = editingInstallId !== null ? appState.installations.find(i => i.id === editingInstallId) : null;
+  const prevDeduct = (prevInst && prevInst.stockDeductions) ? prevInst.stockDeductions : {};
+  const allStockIds = Array.from(new Set([...Object.keys(prevDeduct), ...Object.keys(calc.stockDeductions)]));
 
   let deductHtml = '';
-  Object.entries(calc.stockDeductions).forEach(([id, q]) => {
+  allStockIds.forEach(id => {
+    const oldQ = prevDeduct[id] || 0;
+    const newQ = calc.stockDeductions[id] || 0;
+    const netDelta = newQ - oldQ;
+    if (editingInstallId !== null && netDelta === 0) return;
     const item = ITEMS_CATALOG.find(i => i.id === id);
     const cur = appState.inventory[id] || 0;
-    const next = cur - q;
+    const next = cur - netDelta;
+    const actionLabel = editingInstallId !== null
+      ? (netDelta > 0 ? `Scarico agg.: -${netDelta}` : `Reintegro: +${Math.abs(netDelta)}`)
+      : `Scarico: -${newQ}`;
     deductHtml += `
       <div class="confirm-line">
         <div>
           <strong>${item ? item.name : id}</strong>
-          <div style="font-size:11px; color:var(--muted);">Cod. ${item ? item.code : '-'} · Scarico: -${q}</div>
+          <div style="font-size:11px; color:var(--muted);">Cod. ${item ? item.code : '-'} · ${actionLabel}</div>
         </div>
-        <div style="text-align:right; font-weight:800; color:${next < 0 ? 'var(--red)' : 'var(--text)'};">
+        <div style="text-align:right; font-weight:800; color:${next < 0 ? 'var(--red)' : (netDelta < 0 ? 'var(--green)' : 'var(--text)')};">
           ${cur} → ${next}
         </div>
       </div>
@@ -2335,13 +2425,15 @@ function openInstallConfirmModal() {
     ? calc.selectedDevices.map(d => `${d.qty}× ${d.name}`).join(', ')
     : 'Nessun dispositivo aggiuntivo';
 
+  document.querySelector('#installConfirmModal .modal-head strong').textContent =
+    editingInstallId !== null ? 'Conferma Modifica Installazione' : 'Conferma Nuova Installazione';
   document.getElementById('installConfirmBody').innerHTML = `
     <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
     <div class="confirm-line"><span>Codice Contratto</span><strong>${escapeHtml(code)}</strong></div>
     <div class="confirm-line"><span>Data Installazione</span><strong>${escapeHtml(formattedDate)}</strong></div>
     <div class="confirm-line"><span>Tipologia Kit</span><strong>${escapeHtml(kitLabel)}</strong></div>
     <div class="confirm-line"><span>SIM Centralina</span><strong>${escapeHtml(simLabel)}</strong></div>
-    <div class="confirm-line"><span>Mok Kit</span><strong>${mokLabel}</strong></div>
+    ${mokLineHtml}
     <div class="confirm-line"><span>Elementi Pagati</span><strong>${calc.paidElements} elem.</strong></div>
     <div class="confirm-line"><span>Compenso Totale</span><strong style="color:var(--red); font-size:16px;">${formatEuro(calc.totalPay)}</strong></div>
     <div style="margin-top:10px;">
@@ -2369,6 +2461,18 @@ function commitInstallation() {
     dateStr = rawDate.split('-').reverse().join('/');
   }
 
+  const isEditing = editingInstallId !== null;
+  const existingIdx = isEditing ? appState.installations.findIndex(i => i.id === editingInstallId) : -1;
+
+  if (existingIdx !== -1) {
+    const oldInst = appState.installations[existingIdx];
+    if (oldInst.stockDeductions) {
+      Object.entries(oldInst.stockDeductions).forEach(([id, q]) => {
+        appState.inventory[id] = (appState.inventory[id] || 0) + q;
+      });
+    }
+  }
+
   Object.entries(calc.stockDeductions).forEach(([id, q]) => {
     appState.inventory[id] = (appState.inventory[id] || 0) - q;
   });
@@ -2383,8 +2487,8 @@ function commitInstallation() {
   calc.selectedDevices.forEach(d => summaryParts.push(`${d.qty}x ${d.name}`));
   if (notes) summaryParts.push(`Note: ${notes}`);
 
-  appState.installations.unshift({
-    id: Date.now(),
+  const recordObj = {
+    id: existingIdx !== -1 ? appState.installations[existingIdx].id : Date.now(),
     monthKey,
     dateStr,
     clientCode: code,
@@ -2398,8 +2502,15 @@ function commitInstallation() {
     totalPay: calc.totalPay,
     notes,
     summaryText: summaryParts.join(' | ')
-  });
+  };
 
+  if (existingIdx !== -1) {
+    appState.installations[existingIdx] = recordObj;
+  } else {
+    appState.installations.unshift(recordObj);
+  }
+
+  editingInstallId = null;
   saveStateLocal();
   closeModal('installConfirmModal');
 
@@ -2411,7 +2522,9 @@ function commitInstallation() {
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
   renderAll();
-  showToast('Installazione registrata e inventario aggiornato');
+  showToast(existingIdx !== -1
+    ? 'Installazione modificata e inventario riallineato'
+    : 'Installazione registrata e inventario aggiornato');
   syncToCloud(false);
 }
 
@@ -2649,7 +2762,8 @@ function renderHistoryTab() {
           </div>
           <div>
             <div class="hist-pay">${formatEuro(inst.totalPay)}</div>
-            <div style="text-align:right; margin-top:4px;">
+            <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editInstallation(${inst.id})">Modifica</button>
               <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="openDeleteInstModal(${inst.id})">Elimina</button>
             </div>
           </div>
