@@ -14,7 +14,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
+    });
   }
 </script>
 <style>
@@ -770,6 +772,7 @@
     align-items: center;
     gap: 7px;
     flex-shrink: 0;
+    touch-action: manipulation;
   }
   .inv-num-input {
     width: 54px;
@@ -1555,7 +1558,7 @@
 
 
 <!-- MODAL CARICO / SCARICO RAPIDO QUANTITÀ -->
-<div id="deltaAdjustModal" class="modal-backdrop">
+<div id="deltaAdjustModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('deltaAdjustModal')">
   <div class="modal-sheet">
     <div class="modal-head">
       <strong id="deltaModalTitle" style="font-size:15px;">Carico / Scarico Rapido</strong>
@@ -2672,6 +2675,9 @@ let activeDeltaItemId = null;
 function openDeltaAdjustModal(id) {
   const item = ITEMS_CATALOG.find(i => i.id === id);
   if (!item) return;
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
   activeDeltaItemId = id;
   const curEff = getEffectiveQty(id);
   document.getElementById('deltaModalTitle').textContent = item.name;
@@ -2680,8 +2686,11 @@ function openDeltaAdjustModal(id) {
   const inp = document.getElementById('deltaModalInput');
   inp.value = '';
   updateDeltaModalPreview();
-  document.getElementById('deltaAdjustModal').classList.add('open');
-  setTimeout(() => inp.focus(), 180);
+  const modal = document.getElementById('deltaAdjustModal');
+  modal.classList.add('open');
+  setTimeout(() => {
+    if (modal.classList.contains('open')) inp.focus();
+  }, 220);
 }
 
 function updateDeltaModalPreview() {
@@ -2796,7 +2805,7 @@ function renderInventoryTab() {
             </div>
           </div>
           <div class="inv-controls">
-            <button type="button" class="delta-quick-btn" onclick="openDeltaAdjustModal('${item.id}')" title="Carica o scarica quantità specifica">± N</button>
+            <button type="button" class="delta-quick-btn" onclick="event.stopPropagation(); openDeltaAdjustModal('${item.id}')" title="Carica o scarica quantità specifica">± N</button>
             <button type="button" class="round-btn" onclick="stepDraftQty('${item.id}', -1)">−</button>
             <input type="number" class="inv-num-input" value="${eff}" inputmode="numeric" onchange="setDraftQty('${item.id}', this.value)">
             <button type="button" class="round-btn plus" onclick="stepDraftQty('${item.id}', 1)">+</button>
