@@ -775,38 +775,28 @@
     touch-action: manipulation;
   }
   .inv-num-input {
-    width: 54px;
-    height: 34px;
+    width: 60px;
+    height: 36px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border-strong);
     color: var(--text);
     border-radius: 9px;
     text-align: center;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
+    padding: 0 4px;
+    -moz-appearance: textfield;
   }
-  .delta-quick-btn {
-    height: 34px;
-    padding: 0 9px;
-    border-radius: 9px;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: transform 0.1s ease, background-color 0.1s ease;
+  .inv-num-input::-webkit-outer-spin-button,
+  .inv-num-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
-  .delta-quick-btn:active {
-    transform: scale(0.93);
-    background: var(--surface-3);
+  .inv-num-input:focus {
+    border-color: var(--red);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--red-soft);
   }
 
   /* FLOATING ACTION PILL ABOVE DOCK */
@@ -1556,30 +1546,6 @@
   </div>
 </div>
 
-
-<!-- MODAL CARICO / SCARICO RAPIDO QUANTITÀ -->
-<div id="deltaAdjustModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('deltaAdjustModal')">
-  <div class="modal-sheet">
-    <div class="modal-head">
-      <strong id="deltaModalTitle" style="font-size:15px;">Carico / Scarico Rapido</strong>
-      <button class="icon-btn" onclick="closeModal('deltaAdjustModal')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="deltaModalSub" class="card-sub" style="margin-bottom:12px;"></div>
-      <div class="input-group" style="margin-bottom:10px;">
-        <label class="input-label">Quantità da aggiungere o scalare</label>
-        <input type="number" id="deltaModalInput" class="input-field" placeholder="Es. 30" inputmode="numeric" min="1" oninput="updateDeltaModalPreview()">
-      </div>
-      <div id="deltaModalPreview" style="font-size:12.5px; font-weight:700; color:var(--muted); background:var(--surface-2); padding:10px 12px; border-radius:11px; border:1px solid var(--border);">
-        Giacenza attuale: <strong id="deltaModalCurStock" style="color:var(--text);">0</strong>
-      </div>
-    </div>
-    <div class="modal-foot" style="justify-content:space-between;">
-      <button type="button" class="sec-btn" style="border-color:var(--red); color:var(--red); flex:1; justify-content:center;" onclick="applyDeltaModal(-1)">− Scarica</button>
-      <button type="button" class="primary-btn" style="flex:1; text-align:center;" onclick="applyDeltaModal(1)">+ Carica</button>
-    </div>
-  </div>
-</div>
 
 <!-- MODAL DISDETTA / ELIMINA -->
 <div id="deleteInstModal" class="modal-backdrop">
@@ -2668,61 +2634,6 @@ function setDraftQty(id, newVal) {
   }
   renderInventoryTab();
 }
-
-
-let activeDeltaItemId = null;
-
-function openDeltaAdjustModal(id) {
-  const item = ITEMS_CATALOG.find(i => i.id === id);
-  if (!item) return;
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
-  activeDeltaItemId = id;
-  const curEff = getEffectiveQty(id);
-  document.getElementById('deltaModalTitle').textContent = item.name;
-  document.getElementById('deltaModalSub').textContent = `Cod. ${item.code} · Inserisci il numero di pezzi ritirati o restituiti al magazzino.`;
-  document.getElementById('deltaModalCurStock').textContent = curEff;
-  const inp = document.getElementById('deltaModalInput');
-  inp.value = '';
-  updateDeltaModalPreview();
-  const modal = document.getElementById('deltaAdjustModal');
-  modal.classList.add('open');
-  setTimeout(() => {
-    if (modal.classList.contains('open')) inp.focus();
-  }, 220);
-}
-
-function updateDeltaModalPreview() {
-  if (!activeDeltaItemId) return;
-  const curEff = getEffectiveQty(activeDeltaItemId);
-  const val = Math.max(0, parseInt(document.getElementById('deltaModalInput').value, 10) || 0);
-  const prevEl = document.getElementById('deltaModalPreview');
-  if (val > 0) {
-    const afterSub = Math.max(0, curEff - val);
-    const afterAdd = curEff + val;
-    prevEl.innerHTML = `Giacenza attuale: <strong style="color:var(--text);">${curEff}</strong><br><span style="color:var(--green);">Se carichi (+${val}): <strong>${afterAdd}</strong></span> · <span style="color:var(--red);">Se scarichi (−${val}): <strong>${afterSub}</strong></span>`;
-  } else {
-    prevEl.innerHTML = `Giacenza attuale: <strong style="color:var(--text);">${curEff}</strong>`;
-  }
-}
-
-function applyDeltaModal(sign) {
-  if (!activeDeltaItemId) return;
-  const val = parseInt(document.getElementById('deltaModalInput').value, 10);
-  if (!val || val <= 0) {
-    showToast('⚠️ Inserisci una quantità valida maggiore di 0');
-    document.getElementById('deltaModalInput').focus();
-    return;
-  }
-  const curEff = getEffectiveQty(activeDeltaItemId);
-  const nextVal = Math.max(0, curEff + (sign * val));
-  const item = ITEMS_CATALOG.find(i => i.id === activeDeltaItemId);
-  setDraftQty(activeDeltaItemId, nextVal);
-  closeModal('deltaAdjustModal');
-  showToast(`${sign > 0 ? '+' + val : '−' + val} ${item ? item.name : ''} in bozza (premi Salva Modifiche)`);
-}
-
 function stepDraftQty(id, delta) {
   setDraftQty(id, getEffectiveQty(id) + delta);
 }
@@ -2805,9 +2716,8 @@ function renderInventoryTab() {
             </div>
           </div>
           <div class="inv-controls">
-            <button type="button" class="delta-quick-btn" onclick="event.stopPropagation(); openDeltaAdjustModal('${item.id}')" title="Carica o scarica quantità specifica">± N</button>
             <button type="button" class="round-btn" onclick="stepDraftQty('${item.id}', -1)">−</button>
-            <input type="number" class="inv-num-input" value="${eff}" inputmode="numeric" onchange="setDraftQty('${item.id}', this.value)">
+            <input type="number" class="inv-num-input" value="${eff}" min="0" step="1" inputmode="numeric" pattern="[0-9]*" onfocus="this.select()" onclick="this.select()" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="setDraftQty('${item.id}', this.value)">
             <button type="button" class="round-btn plus" onclick="stepDraftQty('${item.id}', 1)">+</button>
           </div>
         </div>
@@ -3270,9 +3180,6 @@ function closeModal(id) {
   }
   const el = document.getElementById(id);
   if (el) el.classList.remove('open');
-  if (id === 'deltaAdjustModal') {
-    activeDeltaItemId = null;
-  }
 }
 
 function escapeHtml(str) {
