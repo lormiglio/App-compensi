@@ -1134,15 +1134,30 @@
     background: var(--text);
     color: var(--bg);
     border: 1px solid var(--red);
-    padding: 10px 18px;
+    padding: 9px 16px;
     border-radius: 99px;
     font-size: 12.5px;
     font-weight: 800;
     box-shadow: var(--shadow-float);
     display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     max-width: 92vw;
     text-align: center;
   }
+  .toast-undo-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toast-undo-btn:active { transform: scale(0.94); }
   .stats-filter-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1439,6 +1454,7 @@
       <div class="quick-box">
         <div class="quick-header">
           <span>CARICO RAPIDO</span>
+          <button type="button" id="undoQuickLoadBtn" class="reset-link hidden" style="padding:4px 9px; font-size:10.5px;" onclick="undoLastQuickLoad()">↩ Annulla ultimo carico</button>
         </div>
         <div class="grid-2">
           <button type="button" class="carton-btn" onclick="stageCarton('kit', 4)">
@@ -1944,6 +1960,8 @@ function switchProfile(newProf) {
   currentProfile = newProf === 'andrea' ? 'andrea' : 'lorenzo';
   localStorage.setItem('vsr_active_profile', currentProfile);
   inventoryDraft = {};
+  quickLoadHistory = [];
+  updateQuickLoadUndoBtn();
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
   selectedKitId = '';
@@ -1981,12 +1999,26 @@ function updateProfileControlsUI() {
   if (chk) chk.checked = isLocked;
 }
 
-function showToast(msg) {
+function showToast(msg, undoCallback) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
+  t.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  t.appendChild(span);
+  if (typeof undoCallback === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo-btn';
+    btn.textContent = 'Annulla';
+    btn.onclick = () => {
+      t.style.display = 'none';
+      undoCallback();
+    };
+    t.appendChild(btn);
+  }
+  t.style.display = 'flex';
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, undoCallback ? 4500 : 2800);
 }
 
 function formatEuro(val) {
@@ -2766,19 +2798,52 @@ function stepDraftQty(id, delta) {
   setDraftQty(id, getEffectiveQty(id) + delta);
 }
 
+let quickLoadHistory = [];
+
+function updateQuickLoadUndoBtn() {
+  const btn = document.getElementById('undoQuickLoadBtn');
+  if (!btn) return;
+  if (quickLoadHistory.length > 0) {
+    const last = quickLoadHistory[quickLoadHistory.length - 1];
+    btn.textContent = `↩ Annulla (${last.label})`;
+    btn.classList.remove('hidden');
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+function undoLastQuickLoad() {
+  if (!quickLoadHistory.length) return;
+  const last = quickLoadHistory.pop();
+  last.ops.forEach(op => {
+    setDraftQty(op.id, Math.max(0, getEffectiveQty(op.id) - op.qty));
+  });
+  updateQuickLoadUndoBtn();
+  showToast(`Annullato carico ${last.label}`);
+}
+
 function stageCarton(id, addQty) {
+  const item = ITEMS_CATALOG.find(i => i.id === id);
+  const label = `+${addQty} ${item ? item.name : id}`;
+  quickLoadHistory.push({ label, ops: [{ id, qty: addQty }] });
   setDraftQty(id, getEffectiveQty(id) + addQty);
-  showToast(`+${addQty} aggiunto in bozza (premi Salva Modifiche)`);
+  updateQuickLoadUndoBtn();
+  showToast(`${label} in bozza`, undoLastQuickLoad);
 }
 
 function stageCartonZV() {
+  const label = '+8 ZeroVision';
+  quickLoadHistory.push({ label, ops: [{ id: 'zv_el', qty: 8 }, { id: 'zv_can', qty: 8 }] });
   setDraftQty('zv_el', getEffectiveQty('zv_el') + 8);
   setDraftQty('zv_can', getEffectiveQty('zv_can') + 8);
-  showToast('+8 Elettronica +8 Cannula ZV in bozza');
+  updateQuickLoadUndoBtn();
+  showToast('+8 Elettronica +8 Cannula ZV in bozza', undoLastQuickLoad);
 }
 
 function discardInventoryDraft() {
   inventoryDraft = {};
+  quickLoadHistory = [];
+  updateQuickLoadUndoBtn();
   renderInventoryTab();
   showToast('Modifiche annullate');
 }
@@ -2815,6 +2880,8 @@ function commitInventoryDraft() {
     appState.inventory[id] = val;
   });
   inventoryDraft = {};
+  quickLoadHistory = [];
+  updateQuickLoadUndoBtn();
   saveStateLocal();
   closeModal('invConfirmModal');
   renderAll();
@@ -2855,6 +2922,7 @@ function renderInventoryTab() {
   document.getElementById('inventoryListContainer').innerHTML = html;
   populateMonthSelector();
   renderMountedItemsStats();
+  updateQuickLoadUndoBtn();
   updateFloatingBars();
 }
 
