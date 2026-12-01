@@ -1439,7 +1439,6 @@
       <div class="quick-box">
         <div class="quick-header">
           <span>CARICO RAPIDO</span>
-          <span>Cartoni Standard</span>
         </div>
         <div class="grid-2">
           <button type="button" class="carton-btn" onclick="stageCarton('kit', 4)">
@@ -1484,7 +1483,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">Items Installati</h2>
-          <div class="card-sub">Conteggio articoli installati per periodo e totale</div>
+          <div class="card-sub">Conteggio items installati per periodo e totale</div>
         </div>
         <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()">📄 Esporta PDF</button>
       </div>
@@ -1512,7 +1511,7 @@
       </div>
 
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-        <div id="mountedSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted);">Totale pezzi montati: 0</div>
+        <div id="mountedSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted);">Totale items montati: 0</div>
         <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer;">
           <input type="checkbox" id="statsMonthlyBreakdownChk" style="accent-color:var(--red); width:15px; height:15px;" onchange="renderMountedItemsStats()">
           Dettaglio mese per mese
@@ -1581,7 +1580,7 @@
   <div class="floating-inner">
     <div>
       <div class="pay-summary-label">Modifiche in sospeso</div>
-      <div id="dirtyCountLabel" class="pay-summary-val" style="color:var(--red); font-size:16px;">0 articoli</div>
+      <div id="dirtyCountLabel" class="pay-summary-val" style="color:var(--red); font-size:16px;">0 items</div>
     </div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="sec-btn" onclick="discardInventoryDraft()">Annulla</button>
@@ -1770,7 +1769,10 @@ const ITEMS_CATALOG = [
   { id: 'shock', code: '121295', name: 'Shock', group: 'Dispositivi & Sensori', paid: true, defaultQty: 63 },
   { id: 'foto', code: '120213', name: 'Fotocamere', group: 'Dispositivi & Sensori', paid: true, defaultQty: 13 },
   { id: 'aquila_new', code: '120264', name: 'Aquila', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0 },
+  { id: 'porta_bat_aquila', code: '120236', name: 'Porta Batterie Aquila', group: 'Dispositivi & Sensori', paid: false, defaultQty: 0, hideInInstall: true },
   { id: 'zerovision', code: '135101/104', name: 'ZeroVision', group: 'Dispositivi & Sensori', paid: true, defaultQty: 9, isVirtualZV: true },
+  { id: 'zv_el', code: '135101', name: 'Elettronica ZeroVision', group: 'Dispositivi & Sensori', paid: false, defaultQty: 9, hideInInstall: true },
+  { id: 'zv_can', code: '135104', name: 'Chimico / Cannula ZV', group: 'Dispositivi & Sensori', paid: false, defaultQty: 9, hideInInstall: true },
   { id: 'mok_group', code: '134039/052', name: 'MOK', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0, isGroupSelector: true },
   { id: 'mok_n', code: '134039', name: 'Mok Nero', group: 'Dispositivi & Sensori', paid: true, defaultQty: 8, hideInInstall: true },
   { id: 'mok_b', code: '134052', name: 'Mok Bianco', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0, hideInInstall: true },
@@ -1809,12 +1811,9 @@ const ITEMS_CATALOG = [
   { id: 'key_rosa', code: '131375', name: 'Chiave Rosa', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
   { id: 'key_turchese', code: '131376', name: 'Chiave Turchese', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
 
-  { id: 'zv_el', code: '135101', name: 'Elettronica ZeroVision', group: 'Componenti Interni & SIM', paid: false, defaultQty: 9, hideInInstall: true },
-  { id: 'zv_can', code: '135104', name: 'Chimico / Cannula ZV', group: 'Componenti Interni & SIM', paid: false, defaultQty: 9, hideInInstall: true },
-  { id: 'porta_bat_aquila', code: '120236', name: 'Porta Batterie Aquila', group: 'Componenti Interni & SIM', paid: false, defaultQty: 0, hideInInstall: true },
-  { id: 'sim_vodafone', code: '203107', name: 'SIM Vodafone', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
-  { id: 'sim_tim', code: '203111', name: 'SIM TIM', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
-  { id: 'sim_orange', code: '203117', name: 'SIM Orange', group: 'Componenti Interni & SIM', paid: false, defaultQty: 4, hideInInstall: true },
+  { id: 'sim_vodafone', code: '203107', name: 'SIM Vodafone', group: 'SIM', paid: false, defaultQty: 4, hideInInstall: true },
+  { id: 'sim_tim', code: '203111', name: 'SIM TIM', group: 'SIM', paid: false, defaultQty: 4, hideInInstall: true },
+  { id: 'sim_orange', code: '203117', name: 'SIM Orange', group: 'SIM', paid: false, defaultQty: 4, hideInInstall: true },
 
   { id: 'bat_centr', code: '205086', name: 'Batteria Centralina (Verde)', group: 'Batterie', paid: false, defaultQty: 4, hideInInstall: true },
   { id: 'bat_aaa', code: '205036', name: 'Ministilo AAA', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
@@ -2057,7 +2056,7 @@ function updateFloatingBars() {
   document.getElementById('newFloatingBar').classList.toggle('hidden', currentTab !== 'new');
   const dirtyKeys = Object.keys(inventoryDraft);
   document.getElementById('invFloatingBar').classList.toggle('hidden', currentTab !== 'inventory' || dirtyKeys.length === 0);
-  document.getElementById('dirtyCountLabel').textContent = dirtyKeys.length + (dirtyKeys.length === 1 ? ' articolo' : ' articoli');
+  document.getElementById('dirtyCountLabel').textContent = dirtyKeys.length + (dirtyKeys.length === 1 ? ' item' : ' items');
 }
 
 function selectKit(kitId) {
@@ -2423,7 +2422,7 @@ function renderNewTab() {
     });
   }
 
-  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM'];
+  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM'];
   const container = document.getElementById('deviceGroupsContainer');
   let html = '';
 
@@ -2741,7 +2740,7 @@ function confirmDeleteInstallation(returnMaterial) {
   closeDeleteInstModal();
   renderAll();
   showToast(returnMaterial
-    ? 'Installazione eliminata e materiali reintegrati in inventario'
+    ? 'Installazione eliminata e items reintegrati in inventario'
     : 'Installazione eliminata (inventario invariato)');
   syncToCloud(false);
 }
@@ -2824,7 +2823,7 @@ function commitInventoryDraft() {
 }
 
 function renderInventoryTab() {
-  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM', 'Batterie'];
+  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM', 'Batterie'];
   let html = '';
   groups.forEach(grp => {
     const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV && !i.isGroupSelector);
@@ -2885,12 +2884,12 @@ function exportInventoryPDF() {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(14);
   doc.setFont(undefined, 'bold');
-  doc.text('INVENTARIO MATERIALI & MAGAZZINO', 19, 21);
+  doc.text('INVENTARIO ITEMS & MAGAZZINO', 19, 21);
   doc.setFontSize(10);
   doc.setFont(undefined, 'normal');
   doc.text(`Tecnico: ${headerSubject}   |   Data: ${dateStr} ${timeStr}`, 19, 29);
 
-  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'Componenti Interni & SIM', 'Batterie'];
+  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM', 'Batterie'];
   const rows = [];
   let totalPieces = 0;
   let activeSkus = 0;
@@ -2912,11 +2911,11 @@ function exportInventoryPDF() {
 
   doc.setTextColor(60, 60, 60);
   doc.setFontSize(9.5);
-  doc.text(`Articoli con giacenza (>0): ${activeSkus}   ·   Totale pezzi a magazzino: ${totalPieces}`, 14, 41);
+  doc.text(`Items con giacenza (>0): ${activeSkus}   ·   Totale items a magazzino: ${totalPieces}`, 14, 41);
 
   doc.autoTable({
     startY: 45,
-    head: [['Categoria', 'Codice', 'Descrizione Articolo', 'Giacenza']],
+    head: [['Categoria', 'Codice', 'Descrizione Item', 'Giacenza']],
     body: rows,
     theme: 'grid',
     styles: {
@@ -2959,7 +2958,7 @@ function exportInventoryPDF() {
   if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
     navigator.share({
       title: `Inventario ${headerSubject}`,
-      text: `Inventario materiali ${headerSubject} del ${dateStr}`,
+      text: `Inventario items ${headerSubject} del ${dateStr}`,
       files: [pdfFile]
     }).then(() => {
       showToast('PDF inventario pronto per la condivisione');
@@ -3168,11 +3167,11 @@ function renderMountedItemsStats() {
   const showMonthly = !!(document.getElementById('statsMonthlyBreakdownChk') && document.getElementById('statsMonthlyBreakdownChk').checked);
 
   if (badgeEl) {
-    badgeEl.innerHTML = `${escapeHtml(periodLabel)} · <span style="color:var(--text);">${agg.totalInstallations} impianti</span> · <span style="color:var(--green);">${agg.totalPieces} pezzi</span>`;
+    badgeEl.innerHTML = `${escapeHtml(periodLabel)} · <span style="color:var(--text);">${agg.totalInstallations} impianti</span> · <span style="color:var(--green);">${agg.totalPieces} items</span>`;
   }
 
   if (!agg.totalRows.length) {
-    container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessun articolo montato nel periodo selezionato.</div>`;
+    container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessun item montato nel periodo selezionato.</div>`;
     return;
   }
 
@@ -3195,7 +3194,7 @@ function renderMountedItemsStats() {
         <div style="margin-bottom:10px;">
           <div class="stats-month-title">
             <span>📅 ${escapeHtml(m.monthLabel)}</span>
-            <span>${m.totalPieces} pezzi</span>
+            <span>${m.totalPieces} items</span>
           </div>
           <div class="hist-tags">
             ${m.rows.map(r => `<span class="tag">${r.qty}× ${escapeHtml(r.name)}</span>`).join('')}
@@ -3236,7 +3235,7 @@ function exportMountedItemsPDF() {
 
   doc.setTextColor(60, 60, 60);
   doc.setFontSize(9.5);
-  doc.text(`Impianti considerati: ${agg.totalInstallations}   ·   Totale pezzi montati: ${agg.totalPieces}`, 14, 41);
+  doc.text(`Impianti considerati: ${agg.totalInstallations}   ·   Totale items montati: ${agg.totalPieces}`, 14, 41);
 
   const summaryRows = agg.totalRows.map(r => [
     r.group,
@@ -3247,8 +3246,8 @@ function exportMountedItemsPDF() {
 
   doc.autoTable({
     startY: 45,
-    head: [['Categoria', 'Codice', 'Articolo Montato', 'Totale Pz']],
-    body: summaryRows.length ? summaryRows : [['-', '-', 'Nessun articolo nel periodo', '0']],
+    head: [['Categoria', 'Codice', 'Item Montato', 'Totale Pz']],
+    body: summaryRows.length ? summaryRows : [['-', '-', 'Nessun item nel periodo', '0']],
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 2.5 },
     headStyles: { fillColor: [24, 24, 30], textColor: [255, 255, 255], fontStyle: 'bold' },
@@ -3275,7 +3274,7 @@ function exportMountedItemsPDF() {
 
     doc.autoTable({
       startY: nextY + 4,
-      head: [['Mese', 'Pezzi', 'Riepilogo Articoli']],
+      head: [['Mese', 'Pezzi', 'Riepilogo Items']],
       body: monthRows,
       theme: 'grid',
       styles: { fontSize: 8, cellPadding: 2.4 },
