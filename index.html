@@ -912,26 +912,27 @@
     border-radius: 22px;
     padding: 5px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   }
   .nav-btn {
     background: transparent;
     border: none;
-    border-radius: 16px;
+    border-radius: 15px;
     color: #8e8e9a;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
     cursor: pointer;
     position: relative;
-    padding: 4px 2px;
+    padding: 4px 1px;
     transition: all 0.18s ease;
+    min-width: 0;
   }
   .nav-btn:active { transform: scale(0.93); }
   .nav-btn.active {
@@ -1402,43 +1403,6 @@
       </div>
     </div>
 
-    <div class="card" id="mountedItemsCard">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Materiale Montato</h2>
-          <div class="card-sub">Conteggio articoli installati per periodo e totale</div>
-        </div>
-        <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()">📄 Esporta PDF</button>
-      </div>
-
-      <div class="stats-filter-row">
-        <button type="button" class="stats-pill-btn active" data-stats-mode="month" onclick="setMountedStatsMode('month')">Mese Selezionato</button>
-        <button type="button" class="stats-pill-btn" data-stats-mode="range" onclick="setMountedStatsMode('range')">Periodo Storico</button>
-        <button type="button" class="stats-pill-btn" data-stats-mode="all" onclick="setMountedStatsMode('all')">Totale Storico</button>
-      </div>
-
-      <div id="mountedRangeControls" class="two-col-inputs hidden">
-        <div class="input-group" style="margin-bottom:10px;">
-          <label class="input-label">Dal Giorno</label>
-          <input type="date" id="statsDateFrom" class="input-field" onchange="renderMountedItemsStats()">
-        </div>
-        <div class="input-group" style="margin-bottom:10px;">
-          <label class="input-label">Al Giorno</label>
-          <input type="date" id="statsDateTo" class="input-field" onchange="renderMountedItemsStats()">
-        </div>
-      </div>
-
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-        <div id="mountedSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted);">Totale pezzi montati: 0</div>
-        <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer;">
-          <input type="checkbox" id="statsMonthlyBreakdownChk" style="accent-color:var(--red); width:15px; height:15px;" onchange="renderMountedItemsStats()">
-          Dettaglio mese per mese
-        </label>
-      </div>
-
-      <div id="mountedItemsListContainer"></div>
-    </div>
-
     <div class="card">
       <div class="card-header">
         <div>
@@ -1514,6 +1478,51 @@
 
     <div id="inventoryListContainer"></div>
 
+    <div class="card" id="mountedItemsCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Items Installati</h2>
+          <div class="card-sub">Conteggio articoli installati per periodo e totale</div>
+        </div>
+        <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()">📄 Esporta PDF</button>
+      </div>
+
+      <div class="stats-filter-row">
+        <button type="button" class="stats-pill-btn active" data-stats-mode="month" onclick="setMountedStatsMode('month')">Mese Selezionato</button>
+        <button type="button" class="stats-pill-btn" data-stats-mode="range" onclick="setMountedStatsMode('range')">Periodo Storico</button>
+        <button type="button" class="stats-pill-btn" data-stats-mode="all" onclick="setMountedStatsMode('all')">Totale Storico</button>
+      </div>
+
+      <div id="mountedMonthControls" class="input-group" style="margin-bottom:10px;">
+        <label class="input-label">Mese di Riferimento</label>
+        <select id="statsMonthSelect" class="select-field" onchange="renderMountedItemsStats()"></select>
+      </div>
+
+      <div id="mountedRangeControls" class="two-col-inputs hidden">
+        <div class="input-group" style="margin-bottom:10px;">
+          <label class="input-label">Dal Giorno</label>
+          <input type="date" id="statsDateFrom" class="input-field" onchange="renderMountedItemsStats()">
+        </div>
+        <div class="input-group" style="margin-bottom:10px;">
+          <label class="input-label">Al Giorno</label>
+          <input type="date" id="statsDateTo" class="input-field" onchange="renderMountedItemsStats()">
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <div id="mountedSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted);">Totale pezzi montati: 0</div>
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer;">
+          <input type="checkbox" id="statsMonthlyBreakdownChk" style="accent-color:var(--red); width:15px; height:15px;" onchange="renderMountedItemsStats()">
+          Dettaglio mese per mese
+        </label>
+      </div>
+
+      <div id="mountedItemsListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: IMPOSTAZIONI -->
+  <section id="view-settings" class="hidden">
     <div class="card">
       <div class="card-header">
         <div>
@@ -1606,6 +1615,12 @@
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
       </span>
       <span>Inventario</span>
+    </button>
+    <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')">
+      <span class="nav-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
+      <span>Impostazioni</span>
     </button>
   </nav>
 </div>
@@ -2023,16 +2038,17 @@ function setTodayDateInput() {
 
 function switchTab(tab) {
   currentTab = tab;
-  ['new', 'maint', 'history', 'inventory'].forEach(t => {
+  ['new', 'maint', 'history', 'inventory', 'settings'].forEach(t => {
     document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
     document.getElementById('nav-' + t).classList.toggle('active', t === tab);
   });
-  const titles = { new: 'Installazioni', maint: 'Manutenzioni', history: 'Storico', inventory: 'Inventario' };
+  const titles = { new: 'Installazioni', maint: 'Manutenzioni', history: 'Storico', inventory: 'Inventario', settings: 'Impostazioni' };
   document.getElementById('tabSubtitle').textContent = titles[tab];
   updateFloatingBars();
   if (tab === 'maint') renderMaintTab();
   if (tab === 'history') renderHistoryTab();
   if (tab === 'inventory') renderInventoryTab();
+  if (tab === 'settings') renderSettingsTab();
 }
 
 function updateFloatingBars() {
@@ -2836,9 +2852,15 @@ function renderInventoryTab() {
     });
   });
   document.getElementById('inventoryListContainer').innerHTML = html;
-  document.getElementById('cloudUrlInput').value = appState.cloudUrl || '';
-  updateProfileControlsUI();
+  populateMonthSelector();
+  renderMountedItemsStats();
   updateFloatingBars();
+}
+
+function renderSettingsTab() {
+  const urlEl = document.getElementById('cloudUrlInput');
+  if (urlEl) urlEl.value = appState.cloudUrl || '';
+  updateProfileControlsUI();
 }
 
 function exportInventoryPDF() {
@@ -2962,13 +2984,18 @@ function formatMonthLabel(mk) {
 }
 
 function populateMonthSelector() {
-  const sel = document.getElementById('historyMonthSelect');
-  const prev = sel.value || getCurrentMonthKey();
   const keys = new Set([getCurrentMonthKey()]);
   appState.installations.forEach(i => { if (i.monthKey) keys.add(i.monthKey); });
   const sorted = Array.from(keys).sort().reverse();
-  sel.innerHTML = sorted.map(k => `<option value="${k}">${formatMonthLabel(k)}</option>`).join('');
-  if (sorted.includes(prev)) sel.value = prev;
+  const optionsHtml = sorted.map(k => `<option value="${k}">${formatMonthLabel(k)}</option>`).join('');
+
+  ['historyMonthSelect', 'statsMonthSelect'].forEach(elId => {
+    const sel = document.getElementById(elId);
+    if (!sel) return;
+    const prev = sel.value || getCurrentMonthKey();
+    sel.innerHTML = optionsHtml;
+    if (sorted.includes(prev)) sel.value = prev;
+  });
 }
 
 function clearSearch() {
@@ -2991,6 +3018,8 @@ function setMountedStatsMode(mode) {
   document.querySelectorAll('[data-stats-mode]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.statsMode === mode);
   });
+  const monthBox = document.getElementById('mountedMonthControls');
+  if (monthBox) monthBox.classList.toggle('hidden', mode !== 'month');
   const rangeBox = document.getElementById('mountedRangeControls');
   if (rangeBox) rangeBox.classList.toggle('hidden', mode !== 'range');
 
@@ -3034,7 +3063,9 @@ function getFilteredInstallationsForMountedStats() {
       periodLabel: `Dal ${fLabel} al ${tLabel}`
     };
   }
-  const selMonth = (document.getElementById('historyMonthSelect') && document.getElementById('historyMonthSelect').value) || getCurrentMonthKey();
+  const selMonth = (document.getElementById('statsMonthSelect') && document.getElementById('statsMonthSelect').value)
+    || (document.getElementById('historyMonthSelect') && document.getElementById('historyMonthSelect').value)
+    || getCurrentMonthKey();
   return {
     list: all.filter(i => i.monthKey === selMonth),
     periodLabel: formatMonthLabel(selMonth)
@@ -3196,7 +3227,7 @@ function exportMountedItemsPDF() {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(14);
   doc.setFont(undefined, 'bold');
-  doc.text('RIEPILOGO MATERIALE MONTATO', 19, 21);
+  doc.text('RIEPILOGO ITEMS INSTALLATI', 19, 21);
   doc.setFontSize(10);
   doc.setFont(undefined, 'normal');
   doc.text(`Tecnico: ${headerSubject}   |   Periodo: ${periodLabel}   |   Data: ${dateStr}`, 19, 29);
@@ -3256,24 +3287,24 @@ function exportMountedItemsPDF() {
   }
 
   const isoDate = now.toISOString().slice(0, 10);
-  const fileName = `Materiale_Montato_${matricola}_${isoDate}.pdf`;
+  const fileName = `Items_Installati_${matricola}_${isoDate}.pdf`;
 
   const pdfBlob = doc.output('blob');
   const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
   if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
     navigator.share({
-      title: `Materiale Montato ${headerSubject}`,
-      text: `Riepilogo materiale montato (${periodLabel})`,
+      title: `Items Installati ${headerSubject}`,
+      text: `Riepilogo items installati (${periodLabel})`,
       files: [pdfFile]
     }).then(() => {
-      showToast('PDF materiale montato pronto');
+      showToast('PDF items installati pronto');
     }).catch(() => {
       doc.save(fileName);
-      showToast('PDF materiale montato scaricato');
+      showToast('PDF items installati scaricato');
     });
   } else {
     doc.save(fileName);
-    showToast('PDF materiale montato scaricato');
+    showToast('PDF items installati scaricato');
   }
 }
 
@@ -3692,6 +3723,7 @@ function renderAll() {
   renderMaintTab();
   renderHistoryTab();
   renderInventoryTab();
+  renderSettingsTab();
   updateFloatingBars();
 }
 
