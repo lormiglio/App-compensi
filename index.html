@@ -812,6 +812,23 @@
     background: var(--surface);
     box-shadow: 0 0 0 3px var(--red-soft);
   }
+  .inv-delta-btn {
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+  .inv-delta-btn:active { transform: scale(0.92); border-color: var(--red); }
 
   /* FLOATING ACTION PILL ABOVE DOCK */
   .floating-bar {
@@ -1685,6 +1702,31 @@
     <div class="modal-foot">
       <button class="sec-btn" onclick="closeModal('invConfirmModal')">Indietro</button>
       <button class="primary-btn" onclick="commitInventoryDraft()">✓ Conferma e Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VARIAZIONE QUANTITA' INVENTARIO (+/-) -->
+<div id="invDeltaModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invDeltaModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong id="invDeltaModalTitle" style="font-size:15px;">Variazione Quantità</strong>
+      <button class="icon-btn" onclick="closeModal('invDeltaModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:11px 14px; margin-bottom:12px;">
+        <span style="font-size:12px; font-weight:700; color:var(--muted);">Giacenza attuale</span>
+        <strong id="invDeltaCurrentVal" style="font-size:18px; font-variant-numeric:tabular-nums;">0 pz</strong>
+      </div>
+      <div class="input-group" style="margin-bottom:10px;">
+        <label class="input-label">Quantità da aggiungere o togliere</label>
+        <input type="number" id="invDeltaQtyInput" class="input-field" placeholder="Es. 22" min="1" step="1" inputmode="numeric" pattern="[0-9]*" style="font-size:18px; text-align:center;" oninput="updateInvDeltaPreview()" onkeydown="if(event.key==='Enter'){applyInvDelta(1);}">
+      </div>
+      <div id="invDeltaPreviewBox" style="font-size:12.5px; font-weight:700; color:var(--muted); text-align:center; min-height:20px; margin-bottom:12px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="primary-btn" style="background:var(--surface-3); color:var(--text); box-shadow:none; border:1.5px solid var(--border-strong);" onclick="applyInvDelta(-1)">− Togli dal totale</button>
+        <button type="button" class="primary-btn green" onclick="applyInvDelta(1)">+ Aggiungi al totale</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2784,6 +2826,25 @@ function getEffectiveQty(id) {
     : (appState.inventory[id] || 0);
 }
 
+function applyDraftInput(id, rawStr) {
+  const str = String(rawStr || '').trim().replace(/\s+/g, '');
+  if (!str) {
+    renderInventoryTab();
+    return;
+  }
+  const cur = getEffectiveQty(id);
+  let target = cur;
+  if (/^[+-]\d+$/.test(str)) {
+    target = cur + parseInt(str, 10);
+  } else if (/^\d+$/.test(str)) {
+    target = parseInt(str, 10);
+  } else {
+    renderInventoryTab();
+    return;
+  }
+  setDraftQty(id, target);
+}
+
 function setDraftQty(id, newVal) {
   const clean = Math.max(0, parseInt(newVal, 10) || 0);
   const orig = appState.inventory[id] || 0;
@@ -2796,6 +2857,52 @@ function setDraftQty(id, newVal) {
 }
 function stepDraftQty(id, delta) {
   setDraftQty(id, getEffectiveQty(id) + delta);
+}
+
+let activeDeltaItemId = null;
+
+function openInvDeltaModal(id) {
+  activeDeltaItemId = id;
+  const item = ITEMS_CATALOG.find(i => i.id === id);
+  const cur = getEffectiveQty(id);
+  document.getElementById('invDeltaModalTitle').textContent = item ? item.name : 'Variazione Quantità';
+  document.getElementById('invDeltaCurrentVal').textContent = `${cur} pz`;
+  const inp = document.getElementById('invDeltaQtyInput');
+  inp.value = '';
+  updateInvDeltaPreview();
+  document.getElementById('invDeltaModal').classList.add('open');
+  setTimeout(() => inp.focus(), 80);
+}
+
+function updateInvDeltaPreview() {
+  const box = document.getElementById('invDeltaPreviewBox');
+  if (!box || !activeDeltaItemId) return;
+  const cur = getEffectiveQty(activeDeltaItemId);
+  const q = parseInt(document.getElementById('invDeltaQtyInput').value, 10);
+  if (!q || q <= 0) {
+    box.innerHTML = 'Inserisci i pezzi da sommare o sottrarre';
+    return;
+  }
+  const plusTot = cur + q;
+  const minusTot = Math.max(0, cur - q);
+  box.innerHTML = `<span style="color:var(--green);">+${q} → <strong>${plusTot} pz</strong></span> &nbsp;·&nbsp; <span style="color:var(--red);">−${q} → <strong>${minusTot} pz</strong></span>`;
+}
+
+function applyInvDelta(sign) {
+  if (!activeDeltaItemId) return;
+  const q = parseInt(document.getElementById('invDeltaQtyInput').value, 10);
+  if (!q || q <= 0) {
+    showToast('Inserisci una quantità valida');
+    return;
+  }
+  const id = activeDeltaItemId;
+  const item = ITEMS_CATALOG.find(i => i.id === id);
+  const cur = getEffectiveQty(id);
+  const next = Math.max(0, cur + (sign * q));
+  setDraftQty(id, next);
+  closeModal('invDeltaModal');
+  activeDeltaItemId = null;
+  showToast(`${item ? item.name : id}: ${cur} ${sign > 0 ? '+' : '−'} ${q} = ${next} pz`);
 }
 
 let quickLoadHistory = [];
@@ -2912,8 +3019,9 @@ function renderInventoryTab() {
           </div>
           <div class="inv-controls">
             <button type="button" class="round-btn" onclick="stepDraftQty('${item.id}', -1)">−</button>
-            <input type="number" class="inv-num-input" value="${eff}" min="0" step="1" inputmode="numeric" pattern="[0-9]*" onfocus="this.select()" onclick="this.select()" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="setDraftQty('${item.id}', this.value)">
+            <input type="text" class="inv-num-input" value="${eff}" inputmode="tel" onfocus="this.select()" onclick="this.select()" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="applyDraftInput('${item.id}', this.value)">
             <button type="button" class="round-btn plus" onclick="stepDraftQty('${item.id}', 1)">+</button>
+            <button type="button" class="inv-delta-btn" onclick="openInvDeltaModal('${item.id}')" title="Aggiungi o togli una quantità">±Qtà</button>
           </div>
         </div>
       `;
