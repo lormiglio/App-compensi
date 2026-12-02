@@ -373,6 +373,20 @@
     height: 1px;
     background: var(--border);
   }
+  .section-reset-btn {
+    background: var(--red-soft);
+    border: 1px solid rgba(227, 6, 19, 0.3);
+    border-radius: 7px;
+    color: var(--red);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    padding: 4px 8px;
+    flex-shrink: 0;
+  }
+  .section-reset-btn:active { transform: scale(0.94); }
 
   /* INPUTS ALLINEATI PERFETTAMENTE */
   .two-col-inputs {
@@ -1706,6 +1720,18 @@
   </div>
 </div>
 
+<!-- MODAL DOPPIA CONFERMA AZZERA SEZIONE INVENTARIO -->
+<div id="invResetSectionModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invResetSectionModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong id="invResetSecTitle" style="font-size:15px;">Azzera Sezione Inventario</strong>
+      <button class="icon-btn" onclick="closeModal('invResetSectionModal')">✕</button>
+    </div>
+    <div id="invResetSecBody" class="modal-body"></div>
+    <div id="invResetSecFoot" class="modal-foot"></div>
+  </div>
+</div>
+
 <!-- MODAL VARIAZIONE QUANTITA' INVENTARIO (+/-) -->
 <div id="invDeltaModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invDeltaModal')">
   <div class="modal-sheet">
@@ -2996,13 +3022,93 @@ function commitInventoryDraft() {
   syncToCloud(false);
 }
 
+let pendingResetSectionName = null;
+
+function openResetSectionStep1(groupName) {
+  const items = ITEMS_CATALOG.filter(i => i.group === groupName && !i.isVirtualZV && !i.isGroupSelector);
+  if (!items.length) return;
+  const nonZeroItems = items.filter(it => getEffectiveQty(it.id) > 0);
+  if (!nonZeroItems.length) {
+    showToast(`Tutti gli items di "${groupName}" sono già a 0`);
+    return;
+  }
+  pendingResetSectionName = groupName;
+  const totalPcs = nonZeroItems.reduce((s, it) => s + getEffectiveQty(it.id), 0);
+
+  document.getElementById('invResetSecTitle').textContent = `Azzera "${groupName}" (1/2)`;
+  document.getElementById('invResetSecBody').innerHTML = `
+    <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-size:12px; font-weight:800; color:var(--amber); text-transform:uppercase; margin-bottom:4px;">⚠️ Passaggio 1 di 2 · Verifica Sezione</div>
+      <div style="font-size:13px; line-height:1.4;">
+        Stai per portare a <strong>0</strong> tutti i <strong>${items.length}</strong> items della sezione <strong>${escapeHtml(groupName)}</strong> (${nonZeroItems.length} con giacenza attiva, totale <strong>${totalPcs} pz</strong>).
+      </div>
+    </div>
+    <div style="max-height:190px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:4px 10px;">
+      ${nonZeroItems.map(it => `
+        <div class="confirm-line" style="padding:6px 0;">
+          <span style="font-size:12.5px; font-weight:700;">${escapeHtml(it.name)}</span>
+          <strong style="font-size:12.5px; color:var(--red);">${getEffectiveQty(it.id)} → 0</strong>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('invResetSecFoot').innerHTML = `
+    <button type="button" class="sec-btn" onclick="closeModal('invResetSectionModal')">Annulla</button>
+    <button type="button" class="primary-btn amber" onclick="openResetSectionStep2()">Prosegui (1/2) →</button>
+  `;
+  document.getElementById('invResetSectionModal').classList.add('open');
+}
+
+function openResetSectionStep2() {
+  const groupName = pendingResetSectionName;
+  if (!groupName) return;
+  const items = ITEMS_CATALOG.filter(i => i.group === groupName && !i.isVirtualZV && !i.isGroupSelector);
+  const totalPcs = items.reduce((s, it) => s + getEffectiveQty(it.id), 0);
+
+  document.getElementById('invResetSecTitle').textContent = `Conferma Definitiva (2/2)`;
+  document.getElementById('invResetSecBody').innerHTML = `
+    <div style="background:var(--red-soft); border:1.5px solid var(--red); border-radius:12px; padding:14px;">
+      <div style="font-size:12.5px; font-weight:900; color:var(--red); text-transform:uppercase; margin-bottom:6px;">🛑 Passaggio 2 di 2 · Sei sicuro?</div>
+      <div style="font-size:13.5px; line-height:1.45;">
+        Confermi di voler impostare a <strong>0</strong> tutte le quantità di <strong>${escapeHtml(groupName)}</strong> (${totalPcs} pz complessivi)?
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">
+        Le modifiche verranno messe in bozza: potrai ancora annullarle prima del salvataggio definitivo.
+      </div>
+    </div>
+  `;
+  document.getElementById('invResetSecFoot').innerHTML = `
+    <button type="button" class="sec-btn" onclick="closeModal('invResetSectionModal')">Annulla</button>
+    <button type="button" class="primary-btn" onclick="executeResetSection()">✓ Sì, Azzera Sezione</button>
+  `;
+}
+
+function executeResetSection() {
+  const groupName = pendingResetSectionName;
+  if (!groupName) return;
+  const items = ITEMS_CATALOG.filter(i => i.group === groupName && !i.isVirtualZV && !i.isGroupSelector);
+  items.forEach(item => {
+    const orig = appState.inventory[item.id] || 0;
+    if (orig === 0) {
+      delete inventoryDraft[item.id];
+    } else {
+      inventoryDraft[item.id] = 0;
+    }
+  });
+  pendingResetSectionName = null;
+  closeModal('invResetSectionModal');
+  renderInventoryTab();
+  showToast(`Sezione "${groupName}" azzerata in bozza`);
+}
+
 function renderInventoryTab() {
   const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM', 'Batterie'];
   let html = '';
   groups.forEach(grp => {
     const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV && !i.isGroupSelector);
     if (!items.length) return;
-    html += `<div class="section-label">${grp}</div>`;
+    const hasNonZero = items.some(it => getEffectiveQty(it.id) > 0);
+    html += `<div class="section-label"><span>${grp}</span><button type="button" class="section-reset-btn" style="${hasNonZero ? '' : 'opacity:0.45;'}" onclick="openResetSectionStep1('${grp}')">Azzera</button></div>`;
     items.forEach(item => {
       const orig = appState.inventory[item.id] || 0;
       const eff = getEffectiveQty(item.id);
