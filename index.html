@@ -1370,44 +1370,60 @@
 
   <!-- TAB 2: MANUTENZIONI -->
   <section id="view-maint" class="hidden">
-    <div class="card">
-      <div class="card-header">
+    <div id="maintEditModeBanner" class="card hidden" style="border-color: var(--amber); background: var(--amber-soft); padding: 12px 14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
         <div>
-          <h2 class="card-title">Nuova Manutenzione</h2>
-          <div class="card-sub">Struttura pronta per inserire il tuo elenco voci e tariffe</div>
+          <div style="font-size:11px; font-weight:800; color:var(--amber); text-transform:uppercase; letter-spacing:0.05em;">✏️ Modalità Modifica Manutenzione</div>
+          <div id="maintEditModeLabel" style="font-size:13px; font-weight:700; margin-top:2px;">Stai modificando l'installazione #</div>
         </div>
-        <button type="button" class="reset-link" onclick="resetMaintForm()">Azzera</button>
-      </div>
-
-      <div class="two-col-inputs">
-        <div class="input-group">
-          <label class="input-label">Codice Contratto *</label>
-          <input type="text" id="maintClientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric" maxlength="7">
-        </div>
-        <div class="input-group">
-          <label class="input-label">Data Manutenzione</label>
-          <input type="date" id="maintDateInput" class="input-field">
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label">Voce / Tipologia Manutenzione</label>
-        <div id="maintPlaceholderBox" style="padding:13px; border-radius:12px; border:1px dashed var(--border-strong); background:var(--surface-2); color:var(--muted); font-size:12.5px; line-height:1.4;">
-          Nessuna voce configurata al momento. Inviami il tuo foglio con le manutenzioni e i relativi compensi/scarichi magazzino così popoliamo questa sezione.
-        </div>
-      </div>
-
-      <div class="input-group" style="margin-bottom:0;">
-        <label class="input-label">Note Manutenzione</label>
-        <textarea id="maintNotesInput" class="textarea-field" placeholder="Dettagli intervento, ricambi o segnalazioni..."></textarea>
+        <button type="button" class="sec-btn" style="border-color:var(--amber); color:var(--text);" onclick="cancelEditMaintenance()">Annulla</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
+        <h2 class="card-title-upper">Dati Manutenzione</h2>
+        <button type="button" class="reset-link" onclick="resetMaintForm()">Azzera</button>
+      </div>
+
+      <div class="two-col-inputs">
+        <div class="input-group">
+          <label class="input-label">Numero Installazione *</label>
+          <input type="text" id="maintClientCodeInput" class="input-field" placeholder="Es. 2973506" inputmode="numeric" maxlength="7">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Data Intervento</label>
+          <input type="date" id="maintDateInput" class="input-field">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Tipologia Manutenzione</label>
+        <div id="maintTypeCard" class="kit-card active" onclick="toggleMaintType()">
+          <div class="kit-card-top">
+            <div>
+              <div class="kit-card-name">Ampliamento Impianto <span class="code-tag" style="margin-left:5px;">AMPL</span></div>
+              <div class="card-sub" style="margin-top:4px;">Compenso fisso riconosciuto per intervento di ampliamento</div>
+            </div>
+            <div class="radio-check"></div>
+          </div>
+          <div class="kit-pill-badge">Compenso Fisso: 30,00 €</div>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label class="input-label">Note Intervento</label>
+        <textarea id="maintNotesInput" class="textarea-field" placeholder="Dettagli ampliamento o posizionamento nuovi sensori..."></textarea>
+      </div>
+    </div>
+
+    <div id="maintDeviceGroupsContainer"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
         <div>
           <h2 class="card-title">Registro Manutenzioni</h2>
-          <div class="card-sub">Interventi salvati in locale e inclusi nel backup cloud</div>
+          <div class="card-sub">Ampliamenti salvati in locale, inclusi nei conteggi e nel backup cloud</div>
         </div>
       </div>
       <div id="maintHistoryListContainer"></div>
@@ -1416,13 +1432,38 @@
 
   <!-- TAB 3: STORICO MESE & CONTROLLO -->
   <section id="view-history" class="hidden">
-    <!-- HERO KPI MESE -->
-    <div class="kpi-banner">
-      <div>
-        <div class="kpi-label" id="kpiMonthLabel">Totale Maturato Mese</div>
-        <div id="headerMonthTotal" class="kpi-value">0,00 €</div>
+    <!-- HERO KPI MESE SEPARATO + TOTALE COMPLESSIVO -->
+    <div class="card" style="padding:14px 16px; border-color:var(--border-strong); background:linear-gradient(145deg, var(--surface) 0%, var(--surface-2) 100%);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        <div class="kpi-label" id="kpiMonthLabel" style="margin:0;">Riepilogo Economico Mese</div>
+        <span style="font-size:10.5px; font-weight:700; color:var(--muted);">Flussi separati</span>
       </div>
-      <div class="kpi-badge"><span id="headerMonthCount">0</span> Impianti</div>
+
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px; margin-bottom:10px;">
+        <div style="background:var(--surface); border:1px solid var(--border); border-left:3.5px solid var(--red); border-radius:14px; padding:11px 12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Installazioni</span>
+            <span id="headerInstCountBadge" style="font-size:10.5px; font-weight:800; color:var(--red); background:var(--red-soft); padding:2px 7px; border-radius:6px;">0</span>
+          </div>
+          <div id="headerInstTotal" style="font-size:19px; font-weight:900; letter-spacing:-0.02em; margin-top:5px; font-variant-numeric:tabular-nums;">0,00 €</div>
+        </div>
+
+        <div style="background:var(--surface); border:1px solid var(--border); border-left:3.5px solid var(--amber); border-radius:14px; padding:11px 12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Manut. AMPL</span>
+            <span id="headerMaintCountBadge" style="font-size:10.5px; font-weight:800; color:var(--amber); background:var(--amber-soft); padding:2px 7px; border-radius:6px;">0</span>
+          </div>
+          <div id="headerMaintTotal" style="font-size:19px; font-weight:900; letter-spacing:-0.02em; margin-top:5px; font-variant-numeric:tabular-nums;">0,00 €</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface-3); border:1px dashed var(--border-strong); border-radius:12px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted);">Totale Complessivo Eventuale</div>
+          <div style="font-size:10.5px; color:var(--muted);">Somma installazioni + ampliamenti</div>
+        </div>
+        <div id="headerMonthTotal" style="font-size:17px; font-weight:900; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap;">0,00 €</div>
+      </div>
     </div>
 
     <div class="card">
@@ -1622,6 +1663,18 @@
   </div>
 </div>
 
+<!-- FLOATING SUMMARY PILL: NUOVA MANUTENZIONE -->
+<div id="maintFloatingBar" class="floating-bar hidden">
+  <div class="floating-inner">
+    <div>
+      <div id="maintAddedSummary" class="pay-summary-sub">AMPL · 0 items aggiunti</div>
+      <div class="pay-summary-label">Compenso Manutenzione</div>
+      <div id="currentMaintPay" class="pay-summary-val">30,00 €</div>
+    </div>
+    <button type="button" id="saveMaintBtn" class="primary-btn" onclick="openMaintConfirmModal()">✓ Salva AMPL</button>
+  </div>
+</div>
+
 <!-- FLOATING SUMMARY PILL: BOZZA INVENTARIO -->
 <div id="invFloatingBar" class="floating-bar hidden">
   <div class="floating-inner">
@@ -1686,6 +1739,21 @@
     </div>
     <div class="modal-foot">
       <button id="variantCancelBtn" class="sec-btn" onclick="cancelPendingGroupAdd()">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFERMA MANUTENZIONE -->
+<div id="maintConfirmModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong id="maintConfirmModalTitle" style="font-size:15px;">Conferma Manutenzione (AMPL)</strong>
+      <button class="icon-btn" onclick="closeModal('maintConfirmModal')">✕</button>
+    </div>
+    <div id="maintConfirmBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button class="sec-btn" onclick="closeModal('maintConfirmModal')">Modifica</button>
+      <button class="primary-btn" onclick="commitMaintenance()">✓ Conferma e Registra</button>
     </div>
   </div>
 </div>
@@ -1936,6 +2004,7 @@ let variantHistory = {
   tel_group: []
 };
 let activePickerGroupKey = null;
+let activePickerContext = 'new';
 let inventoryDraft = {};
 let pendingDeleteInstallId = null;
 let editingInstallId = null;
@@ -2032,6 +2101,9 @@ function switchProfile(newProf) {
   updateQuickLoadUndoBtn();
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  editingMaintId = null;
   selectedKitId = '';
   selectedSim = '';
   selectedMok = '';
@@ -2154,6 +2226,8 @@ function switchTab(tab) {
 
 function updateFloatingBars() {
   document.getElementById('newFloatingBar').classList.toggle('hidden', currentTab !== 'new');
+  const maintBar = document.getElementById('maintFloatingBar');
+  if (maintBar) maintBar.classList.toggle('hidden', currentTab !== 'maint');
   const dirtyKeys = Object.keys(inventoryDraft);
   document.getElementById('invFloatingBar').classList.toggle('hidden', currentTab !== 'inventory' || dirtyKeys.length === 0);
   document.getElementById('dirtyCountLabel').textContent = dirtyKeys.length + (dirtyKeys.length === 1 ? ' item' : ' items');
@@ -2220,6 +2294,9 @@ function editInstallation(id) {
 
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  editingMaintId = null;
 
   (inst.devices || []).forEach(d => {
     currentSelection[d.id] = (currentSelection[d.id] || 0) + d.qty;
@@ -2258,6 +2335,9 @@ function resetInstallForm() {
   selectedSim = '';
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  editingMaintId = null;
   const dateEl = document.getElementById('installDateInput');
   if (dateEl) dateEl.value = '';
   setTodayDateInput();
@@ -2267,10 +2347,12 @@ function resetInstallForm() {
 }
 
 /* FINESTRA DI SCELTA VARIANTE */
-function openVariantPickerModal(groupKey) {
+function openVariantPickerModal(groupKey, context = 'new') {
   const cfg = VARIANT_GROUPS[groupKey];
   if (!cfg) return;
   activePickerGroupKey = groupKey;
+  activePickerContext = context;
+  const selObj = context === 'maint' ? maintSelection : currentSelection;
   document.getElementById('variantModalTitle').innerHTML = `${escapeHtml(cfg.title)} <span class="req-tag">OBBLIGATORIA</span>`;
   document.getElementById('variantModalDesc').textContent = cfg.desc;
   document.getElementById('variantCancelBtn').textContent = cfg.cancelLabel;
@@ -2278,7 +2360,7 @@ function openVariantPickerModal(groupKey) {
   const grid = document.getElementById('variantOptionsGrid');
   grid.innerHTML = cfg.variants.map(v => {
     const item = ITEMS_CATALOG.find(i => i.id === v.id);
-    const alreadySelected = currentSelection[v.id] || 0;
+    const alreadySelected = selObj[v.id] || 0;
     const avail = (appState.inventory[v.id] || 0) - alreadySelected;
     const titleLabel = v.label || (item ? item.name : v.id);
     return `
@@ -2298,27 +2380,35 @@ function openVariantPickerModal(groupKey) {
 function pickVariantForGroup(variantId) {
   const groupKey = activePickerGroupKey;
   if (!groupKey) return;
-  currentSelection[variantId] = (currentSelection[variantId] || 0) + 1;
-  if (!variantHistory[groupKey]) variantHistory[groupKey] = [];
-  variantHistory[groupKey].push(variantId);
+  const isMaint = activePickerContext === 'maint';
+  const selObj = isMaint ? maintSelection : currentSelection;
+  const histObj = isMaint ? maintVariantHistory : variantHistory;
+
+  selObj[variantId] = (selObj[variantId] || 0) + 1;
+  if (!histObj[groupKey]) histObj[groupKey] = [];
+  histObj[groupKey].push(variantId);
   activePickerGroupKey = null;
+  activePickerContext = 'new';
   closeModal('variantPickerModal');
   const item = ITEMS_CATALOG.find(i => i.id === variantId);
-  renderNewTab();
-  renderMaintTab();
+  if (isMaint) renderMaintTab();
+  else renderNewTab();
   showToast(`Aggiunto ${item ? item.name : variantId}`);
 }
 
 function cancelPendingGroupAdd() {
   const groupKey = activePickerGroupKey;
-  if (groupKey && (currentSelection[groupKey] || 0) > 0) {
-    currentSelection[groupKey] -= 1;
-    if (currentSelection[groupKey] <= 0) delete currentSelection[groupKey];
+  const isMaint = activePickerContext === 'maint';
+  const selObj = isMaint ? maintSelection : currentSelection;
+  if (groupKey && (selObj[groupKey] || 0) > 0) {
+    selObj[groupKey] -= 1;
+    if (selObj[groupKey] <= 0) delete selObj[groupKey];
   }
   activePickerGroupKey = null;
+  activePickerContext = 'new';
   closeModal('variantPickerModal');
-  renderNewTab();
-  renderMaintTab();
+  if (isMaint) renderMaintTab();
+  else renderNewTab();
   showToast('Selezione annullata');
 }
 
@@ -2464,17 +2554,17 @@ function renderKitCards() {
   }).join('');
 }
 
-function renderVariantBreakdownBadge(groupKey, qty) {
+function renderVariantBreakdownBadge(groupKey, qty, selMap = currentSelection) {
   const cfg = VARIANT_GROUPS[groupKey];
   if (!cfg || qty <= 0) return '';
   const pickedList = cfg.variants
-    .filter(v => (currentSelection[v.id] || 0) > 0)
+    .filter(v => (selMap[v.id] || 0) > 0)
     .map(v => {
       const cObj = ITEMS_CATALOG.find(i => i.id === v.id);
       const lbl = cfg.isSmartlock
         ? (cObj ? cObj.name.replace('Cilindro ', 'Cil. ') : v.id)
         : (v.shortLabel || (cObj ? cObj.name : v.id));
-      return `${currentSelection[v.id]}× ${lbl}`;
+      return `${selMap[v.id]}× ${lbl}`;
     });
   return pickedList.length
     ? `<div style="margin-top:5px; font-size:11px; font-weight:700; color:var(--green);">${cfg.badgePrefix}${pickedList.join(', ')}</div>`
@@ -2784,6 +2874,9 @@ function commitInstallation() {
   selectedMok = '';
   currentSelection = {};
   variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  editingMaintId = null;
   renderAll();
   showToast(existingIdx !== -1
     ? 'Installazione modificata e inventario riallineato'
@@ -3269,6 +3362,7 @@ function formatMonthLabel(mk) {
 function populateMonthSelector() {
   const keys = new Set([getCurrentMonthKey()]);
   appState.installations.forEach(i => { if (i.monthKey) keys.add(i.monthKey); });
+  (appState.maintenances || []).forEach(m => { if (m.monthKey) keys.add(m.monthKey); });
   const sorted = Array.from(keys).sort().reverse();
   const optionsHtml = sorted.map(k => `<option value="${k}">${formatMonthLabel(k)}</option>`).join('');
 
@@ -3322,7 +3416,7 @@ function setMountedStatsMode(mode) {
 }
 
 function getFilteredInstallationsForMountedStats() {
-  const all = appState.installations || [];
+  const all = [...(appState.installations || []), ...(appState.maintenances || [])];
   if (mountedStatsMode === 'all') {
     return {
       list: all,
@@ -3599,17 +3693,20 @@ function renderHistoryTab() {
   renderMountedItemsStats();
   document.getElementById('monthSelectorRow').classList.toggle('hidden', query.length > 0);
 
-  const list = query
+  const instList = query
     ? appState.installations.filter(i => (i.clientCode || '').toLowerCase().includes(query))
     : appState.installations.filter(i => i.monthKey === selectedMonth);
+  const maintList = query
+    ? (appState.maintenances || []).filter(m => (m.clientCode || '').toLowerCase().includes(query))
+    : (appState.maintenances || []).filter(m => m.monthKey === selectedMonth);
 
   const container = document.getElementById('historyListContainer');
-  if (!list.length) {
-    container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nessuna installazione trovata.</div>`;
+  if (!instList.length && !maintList.length) {
+    container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nessuna installazione o manutenzione trovata.</div>`;
     return;
   }
 
-  container.innerHTML = list.map(inst => {
+  const instHtml = instList.map(inst => {
     const devTags = (inst.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
     return `
       <div class="hist-card">
@@ -3636,16 +3733,65 @@ function renderHistoryTab() {
       </div>
     `;
   }).join('');
+
+  const maintHtml = maintList.map(m => {
+    const devTags = (m.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
+    return `
+      <div class="hist-card" style="border-left: 3px solid var(--amber);">
+        <div class="hist-top">
+          <div>
+            <div class="hist-code">Installazione #${escapeHtml(m.clientCode)}</div>
+            <div class="hist-date">${escapeHtml(m.dateStr)} · Manutenzione AMPL</div>
+          </div>
+          <div>
+            <div class="hist-pay">${formatEuro(m.totalPay || 30)}</div>
+            <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
+            </div>
+          </div>
+        </div>
+        <div class="hist-tags">
+          <span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>
+          ${devTags}
+        </div>
+        ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  let finalHistHtml = '';
+  if (instList.length) {
+    finalHistHtml += `<div class="section-label">Installazioni (${instList.length})</div>` + instHtml;
+  }
+  if (maintList.length) {
+    finalHistHtml += `<div class="section-label">Manutenzioni AMPL (${maintList.length})</div>` + maintHtml;
+  }
+  container.innerHTML = finalHistHtml;
 }
 
 function copyMonthReport() {
   const mk = document.getElementById('historyMonthSelect').value;
   const list = appState.installations.filter(i => i.monthKey === mk);
-  const tot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
-  const lines = [`RENDICONTO COMPENSI (${PROFILE_NAMES[currentProfile].toUpperCase()}) - ${formatMonthLabel(mk).toUpperCase()}`, `Totale Installazioni: ${list.length}`, `Compenso Totale: ${formatEuroPlain(tot)}`, ''];
+  const mList = (appState.maintenances || []).filter(m => m.monthKey === mk);
+  const instTot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const maintTot = mList.reduce((s, m) => s + (m.totalPay || 30), 0);
+  const tot = instTot + maintTot;
+  const lines = [
+    `RENDICONTO COMPENSI (${PROFILE_NAMES[currentProfile].toUpperCase()}) - ${formatMonthLabel(mk).toUpperCase()}`,
+    `• Installazioni (${list.length}): ${formatEuroPlain(instTot)}`,
+    `• Manutenzioni AMPL (${mList.length}): ${formatEuroPlain(maintTot)}`,
+    `• Totale Complessivo Eventuale: ${formatEuroPlain(tot)}`,
+    ''
+  ];
   list.forEach(i => {
     lines.push(`• #${i.clientCode} (${i.dateStr}) - ${i.kitName}${i.simName ? ' [' + i.simName + ']' : ''} [${i.paidElements} elem.] -> ${formatEuroPlain(i.totalPay)}`);
     if (i.notes) lines.push(`  Note: ${i.notes}`);
+  });
+  mList.forEach(m => {
+    const devs = (m.devices || []).map(d => `${d.qty}x ${d.name}`).join(', ');
+    lines.push(`• #${m.clientCode} (${m.dateStr}) - AMPL [${devs}] -> ${formatEuroPlain(m.totalPay || 30)}`);
+    if (m.notes) lines.push(`  Note: ${m.notes}`);
   });
   navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
 }
@@ -3657,24 +3803,37 @@ function exportMonthPDF() {
   }
   const mk = document.getElementById('historyMonthSelect').value;
   const list = appState.installations.filter(i => i.monthKey === mk);
-  const tot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const mList = (appState.maintenances || []).filter(m => m.monthKey === mk);
+  const instTot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const maintTot = mList.reduce((s, m) => s + (m.totalPay || 30), 0);
+  const tot = instTot + maintTot;
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   doc.setFontSize(16);
   doc.text(`Rendiconto Mensile (${PROFILE_DISPLAY[currentProfile] || PROFILE_NAMES[currentProfile]}) - ${formatMonthLabel(mk)}`, 14, 18);
-  doc.setFontSize(10);
-  doc.setTextColor(100);
-  doc.text(`Generato il ${new Date().toLocaleDateString('it-IT')} · Installazioni: ${list.length} · Totale Compensi: ${formatEuroPlain(tot)}`, 14, 25);
+  doc.setFontSize(9.5);
+  doc.setTextColor(90);
+  doc.text(`Impianti (${list.length}): ${formatEuroPlain(instTot)}  |  AMPL (${mList.length}): ${formatEuroPlain(maintTot)}  |  Totale Complessivo: ${formatEuroPlain(tot)}`, 14, 25);
 
-  const rows = list.map(i => [
-    i.dateStr,
-    i.clientCode,
-    i.kitName + (i.simName ? ` [${i.simName}]` : '') + (i.mokColor ? ` (${i.mokColor})` : ''),
-    (i.devices || []).map(d => `${d.qty}x ${d.name}`).join(', ') + (i.notes ? ` | Note: ${i.notes}` : ''),
-    String(i.paidElements),
-    formatEuroPlain(i.totalPay)
-  ]);
+  const rows = [
+    ...list.map(i => [
+      i.dateStr,
+      i.clientCode,
+      i.kitName + (i.simName ? ` [${i.simName}]` : '') + (i.mokColor ? ` (${i.mokColor})` : ''),
+      (i.devices || []).map(d => `${d.qty}x ${d.name}`).join(', ') + (i.notes ? ` | Note: ${i.notes}` : ''),
+      String(i.paidElements),
+      formatEuroPlain(i.totalPay)
+    ]),
+    ...mList.map(m => [
+      m.dateStr,
+      m.clientCode,
+      'AMPL (Ampliamento)',
+      (m.devices || []).map(d => `${d.qty}x ${d.name}`).join(', ') + (m.notes ? ` | Note: ${m.notes}` : ''),
+      'AMPL',
+      formatEuroPlain(m.totalPay || 30)
+    ])
+  ];
 
   doc.autoTable({
     startY: 31,
@@ -3734,7 +3893,9 @@ function parseAndComparePdf(text) {
 
   const mk = document.getElementById('historyMonthSelect').value;
   const appList = appState.installations.filter(i => i.monthKey === mk);
+  const maintRecList = (appState.maintenances || []).filter(m => m.monthKey === mk);
   const appTotal = appList.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const maintRecTotal = maintRecList.reduce((s, m) => s + (m.totalPay || 30), 0);
   const diffTotal = appTotal - pdfTotal;
 
   const appMap = {};
@@ -3801,6 +3962,7 @@ function parseAndComparePdf(text) {
         </div>
       </div>
     </div>
+    ${maintRecList.length ? `<div style="font-size:11.5px; font-weight:700; color:var(--amber); background:var(--amber-soft); border:1px solid rgba(245,158,11,0.35); border-radius:9px; padding:7px 10px; margin-bottom:8px;">ℹ️ Flusso separato: escluse ${maintRecList.length} manutenzioni AMPL (${formatEuro(maintRecTotal)}) dal confronto prospetto impianti.</div>` : ''}
     <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Rilevati ${pdfContracts.length} contratti nel PDF:</div>
     ${rowsHtml || '<div class="card-sub">Nessun contratto abbinabile trovato nel documento.</div>'}
   `;
@@ -3852,9 +4014,18 @@ async function syncToCloud(manual) {
           total: i.totalPay,
           notes: i.notes
         })),
-        manutenzioni: appState.maintenances,
+        manutenzioni: (appState.maintenances || []).map(m => ({
+          id: m.id,
+          monthKey: m.monthKey,
+          date: m.dateStr,
+          code: m.clientCode,
+          type: m.typeCode || 'AMPL',
+          devices: (m.devices || []).map(d => `${d.qty}x ${d.name}`).join(', '),
+          total: m.totalPay || 30,
+          notes: m.notes
+        })),
         inventoryList,
-        mountedSummary: computeMountedItemsAggregation(appState.installations || []),
+        mountedSummary: computeMountedItemsAggregation([...(appState.installations || []), ...(appState.maintenances || [])]),
         rawBackup: { ...appState, profile: currentProfile }
       })
     });
@@ -3918,19 +4089,46 @@ function updateHeaderStats(targetMonthKey) {
   const selEl = document.getElementById('historyMonthSelect');
   const mk = targetMonthKey || (selEl && selEl.value) || getCurrentMonthKey();
   const monthList = appState.installations.filter(i => i.monthKey === mk);
-  const monthTotal = monthList.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const maintMonthList = (appState.maintenances || []).filter(m => m.monthKey === mk);
+
+  const instTotal = monthList.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const maintTotal = maintMonthList.reduce((s, m) => s + (m.totalPay || 30), 0);
+  const combinedTotal = instTotal + maintTotal;
 
   const lblEl = document.getElementById('kpiMonthLabel');
-  if (lblEl) lblEl.textContent = 'Totale Maturato · ' + formatMonthLabel(mk);
+  if (lblEl) lblEl.textContent = 'Riepilogo Mese · ' + formatMonthLabel(mk);
 
-  document.getElementById('headerMonthTotal').textContent = formatEuro(monthTotal);
-  document.getElementById('headerMonthCount').textContent = monthList.length;
+  const instTotEl = document.getElementById('headerInstTotal');
+  if (instTotEl) instTotEl.textContent = formatEuro(instTotal);
+  const instCntEl = document.getElementById('headerInstCountBadge');
+  if (instCntEl) instCntEl.textContent = `${monthList.length} imp.`;
 
-  const currentMonthCount = appState.installations.filter(i => i.monthKey === getCurrentMonthKey()).length;
+  const maintTotEl = document.getElementById('headerMaintTotal');
+  if (maintTotEl) maintTotEl.textContent = formatEuro(maintTotal);
+  const maintCntEl = document.getElementById('headerMaintCountBadge');
+  if (maintCntEl) maintCntEl.textContent = `${maintMonthList.length} AMPL`;
+
+  const combEl = document.getElementById('headerMonthTotal');
+  if (combEl) combEl.textContent = formatEuro(combinedTotal);
+
+  const currentMonthCount = appState.installations.filter(i => i.monthKey === getCurrentMonthKey()).length
+    + (appState.maintenances || []).filter(m => m.monthKey === getCurrentMonthKey()).length;
   document.getElementById('navMonthBadge').textContent = currentMonthCount;
 }
 
-let MAINTENANCES_CATALOG = [];
+const MAINTENANCES_CATALOG = [
+  { id: 'AMPL', code: 'AMPL', name: 'Ampliamento Impianto', payEuro: 30 }
+];
+
+let selectedMaintType = 'AMPL';
+let maintSelection = {};
+let maintVariantHistory = {
+  smartlock: [],
+  mok_group: [],
+  solar_group: [],
+  tel_group: []
+};
+let editingMaintId = null;
 
 function setMaintTodayDateInput() {
   const el = document.getElementById('maintDateInput');
@@ -3943,22 +4141,294 @@ function setMaintTodayDateInput() {
   }
 }
 
+function toggleMaintType() {
+  selectedMaintType = 'AMPL';
+  renderMaintTab();
+}
+
+function changeMaintItemSel(itemId, delta) {
+  const cur = maintSelection[itemId] || 0;
+  const next = Math.max(0, cur + delta);
+  if (next === cur) return;
+
+  if (next === 0) delete maintSelection[itemId];
+  else maintSelection[itemId] = next;
+
+  if (VARIANT_GROUPS[itemId]) {
+    if (delta > 0) {
+      renderMaintTab();
+      openVariantPickerModal(itemId, 'maint');
+      return;
+    } else if (delta < 0 && maintVariantHistory[itemId] && maintVariantHistory[itemId].length > 0) {
+      const lastVar = maintVariantHistory[itemId].pop();
+      if (lastVar && maintSelection[lastVar]) {
+        maintSelection[lastVar] -= 1;
+        if (maintSelection[lastVar] <= 0) delete maintSelection[lastVar];
+      }
+    }
+  }
+  renderMaintTab();
+}
+
+function calculateCurrentMaintenance() {
+  const selectedDevices = [];
+  ITEMS_CATALOG.forEach(item => {
+    if (item.isGroupSelector) return;
+    const isSelectedRealVariant = REAL_VARIANT_IDS.includes(item.id);
+    if (item.hideInInstall && !isSelectedRealVariant) return;
+    const qty = maintSelection[item.id] || 0;
+    if (qty > 0) {
+      selectedDevices.push({ ...item, qty });
+    }
+  });
+
+  const stockDeductions = {};
+  const addDeduct = (id, q) => {
+    if (!q) return;
+    stockDeductions[id] = (stockDeductions[id] || 0) + q;
+  };
+
+  selectedDevices.forEach(d => {
+    if (d.id === 'zerovision') {
+      addDeduct('zv_el', d.qty);
+      addDeduct('zv_can', d.qty);
+    } else if (d.id === 'aquila_new') {
+      addDeduct('aquila_new', d.qty);
+      addDeduct('porta_bat_aquila', d.qty);
+    } else {
+      addDeduct(d.id, d.qty);
+    }
+    applyBatteryRulesForDevice(d.id, d.qty, addDeduct);
+  });
+
+  const totalItemsQty = selectedDevices.reduce((s, d) => s + d.qty, 0);
+  return {
+    typeCode: 'AMPL',
+    typeName: 'Ampliamento Impianto (AMPL)',
+    totalPay: 30,
+    selectedDevices,
+    stockDeductions,
+    totalItemsQty
+  };
+}
+
+function editMaintenance(id) {
+  const m = (appState.maintenances || []).find(item => item.id === id);
+  if (!m) return;
+
+  editingMaintId = id;
+  document.getElementById('maintClientCodeInput').value = m.clientCode || '';
+  document.getElementById('maintNotesInput').value = m.notes || '';
+  if (m.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(m.dateStr)) {
+    const [dd, mm, yyyy] = m.dateStr.split('/');
+    document.getElementById('maintDateInput').value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+
+  (m.devices || []).forEach(d => {
+    maintSelection[d.id] = (maintSelection[d.id] || 0) + d.qty;
+    if (CYLINDER_IDS.includes(d.id)) {
+      for (let k = 0; k < d.qty; k++) maintVariantHistory.smartlock.push(d.id);
+    } else if (d.id === 'mok_n' || d.id === 'mok_b') {
+      maintSelection['mok_group'] = (maintSelection['mok_group'] || 0) + d.qty;
+      for (let k = 0; k < d.qty; k++) maintVariantHistory.mok_group.push(d.id);
+    } else if (d.id === 'solar_old' || d.id === 'solar_new') {
+      maintSelection['solar_group'] = (maintSelection['solar_group'] || 0) + d.qty;
+      for (let k = 0; k < d.qty; k++) maintVariantHistory.solar_group.push(d.id);
+    } else if (d.id === 'tel_rosso' || d.id === 'tel_grigio') {
+      maintSelection['tel_group'] = (maintSelection['tel_group'] || 0) + d.qty;
+      for (let k = 0; k < d.qty; k++) maintVariantHistory.tel_group.push(d.id);
+    }
+  });
+
+  switchTab('maint');
+  renderMaintTab();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast(`Modifica AMPL #${m.clientCode}`);
+}
+
+function cancelEditMaintenance() {
+  editingMaintId = null;
+  resetMaintForm();
+  showToast('Modifica manutenzione annullata');
+}
+
 function resetMaintForm() {
+  editingMaintId = null;
   const c = document.getElementById('maintClientCodeInput');
   const n = document.getElementById('maintNotesInput');
   if (c) c.value = '';
   if (n) n.value = '';
   const d = document.getElementById('maintDateInput');
   if (d) d.value = '';
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
   setMaintTodayDateInput();
   renderMaintTab();
+}
+
+function openMaintConfirmModal() {
+  const code = document.getElementById('maintClientCodeInput').value.trim();
+  if (!code) {
+    showToast('⚠️ Inserisci il Numero Installazione');
+    document.getElementById('maintClientCodeInput').focus();
+    return;
+  }
+  if (!/^\d{7}$/.test(code)) {
+    showToast('⚠️ Errore: il Numero Installazione deve essere esattamente di 7 cifre');
+    document.getElementById('maintClientCodeInput').focus();
+    return;
+  }
+
+  const groupChecks = [
+    { groupKey: 'smartlock', varIds: CYLINDER_IDS, msg: '⚠️ Seleziona obbligatoriamente la misura del cilindro per la SmartLock' },
+    { groupKey: 'mok_group', varIds: ['mok_n', 'mok_b'], msg: '⚠️ Seleziona il colore del MOK (Nero o Bianco)' },
+    { groupKey: 'solar_group', varIds: ['solar_old', 'solar_new'], msg: '⚠️ Seleziona il modello del Pannello Solare (Vecchio o Nuovo)' },
+    { groupKey: 'tel_group', varIds: ['tel_rosso', 'tel_grigio'], msg: '⚠️ Seleziona il colore del Telecomando (Rosso o Grigio)' }
+  ];
+  for (const gc of groupChecks) {
+    const gQty = maintSelection[gc.groupKey] || 0;
+    const vQty = gc.varIds.reduce((s, vid) => s + (maintSelection[vid] || 0), 0);
+    if (gQty > 0 && vQty < gQty) {
+      showToast(gc.msg);
+      openVariantPickerModal(gc.groupKey, 'maint');
+      return;
+    }
+  }
+
+  const calc = calculateCurrentMaintenance();
+  if (calc.selectedDevices.length === 0) {
+    showToast('⚠️ Seleziona almeno un item venduto/aggiunto nell\'ampliamento');
+    return;
+  }
+
+  const notes = document.getElementById('maintNotesInput').value.trim();
+  const rawDate = document.getElementById('maintDateInput').value;
+  const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : new Date().toLocaleDateString('it-IT');
+
+  const prevMaint = editingMaintId !== null ? (appState.maintenances || []).find(m => m.id === editingMaintId) : null;
+  const prevDeduct = (prevMaint && prevMaint.stockDeductions) ? prevMaint.stockDeductions : {};
+  const allStockIds = Array.from(new Set([...Object.keys(prevDeduct), ...Object.keys(calc.stockDeductions)]));
+
+  let deductHtml = '';
+  allStockIds.forEach(id => {
+    const oldQ = prevDeduct[id] || 0;
+    const newQ = calc.stockDeductions[id] || 0;
+    const netDelta = newQ - oldQ;
+    if (editingMaintId !== null && netDelta === 0) return;
+    const item = ITEMS_CATALOG.find(i => i.id === id);
+    const cur = appState.inventory[id] || 0;
+    const next = cur - netDelta;
+    const actionLabel = editingMaintId !== null
+      ? (netDelta > 0 ? `Scarico agg.: -${netDelta}` : `Reintegro: +${Math.abs(netDelta)}`)
+      : `Scarico: -${newQ}`;
+    deductHtml += `
+      <div class="confirm-line">
+        <div>
+          <strong>${item ? item.name : id}</strong>
+          <div style="font-size:11px; color:var(--muted);">Cod. ${item ? item.code : '-'} · ${actionLabel}</div>
+        </div>
+        <div style="text-align:right; font-weight:800; color:${next < 0 ? 'var(--red)' : (netDelta < 0 ? 'var(--green)' : 'var(--text)')};">
+          ${cur} → ${next}
+        </div>
+      </div>
+    `;
+  });
+
+  const devList = calc.selectedDevices.map(d => `${d.qty}× ${d.name}`).join(', ');
+  document.getElementById('maintConfirmModalTitle').textContent =
+    editingMaintId !== null ? 'Conferma Modifica Manutenzione (AMPL)' : 'Conferma Manutenzione (AMPL)';
+
+  document.getElementById('maintConfirmBody').innerHTML = `
+    <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
+    <div class="confirm-line"><span>Numero Installazione</span><strong>${escapeHtml(code)}</strong></div>
+    <div class="confirm-line"><span>Data Intervento</span><strong>${escapeHtml(formattedDate)}</strong></div>
+    <div class="confirm-line"><span>Tipologia</span><strong>Ampliamento (AMPL)</strong></div>
+    <div class="confirm-line"><span>Compenso Riconosciuto</span><strong style="color:var(--red); font-size:16px;">${formatEuro(calc.totalPay)}</strong></div>
+    <div style="margin-top:10px;">
+      <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Items Venduti / Aggiunti</div>
+      <div style="margin-top:3px;">${escapeHtml(devList)}</div>
+    </div>
+    ${notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(notes)}</div>` : ''}
+    <div style="margin-top:12px; font-size:11px; color:var(--red); font-weight:800; text-transform:uppercase;">Scarico Magazzino Previsto (incluse batterie)</div>
+    ${deductHtml || '<div class="card-sub">Nessuno scarico magazzino</div>'}
+  `;
+  document.getElementById('maintConfirmModal').classList.add('open');
+}
+
+function commitMaintenance() {
+  const code = document.getElementById('maintClientCodeInput').value.trim();
+  const notes = document.getElementById('maintNotesInput').value.trim();
+  const calc = calculateCurrentMaintenance();
+
+  const rawDate = document.getElementById('maintDateInput').value;
+  const now = new Date();
+  let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let dateStr = now.toLocaleDateString('it-IT');
+  if (rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    monthKey = rawDate.slice(0, 7);
+    dateStr = rawDate.split('-').reverse().join('/');
+  }
+
+  if (!Array.isArray(appState.maintenances)) appState.maintenances = [];
+  const isEditing = editingMaintId !== null;
+  const existingIdx = isEditing ? appState.maintenances.findIndex(m => m.id === editingMaintId) : -1;
+
+  if (existingIdx !== -1) {
+    const oldMaint = appState.maintenances[existingIdx];
+    if (oldMaint.stockDeductions) {
+      Object.entries(oldMaint.stockDeductions).forEach(([id, q]) => {
+        appState.inventory[id] = (appState.inventory[id] || 0) + q;
+      });
+    }
+  }
+
+  Object.entries(calc.stockDeductions).forEach(([id, q]) => {
+    appState.inventory[id] = (appState.inventory[id] || 0) - q;
+  });
+
+  const recordObj = {
+    id: existingIdx !== -1 ? appState.maintenances[existingIdx].id : Date.now(),
+    monthKey,
+    dateStr,
+    clientCode: code,
+    typeCode: 'AMPL',
+    typeName: 'Ampliamento (AMPL)',
+    devices: calc.selectedDevices.map(d => ({ id: d.id, code: d.code, name: d.name, qty: d.qty })),
+    stockDeductions: calc.stockDeductions,
+    totalPay: 30,
+    notes
+  };
+
+  if (existingIdx !== -1) {
+    appState.maintenances[existingIdx] = recordObj;
+  } else {
+    appState.maintenances.unshift(recordObj);
+  }
+
+  editingMaintId = null;
+  saveStateLocal();
+  closeModal('maintConfirmModal');
+
+  document.getElementById('maintClientCodeInput').value = '';
+  document.getElementById('maintNotesInput').value = '';
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  renderAll();
+  showToast(existingIdx !== -1
+    ? 'Manutenzione AMPL modificata e inventario riallineato'
+    : 'Manutenzione AMPL registrata (+30,00 €) e inventario scaricato');
+  syncToCloud(false);
 }
 
 function deleteMaintenance(id) {
   const idx = (appState.maintenances || []).findIndex(m => m.id === id);
   if (idx === -1) return;
   const item = appState.maintenances[idx];
-  if (!confirm(`Eliminare la manutenzione ${item.clientCode || ''}?`)) return;
+  if (!confirm(`Eliminare l'ampliamento AMPL sull'installazione #${item.clientCode || ''}?
+Gli items venduti verranno reintegrati in inventario.`)) return;
   if (item.stockDeductions) {
     Object.entries(item.stockDeductions).forEach(([itemId, q]) => {
       appState.inventory[itemId] = (appState.inventory[itemId] || 0) + q;
@@ -3967,12 +4437,85 @@ function deleteMaintenance(id) {
   appState.maintenances.splice(idx, 1);
   saveStateLocal();
   renderAll();
-  showToast('Manutenzione eliminata');
+  showToast('Manutenzione AMPL eliminata e items reintegrati');
   syncToCloud(false);
 }
 
 function renderMaintTab() {
   setMaintTodayDateInput();
+
+  const banner = document.getElementById('maintEditModeBanner');
+  const saveBtn = document.getElementById('saveMaintBtn');
+  if (banner) {
+    if (editingMaintId !== null) {
+      const edM = (appState.maintenances || []).find(m => m.id === editingMaintId);
+      banner.classList.remove('hidden');
+      document.getElementById('maintEditModeLabel').textContent = `Stai modificando l'installazione #${edM ? edM.clientCode : ''}`;
+      if (saveBtn) saveBtn.textContent = '✓ Aggiorna AMPL';
+    } else {
+      banner.classList.add('hidden');
+      if (saveBtn) saveBtn.textContent = '✓ Salva AMPL';
+    }
+  }
+
+  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM'];
+  const devContainer = document.getElementById('maintDeviceGroupsContainer');
+  if (devContainer) {
+    let devHtml = '';
+    groups.forEach(grp => {
+      const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
+      if (!items.length) return;
+      devHtml += `<div class="section-label">${grp}</div><div class="grid-2">`;
+      items.forEach(item => {
+        const qty = maintSelection[item.id] || 0;
+        let stockText = '';
+        if (item.isVirtualZV) {
+          stockText = `Disp: El: ${appState.inventory.zv_el || 0} | Can: ${appState.inventory.zv_can || 0}`;
+        } else if (item.id === 'aquila_new') {
+          stockText = `Disp: ${appState.inventory.aquila_new || 0} (PortaBat: ${appState.inventory.porta_bat_aquila || 0})`;
+        } else if (item.id === 'mok_group') {
+          stockText = `Disp: N: ${appState.inventory.mok_n || 0} | B: ${appState.inventory.mok_b || 0}`;
+        } else if (item.id === 'solar_group') {
+          stockText = `Disp: V: ${appState.inventory.solar_old || 0} | N: ${appState.inventory.solar_new || 0}`;
+        } else if (item.id === 'tel_group') {
+          stockText = `Disp: R: ${appState.inventory.tel_rosso || 0} | G: ${appState.inventory.tel_grigio || 0}`;
+        } else {
+          stockText = `Disp: ${appState.inventory[item.id] || 0}`;
+        }
+
+        devHtml += `
+          <div class="item-tile ${qty > 0 ? 'selected' : ''}">
+            <div>
+              <div class="tile-top">
+                <div class="tile-name">${item.name}</div>
+              </div>
+              <div class="tile-meta">
+                <span class="code-tag">${item.code}</span>
+                <span>${stockText}</span>
+              </div>
+              ${VARIANT_GROUPS[item.id] ? renderVariantBreakdownBadge(item.id, qty, maintSelection) : ''}
+            </div>
+            <div class="tile-stepper">
+              <button type="button" class="round-btn" onclick="changeMaintItemSel('${item.id}', -1)">−</button>
+              <span class="step-val">${qty}</span>
+              <button type="button" class="round-btn plus" onclick="changeMaintItemSel('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+      devHtml += `</div>`;
+    });
+    devContainer.innerHTML = devHtml;
+  }
+
+  const calc = calculateCurrentMaintenance();
+  const sumEl = document.getElementById('maintAddedSummary');
+  if (sumEl) {
+    sumEl.textContent = `AMPL · ${calc.totalItemsQty} ${calc.totalItemsQty === 1 ? 'item venduto' : 'items venduti'}`;
+  }
+  const payEl = document.getElementById('currentMaintPay');
+  if (payEl) payEl.textContent = formatEuro(calc.totalPay);
+
   const list = appState.maintenances || [];
   const container = document.getElementById('maintHistoryListContainer');
   if (!container) return;
@@ -3980,23 +4523,31 @@ function renderMaintTab() {
     container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:8px 0;">Nessuna manutenzione registrata finora.</div>`;
     return;
   }
-  container.innerHTML = list.map(m => `
-    <div class="hist-card" style="margin-bottom:8px;">
-      <div class="hist-top">
-        <div>
-          <div class="hist-code">Contratto #${escapeHtml(m.clientCode || '-')}</div>
-          <div class="hist-date">${escapeHtml(m.dateStr || '')}${m.typeName ? ' · ' + escapeHtml(m.typeName) : ''}</div>
-        </div>
-        <div>
-          <div class="hist-pay">${formatEuro(m.totalPay || 0)}</div>
-          <div style="text-align:right; margin-top:4px;">
-            <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
+  container.innerHTML = list.map(m => {
+    const devTags = (m.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
+    return `
+      <div class="hist-card" style="margin-bottom:8px;">
+        <div class="hist-top">
+          <div>
+            <div class="hist-code">Installazione #${escapeHtml(m.clientCode || '-')}</div>
+            <div class="hist-date">${escapeHtml(m.dateStr || '')} · ${escapeHtml(m.typeName || 'Ampliamento (AMPL)')}</div>
+          </div>
+          <div>
+            <div class="hist-pay">${formatEuro(m.totalPay || 30)}</div>
+            <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>
+              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
+            </div>
           </div>
         </div>
+        <div class="hist-tags">
+          <span class="tag kit">AMPL</span>
+          ${devTags}
+        </div>
+        ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
       </div>
-      ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderAll() {
