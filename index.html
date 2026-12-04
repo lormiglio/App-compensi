@@ -1447,7 +1447,7 @@
     <div class="card" style="padding:14px 16px; border-color:var(--border-strong); background:linear-gradient(145deg, var(--surface) 0%, var(--surface-2) 100%);">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
         <div class="kpi-label" id="kpiMonthLabel" style="margin:0;">Riepilogo Economico Mese</div>
-        <span style="font-size:10.5px; font-weight:700; color:var(--muted);">Flussi separati</span>
+        
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px; margin-bottom:10px;">
@@ -1470,7 +1470,7 @@
 
       <div style="background:var(--surface-3); border:1px dashed var(--border-strong); border-radius:12px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <div>
-          <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted);">Totale Complessivo Eventuale</div>
+          <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted);">Totale Complessivo</div>
           <div style="font-size:10.5px; color:var(--muted);">Somma installazioni + ampliamenti</div>
         </div>
         <div id="headerMonthTotal" style="font-size:17px; font-weight:900; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap;">0,00 €</div>
@@ -3793,7 +3793,7 @@ function copyMonthReport() {
     `RENDICONTO COMPENSI (${PROFILE_NAMES[currentProfile].toUpperCase()}) - ${formatMonthLabel(mk).toUpperCase()}`,
     `• Installazioni (${list.length}): ${formatEuroPlain(instTot)}`,
     `• Manutenzioni AMPL (${mList.length}): ${formatEuroPlain(maintTot)}`,
-    `• Totale Complessivo Eventuale: ${formatEuroPlain(tot)}`,
+    `• Totale Complessivo: ${formatEuroPlain(tot)}`,
     ''
   ];
   list.forEach(i => {
