@@ -3653,7 +3653,7 @@ function deleteStockLoadRecord(loadId) {
   appState.stockLoads.splice(idx, 1);
   saveStateLocal();
   renderAll();
-  showToast('Carico eliminato e quantità stornate dall'inventario');
+  showToast("Carico eliminato e quantità stornate dall'inventario");
   syncToCloud(false);
 }
 
