@@ -1234,6 +1234,13 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     margin-bottom: 7px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .stats-item-row:active {
+    transform: scale(0.98);
+    border-color: var(--red);
+    background: var(--red-soft);
   }
   .stats-qty-pill {
     background: var(--text);
@@ -1837,6 +1844,20 @@
   </div>
 </div>
 
+
+<!-- MODAL DETTAGLIO INSTALLAZIONI PER ITEM -->
+<div id="itemInstDrilldownModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('itemInstDrilldownModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong id="itemDrilldownTitle" style="font-size:15px;">Dettaglio Item</strong>
+      <button class="icon-btn" onclick="closeModal('itemInstDrilldownModal')">✕</button>
+    </div>
+    <div id="itemDrilldownBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button class="sec-btn" onclick="closeModal('itemInstDrilldownModal')">Chiudi</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL DISDETTA / ELIMINA -->
 <div id="deleteInstModal" class="modal-backdrop">
@@ -3564,11 +3585,11 @@ function renderMountedItemsStats() {
   }
 
   let html = agg.totalRows.map(r => `
-    <div class="stats-item-row">
+    <div class="stats-item-row" onclick="openItemInstallationsModal('${escapeHtml(r.id)}')">
       <div style="min-width:0;">
         <div style="font-size:13px; font-weight:800; line-height:1.25;">${escapeHtml(r.name)}</div>
         <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">
-          <span class="code-tag">Cod. ${escapeHtml(r.code)}</span> · ${escapeHtml(r.group)}
+          <span class="code-tag">Cod. ${escapeHtml(r.code)}</span> · ${escapeHtml(r.group)} · <span style="color:var(--red); font-weight:700;">Vedi impianti ›</span>
         </div>
       </div>
       <div class="stats-qty-pill">${r.qty} pz</div>
@@ -3594,6 +3615,118 @@ function renderMountedItemsStats() {
   }
 
   container.innerHTML = html;
+}
+
+function getItemQtyInRecord(inst, targetItemId) {
+  let qFound = 0;
+  if (inst && inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
+    Object.entries(inst.stockDeductions).forEach(([id, q]) => {
+      if (id === 'zv_can') return;
+      const mappedId = (id === 'zv_el') ? 'zerovision' : id;
+      if (mappedId === targetItemId) qFound += (Number(q) || 0);
+    });
+  } else if (inst) {
+    const addIfMatch = (id, q) => {
+      if (id === targetItemId) qFound += (Number(q) || 0);
+    };
+    if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
+      addIfMatch('kit', 1);
+      addIfMatch('shock', 1);
+      addIfMatch('foto', 1);
+      if (inst.kitId.includes('prem')) {
+        addIfMatch('zerovision', 1);
+        addIfMatch('nfc_sticker', 3);
+        if (inst.mokColor === 'Mok Bianco') addIfMatch('mok_b', 1);
+        else addIfMatch('mok_n', 1);
+      }
+    }
+    (inst.devices || []).forEach(d => addIfMatch(d.id, d.qty));
+  }
+  return qFound;
+}
+
+function openItemInstallationsModal(itemId) {
+  const { list, periodLabel } = getFilteredInstallationsForMountedStats();
+  const cat = ITEMS_CATALOG.find(c => c.id === itemId);
+  const itemName = cat ? cat.name : itemId;
+  const itemCode = cat ? cat.code : '-';
+
+  const matchingRecords = [];
+  let totalItemPieces = 0;
+
+  list.forEach(rec => {
+    const qtyInRec = getItemQtyInRecord(rec, itemId);
+    if (qtyInRec > 0) {
+      totalItemPieces += qtyInRec;
+      matchingRecords.push({ rec, qtyInRec });
+    }
+  });
+
+  matchingRecords.sort((a, b) => {
+    const ia = parseInstIsoDate(a.rec);
+    const ib = parseInstIsoDate(b.rec);
+    return ib.localeCompare(ia) || ((b.rec.id || 0) - (a.rec.id || 0));
+  });
+
+  document.getElementById('itemDrilldownTitle').textContent = `${itemName} (${totalItemPieces} pz)`;
+
+  const headerInfo = `
+    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted);">Cod. ${escapeHtml(itemCode)} · ${escapeHtml(periodLabel)}</div>
+        <div style="font-size:12.5px; font-weight:800; margin-top:2px;">Presente in ${matchingRecords.length} ${matchingRecords.length === 1 ? 'intervento' : 'interventi'}</div>
+      </div>
+      <div class="stats-qty-pill" style="background:var(--red); color:#fff;">${totalItemPieces} pz</div>
+    </div>
+  `;
+
+  if (!matchingRecords.length) {
+    document.getElementById('itemDrilldownBody').innerHTML = headerInfo + `<div class="card-sub" style="text-align:center; padding:12px 0;">Nessuna installazione trovata nel periodo.</div>`;
+    document.getElementById('itemInstDrilldownModal').classList.add('open');
+    return;
+  }
+
+  const cardsHtml = matchingRecords.map(({ rec, qtyInRec }) => {
+    const isMaint = rec.typeCode === 'AMPL' || (!rec.kitId && rec.typeName);
+    const devTags = (rec.devices || []).map(d => {
+      const isHighlight = d.id === itemId || (itemId === 'zerovision' && (d.id === 'zv_el' || d.id === 'zerovision'));
+      return `<span class="tag" style="${isHighlight ? 'border-color:var(--red); color:var(--red);' : ''}">${d.qty}× ${escapeHtml(d.name)}</span>`;
+    }).join('');
+
+    const titleLabel = isMaint ? `Installazione #${escapeHtml(rec.clientCode || '-')}` : `Contratto #${escapeHtml(rec.clientCode || '-')}`;
+    const subLabel = isMaint
+      ? `${escapeHtml(rec.dateStr || '')} · Manutenzione AMPL`
+      : `${escapeHtml(rec.dateStr || '')} · ${rec.paidElements || 0} elem. pagati`;
+    const payVal = isMaint ? (rec.totalPay || 30) : (rec.totalPay || 0);
+
+    return `
+      <div class="hist-card" style="margin-bottom:9px; ${isMaint ? 'border-left: 3px solid var(--amber);' : ''}">
+        <div class="hist-top">
+          <div>
+            <div class="hist-code">${titleLabel}</div>
+            <div class="hist-date">${subLabel}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="delta-badge" style="display:inline-block; margin-bottom:4px;">${qtyInRec}× ${escapeHtml(itemName)}</span>
+            <div class="hist-pay" style="font-size:15px;">${formatEuro(payVal)}</div>
+          </div>
+        </div>
+        <div class="hist-tags">
+          ${isMaint
+            ? `<span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>`
+            : `<span class="tag kit">${escapeHtml(rec.kitName || '')}</span>`
+          }
+          ${rec.simName ? `<span class="tag">${escapeHtml(rec.simName)}</span>` : ''}
+          ${rec.mokColor ? `<span class="tag">${escapeHtml(rec.mokColor)}</span>` : ''}
+          ${devTags}
+        </div>
+        ${rec.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(rec.notes)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('itemDrilldownBody').innerHTML = headerInfo + cardsHtml;
+  document.getElementById('itemInstDrilldownModal').classList.add('open');
 }
 
 function exportMountedItemsPDF() {
