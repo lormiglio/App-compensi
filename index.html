@@ -1497,15 +1497,6 @@
 
     <div id="maintDeviceGroupsContainer"></div>
 
-    <div class="card" style="margin-top:14px;">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Registro Manutenzioni</h2>
-          <div class="card-sub">Ampliamenti salvati in locale, inclusi nei conteggi e nel backup cloud</div>
-        </div>
-      </div>
-      <div id="maintHistoryListContainer"></div>
-    </div>
   </section>
 
   <!-- TAB 3: COMPENSI & CONTROLLO PROSPETTO -->
@@ -5226,39 +5217,6 @@ function renderMaintTab() {
   }
   const payEl = document.getElementById('currentMaintPay');
   if (payEl) payEl.textContent = formatEuro(calc.totalPay);
-
-  const list = appState.maintenances || [];
-  const container = document.getElementById('maintHistoryListContainer');
-  if (!container) return;
-  if (!list.length) {
-    container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:8px 0;">Nessuna manutenzione registrata finora.</div>`;
-    return;
-  }
-  container.innerHTML = list.map(m => {
-    const devTags = (m.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
-    return `
-      <div class="hist-card" style="margin-bottom:8px;">
-        <div class="hist-top">
-          <div>
-            <div class="hist-code">Installazione #${escapeHtml(m.clientCode || '-')}</div>
-            <div class="hist-date">${escapeHtml(m.dateStr || '')} · ${escapeHtml(m.typeName || 'Ampliamento (AMPL)')}</div>
-          </div>
-          <div>
-            <div class="hist-pay">${formatEuro(m.totalPay || 30)}</div>
-            <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
-            </div>
-          </div>
-        </div>
-        <div class="hist-tags">
-          <span class="tag kit">AMPL</span>
-          ${devTags}
-        </div>
-        ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
-      </div>
-    `;
-  }).join('');
 }
 
 function renderAll() {
