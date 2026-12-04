@@ -1585,6 +1585,44 @@
 
     <div id="inventoryListContainer"></div>
 
+    <div class="card" id="stockLoadsHistoryCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Storico Carichi Materiale</h2>
+          <div class="card-sub">Registro dei ritiri e carichi in inventario per controllo bolle</div>
+        </div>
+        <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportStockLoadsPDF()">📄 Esporta PDF</button>
+      </div>
+
+      <div class="stats-filter-row">
+        <button type="button" class="stats-pill-btn active" data-load-mode="month" onclick="setStockLoadFilterMode('month')">Mese Selezionato</button>
+        <button type="button" class="stats-pill-btn" data-load-mode="range" onclick="setStockLoadFilterMode('range')">Periodo Storico</button>
+        <button type="button" class="stats-pill-btn" data-load-mode="all" onclick="setStockLoadFilterMode('all')">Totale Storico</button>
+      </div>
+
+      <div id="stockLoadMonthControls" class="input-group" style="margin-bottom:10px;">
+        <label class="input-label">Mese di Riferimento</label>
+        <select id="stockLoadMonthSelect" class="select-field" onchange="renderStockLoadsHistory()"></select>
+      </div>
+
+      <div id="stockLoadRangeControls" class="two-col-inputs hidden">
+        <div class="input-group" style="margin-bottom:10px;">
+          <label class="input-label">Dal Giorno</label>
+          <input type="date" id="stockLoadDateFrom" class="input-field" onchange="renderStockLoadsHistory()">
+        </div>
+        <div class="input-group" style="margin-bottom:10px;">
+          <label class="input-label">Al Giorno</label>
+          <input type="date" id="stockLoadDateTo" class="input-field" onchange="renderStockLoadsHistory()">
+        </div>
+      </div>
+
+      <div id="stockLoadSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:10px;">
+        Carichi registrati: 0
+      </div>
+
+      <div id="stockLoadsListContainer"></div>
+    </div>
+
     <div class="card" id="mountedItemsCard">
       <div class="card-header">
         <div>
@@ -1844,6 +1882,31 @@
   </div>
 </div>
 
+<!-- MODAL CONFERMA AGGIUNTA SIM VODAFONE CON KIT -->
+<div id="kitSimPromptModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong style="font-size:15px;">📶 Aggiungere SIM Vodafone?</strong>
+      <button class="icon-btn" onclick="resolveKitSimPrompt(false)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--surface-2); border:1px solid var(--border); border-left:3.5px solid var(--red); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-size:13.5px; font-weight:800; margin-bottom:4px;">Hai aggiunto <span id="kitSimPromptQtyLabel" style="color:var(--red);">+4 Kit</span> in bozza.</div>
+        <div style="font-size:12.5px; color:var(--text-soft); line-height:1.45;">
+          Vuoi caricare automaticamente anche <strong id="kitSimPromptVodLabel" style="color:var(--green);">+4 SIM Vodafone (Cod. 203107)</strong>?
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted);">
+        Se in magazzino hai ritirato solo i Kit senza SIM, premi <strong>No, solo Kit</strong>.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="sec-btn" onclick="resolveKitSimPrompt(false)">No, solo Kit</button>
+      <button type="button" class="primary-btn green" id="kitSimPromptYesBtn" onclick="resolveKitSimPrompt(true)">✓ Sì, aggiungi +4 SIM Vodafone</button>
+    </div>
+  </div>
+</div>
+
 
 <!-- MODAL DETTAGLIO INSTALLAZIONI PER ITEM -->
 <div id="itemInstDrilldownModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('itemInstDrilldownModal')">
@@ -2020,6 +2083,7 @@ let appState = {
   inventory: {},
   installations: [],
   maintenances: [],
+  stockLoads: [],
   privacyMode: false,
   lightTheme: false,
   cloudUrl: ''
@@ -2088,6 +2152,7 @@ function loadState() {
     inventory: defInv,
     installations: [],
     maintenances: [],
+    stockLoads: [],
     privacyMode: false,
     lightTheme: false,
     cloudUrl: ''
@@ -2105,6 +2170,7 @@ function loadState() {
       appState.inventory = merged;
       appState.installations = Array.isArray(parsed.installations) ? parsed.installations : [];
       appState.maintenances = Array.isArray(parsed.maintenances) ? parsed.maintenances : [];
+      appState.stockLoads = Array.isArray(parsed.stockLoads) ? parsed.stockLoads : [];
       appState.privacyMode = !!parsed.privacyMode;
       appState.lightTheme = !!parsed.lightTheme;
       appState.cloudUrl = parsed.cloudUrl || '';
@@ -2994,10 +3060,42 @@ function applyDraftInput(id, rawStr) {
     renderInventoryTab();
     return;
   }
-  setDraftQty(id, target);
+  setDraftQty(id, target, id === 'kit' && target > cur);
 }
 
-function setDraftQty(id, newVal) {
+let pendingKitSimQty = 0;
+
+function promptKitSimVodafone(addedKitQty) {
+  if (!addedKitQty || addedKitQty <= 0) return;
+  pendingKitSimQty = addedKitQty;
+  document.getElementById('kitSimPromptQtyLabel').textContent = `+${addedKitQty} Kit`;
+  document.getElementById('kitSimPromptVodLabel').textContent = `+${addedKitQty} SIM Vodafone (Cod. 203107)`;
+  document.getElementById('kitSimPromptYesBtn').textContent = `✓ Sì, aggiungi +${addedKitQty} SIM Vodafone`;
+  document.getElementById('kitSimPromptModal').classList.add('open');
+}
+
+function resolveKitSimPrompt(addSim) {
+  const qty = pendingKitSimQty;
+  pendingKitSimQty = 0;
+  closeModal('kitSimPromptModal');
+  if (addSim && qty > 0) {
+    setDraftQty('sim_vodafone', getEffectiveQty('sim_vodafone') + qty);
+    if (quickLoadHistory.length > 0) {
+      const last = quickLoadHistory[quickLoadHistory.length - 1];
+      if (last.ops.some(o => o.id === 'kit')) {
+        last.ops.push({ id: 'sim_vodafone', qty });
+        last.label = `+${qty} Kit +${qty} SIM Vod`;
+        updateQuickLoadUndoBtn();
+      }
+    }
+    showToast(`Aggiunte anche +${qty} SIM Vodafone in bozza`);
+  } else if (qty > 0) {
+    showToast(`Caricati solo +${qty} Kit (nessuna SIM aggiunta)`);
+  }
+}
+
+function setDraftQty(id, newVal, checkKitSim = false) {
+  const prevEff = getEffectiveQty(id);
   const clean = Math.max(0, parseInt(newVal, 10) || 0);
   const orig = appState.inventory[id] || 0;
   if (clean === orig) {
@@ -3006,9 +3104,12 @@ function setDraftQty(id, newVal) {
     inventoryDraft[id] = clean;
   }
   renderInventoryTab();
+  if (checkKitSim && id === 'kit' && clean > prevEff) {
+    promptKitSimVodafone(clean - prevEff);
+  }
 }
 function stepDraftQty(id, delta) {
-  setDraftQty(id, getEffectiveQty(id) + delta);
+  setDraftQty(id, getEffectiveQty(id) + delta, id === 'kit' && delta > 0);
 }
 
 let activeDeltaItemId = null;
@@ -3051,10 +3152,12 @@ function applyInvDelta(sign) {
   const item = ITEMS_CATALOG.find(i => i.id === id);
   const cur = getEffectiveQty(id);
   const next = Math.max(0, cur + (sign * q));
-  setDraftQty(id, next);
   closeModal('invDeltaModal');
   activeDeltaItemId = null;
-  showToast(`${item ? item.name : id}: ${cur} ${sign > 0 ? '+' : '−'} ${q} = ${next} pz`);
+  setDraftQty(id, next, id === 'kit' && sign > 0);
+  if (!(id === 'kit' && sign > 0)) {
+    showToast(`${item ? item.name : id}: ${cur} ${sign > 0 ? '+' : '−'} ${q} = ${next} pz`);
+  }
 }
 
 let quickLoadHistory = [];
@@ -3075,7 +3178,7 @@ function undoLastQuickLoad() {
   if (!quickLoadHistory.length) return;
   const last = quickLoadHistory.pop();
   last.ops.forEach(op => {
-    setDraftQty(op.id, Math.max(0, getEffectiveQty(op.id) - op.qty));
+    setDraftQty(op.id, Math.max(0, getEffectiveQty(op.id) - op.qty), false);
   });
   updateQuickLoadUndoBtn();
   showToast(`Annullato carico ${last.label}`);
@@ -3085,16 +3188,18 @@ function stageCarton(id, addQty) {
   const item = ITEMS_CATALOG.find(i => i.id === id);
   const label = `+${addQty} ${item ? item.name : id}`;
   quickLoadHistory.push({ label, ops: [{ id, qty: addQty }] });
-  setDraftQty(id, getEffectiveQty(id) + addQty);
+  setDraftQty(id, getEffectiveQty(id) + addQty, id === 'kit');
   updateQuickLoadUndoBtn();
-  showToast(`${label} in bozza`, undoLastQuickLoad);
+  if (id !== 'kit') {
+    showToast(`${label} in bozza`, undoLastQuickLoad);
+  }
 }
 
 function stageCartonZV() {
   const label = '+8 ZeroVision';
   quickLoadHistory.push({ label, ops: [{ id: 'zv_el', qty: 8 }, { id: 'zv_can', qty: 8 }] });
-  setDraftQty('zv_el', getEffectiveQty('zv_el') + 8);
-  setDraftQty('zv_can', getEffectiveQty('zv_can') + 8);
+  setDraftQty('zv_el', getEffectiveQty('zv_el') + 8, false);
+  setDraftQty('zv_can', getEffectiveQty('zv_can') + 8, false);
   updateQuickLoadUndoBtn();
   showToast('+8 Elettronica +8 Cannula ZV in bozza', undoLastQuickLoad);
 }
@@ -3111,11 +3216,13 @@ function openInvConfirmModal() {
   const keys = Object.keys(inventoryDraft);
   if (!keys.length) return;
   let html = '';
+  let hasPositiveLoad = false;
   keys.forEach(id => {
     const item = ITEMS_CATALOG.find(i => i.id === id);
     const oldVal = appState.inventory[id] || 0;
     const newVal = inventoryDraft[id];
     const diff = newVal - oldVal;
+    if (diff > 0) hasPositiveLoad = true;
     const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
     html += `
       <div class="confirm-line">
@@ -3130,21 +3237,82 @@ function openInvConfirmModal() {
       </div>
     `;
   });
+  if (hasPositiveLoad) {
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    html += `
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <div class="input-group" style="margin-bottom:8px;">
+          <label class="input-label">Data Ritiro / Carico Magazzino</label>
+          <input type="date" id="invLoadDateInput" class="input-field" value="${todayIso}">
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label class="input-label">Note / Riferimento DDT o Bolla (opzionale)</label>
+          <input type="text" id="invLoadNoteInput" class="input-field" placeholder="Es. Ritiro magazzino Settebagni / DDT...">
+        </div>
+      </div>
+    `;
+  }
   document.getElementById('invConfirmBody').innerHTML = html;
   document.getElementById('invConfirmModal').classList.add('open');
 }
 
 function commitInventoryDraft() {
+  const loadedItems = [];
   Object.entries(inventoryDraft).forEach(([id, val]) => {
+    const oldVal = appState.inventory[id] || 0;
+    const diff = val - oldVal;
+    if (diff > 0) {
+      const cat = ITEMS_CATALOG.find(i => i.id === id);
+      loadedItems.push({
+        id,
+        code: cat ? cat.code : '-',
+        name: cat ? cat.name : id,
+        group: cat ? cat.group : 'Altro',
+        qty: diff,
+        beforeQty: oldVal,
+        afterQty: val
+      });
+    }
     appState.inventory[id] = val;
   });
+
+  if (loadedItems.length > 0) {
+    if (!Array.isArray(appState.stockLoads)) appState.stockLoads = [];
+    const rawDateEl = document.getElementById('invLoadDateInput');
+    const rawNoteEl = document.getElementById('invLoadNoteInput');
+    const rawDate = rawDateEl ? rawDateEl.value : '';
+    const noteStr = rawNoteEl ? rawNoteEl.value.trim() : '';
+    const now = new Date();
+    let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    let dateStr = now.toLocaleDateString('it-IT');
+    if (rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      monthKey = rawDate.slice(0, 7);
+      dateStr = rawDate.split('-').reverse().join('/');
+    }
+    const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    const totalPieces = loadedItems.reduce((s, it) => s + it.qty, 0);
+
+    appState.stockLoads.unshift({
+      id: Date.now(),
+      monthKey,
+      dateStr,
+      timeStr,
+      note: noteStr,
+      totalPieces,
+      items: loadedItems
+    });
+  }
+
   inventoryDraft = {};
   quickLoadHistory = [];
   updateQuickLoadUndoBtn();
   saveStateLocal();
   closeModal('invConfirmModal');
   renderAll();
-  showToast('Inventario aggiornato e salvato');
+  showToast(loadedItems.length > 0
+    ? 'Inventario aggiornato e carico registrato nello storico'
+    : 'Inventario aggiornato e salvato');
   syncToCloud(false);
 }
 
@@ -3261,6 +3429,7 @@ function renderInventoryTab() {
   });
   document.getElementById('inventoryListContainer').innerHTML = html;
   populateMonthSelector();
+  renderStockLoadsHistory();
   renderMountedItemsStats();
   updateQuickLoadUndoBtn();
   updateFloatingBars();
@@ -3396,10 +3565,11 @@ function populateMonthSelector() {
   const keys = new Set([getCurrentMonthKey()]);
   appState.installations.forEach(i => { if (i.monthKey) keys.add(i.monthKey); });
   (appState.maintenances || []).forEach(m => { if (m.monthKey) keys.add(m.monthKey); });
+  (appState.stockLoads || []).forEach(l => { if (l.monthKey) keys.add(l.monthKey); });
   const sorted = Array.from(keys).sort().reverse();
   const optionsHtml = sorted.map(k => `<option value="${k}">${formatMonthLabel(k)}</option>`).join('');
 
-  ['historyMonthSelect', 'statsMonthSelect'].forEach(elId => {
+  ['historyMonthSelect', 'statsMonthSelect', 'stockLoadMonthSelect'].forEach(elId => {
     const sel = document.getElementById(elId);
     if (!sel) return;
     const prev = sel.value || getCurrentMonthKey();
@@ -3411,6 +3581,208 @@ function populateMonthSelector() {
 function clearSearch() {
   document.getElementById('searchCodeInput').value = '';
   renderHistoryTab();
+}
+
+let stockLoadFilterMode = 'month';
+
+function setStockLoadFilterMode(mode) {
+  stockLoadFilterMode = mode;
+  document.querySelectorAll('[data-load-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.loadMode === mode);
+  });
+  const monthBox = document.getElementById('stockLoadMonthControls');
+  if (monthBox) monthBox.classList.toggle('hidden', mode !== 'month');
+  const rangeBox = document.getElementById('stockLoadRangeControls');
+  if (rangeBox) rangeBox.classList.toggle('hidden', mode !== 'range');
+
+  if (mode === 'range') {
+    const fromEl = document.getElementById('stockLoadDateFrom');
+    const toEl = document.getElementById('stockLoadDateTo');
+    if (fromEl && !fromEl.value) {
+      const now = new Date();
+      fromEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    }
+    if (toEl && !toEl.value) {
+      const now = new Date();
+      toEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+  }
+  renderStockLoadsHistory();
+}
+
+function getFilteredStockLoads() {
+  const all = Array.isArray(appState.stockLoads) ? appState.stockLoads : [];
+  if (stockLoadFilterMode === 'all') {
+    return { list: all, periodLabel: 'Totale Storico Completo' };
+  }
+  if (stockLoadFilterMode === 'range') {
+    const fromVal = (document.getElementById('stockLoadDateFrom') && document.getElementById('stockLoadDateFrom').value) || '';
+    const toVal = (document.getElementById('stockLoadDateTo') && document.getElementById('stockLoadDateTo').value) || '';
+    const filtered = all.filter(ld => {
+      const iso = parseInstIsoDate(ld);
+      if (!iso) return false;
+      if (fromVal && iso < fromVal) return false;
+      if (toVal && iso > toVal) return false;
+      return true;
+    });
+    const fLabel = fromVal ? fromVal.split('-').reverse().join('/') : 'Inizio';
+    const tLabel = toVal ? toVal.split('-').reverse().join('/') : 'Oggi';
+    return { list: filtered, periodLabel: `Dal ${fLabel} al ${tLabel}` };
+  }
+  const selMonth = (document.getElementById('stockLoadMonthSelect') && document.getElementById('stockLoadMonthSelect').value) || getCurrentMonthKey();
+  return {
+    list: all.filter(ld => ld.monthKey === selMonth),
+    periodLabel: formatMonthLabel(selMonth)
+  };
+}
+
+function deleteStockLoadRecord(loadId) {
+  const list = appState.stockLoads || [];
+  const idx = list.findIndex(l => l.id === loadId);
+  if (idx === -1) return;
+  const rec = list[idx];
+  const rollback = confirm(
+    `Eliminare questa voce dallo storico carichi (${rec.dateStr} · ${rec.totalPieces} pz)?\n\n` +
+    `• Premi OK per eliminare la voce E stornare (sottrarre) i pezzi dall'inventario attuale.\n` +
+    `• Premi Annulla se non vuoi modificare nulla.`
+  );
+  if (!rollback) return;
+  (rec.items || []).forEach(it => {
+    appState.inventory[it.id] = Math.max(0, (appState.inventory[it.id] || 0) - (Number(it.qty) || 0));
+  });
+  appState.stockLoads.splice(idx, 1);
+  saveStateLocal();
+  renderAll();
+  showToast('Carico eliminato e quantità stornate dall'inventario');
+  syncToCloud(false);
+}
+
+function renderStockLoadsHistory() {
+  const container = document.getElementById('stockLoadsListContainer');
+  const badgeEl = document.getElementById('stockLoadSummaryBadge');
+  if (!container) return;
+
+  const { list, periodLabel } = getFilteredStockLoads();
+  const totalPieces = list.reduce((s, l) => s + (l.totalPieces || (l.items || []).reduce((a, b) => a + (b.qty || 0), 0)), 0);
+
+  if (badgeEl) {
+    badgeEl.innerHTML = `${escapeHtml(periodLabel)} · <span style="color:var(--text);">${list.length} ${list.length === 1 ? 'carico' : 'carichi'}</span> · <span style="color:var(--green);">+${totalPieces} pz ritirati</span>`;
+  }
+
+  if (!list.length) {
+    container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessun carico materiale registrato nel periodo selezionato.</div>`;
+    return;
+  }
+
+  const sorted = [...list].sort((a, b) => {
+    const ia = parseInstIsoDate(a);
+    const ib = parseInstIsoDate(b);
+    return ib.localeCompare(ia) || ((b.id || 0) - (a.id || 0));
+  });
+
+  container.innerHTML = sorted.map(ld => {
+    const totPcs = ld.totalPieces || (ld.items || []).reduce((s, it) => s + (it.qty || 0), 0);
+    const tagsHtml = (ld.items || []).map(it =>
+      `<span class="tag" style="border-color:rgba(16,185,129,0.4); background:var(--green-soft); color:var(--text);"><strong>+${it.qty}</strong> ${escapeHtml(it.name)} <span style="color:var(--muted); font-size:10px;">(${escapeHtml(it.code || '-')})</span></span>`
+    ).join('');
+
+    return `
+      <div class="hist-card" style="margin-bottom:9px; border-left:3.5px solid var(--green);">
+        <div class="hist-top">
+          <div>
+            <div class="hist-code" style="font-size:14.5px;">📦 Carico del ${escapeHtml(ld.dateStr || '')} ${ld.timeStr ? `<span style="font-size:11.5px; color:var(--muted); font-weight:600;">alle ${escapeHtml(ld.timeStr)}</span>` : ''}</div>
+            <div class="hist-date">${(ld.items || []).length} ${(ld.items || []).length === 1 ? 'articolo' : 'articoli'} caricati</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:15px; font-weight:900; color:var(--green);">+${totPcs} pz</div>
+            <button type="button" class="sec-btn" style="padding:3px 8px; font-size:10.5px; color:var(--red); margin-top:4px;" onclick="deleteStockLoadRecord(${ld.id})">Elimina</button>
+          </div>
+        </div>
+        <div class="hist-tags">${tagsHtml}</div>
+        ${ld.note ? `<div class="note-box" style="border-left-color:var(--green);"><strong>Rif./Note:</strong> ${escapeHtml(ld.note)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function exportStockLoadsPDF() {
+  if (!window.jspdf) {
+    showToast('Libreria PDF non ancora pronta');
+    return;
+  }
+  const { list, periodLabel } = getFilteredStockLoads();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const headerSubject = PROFILE_DISPLAY[currentProfile] || PROFILE_NAMES[currentProfile];
+  const matricola = PROFILE_MATRICOLA[currentProfile] || 'Tecnico';
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('it-IT');
+
+  doc.setFillColor(16, 185, 129);
+  doc.rect(14, 12, 182, 22, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(14);
+  doc.setFont(undefined, 'bold');
+  doc.text('STORICO CARICHI MATERIALE MAGAZZINO', 19, 21);
+  doc.setFontSize(10);
+  doc.setFont(undefined, 'normal');
+  doc.text(`Tecnico: ${headerSubject}   |   Periodo: ${periodLabel}   |   Data: ${dateStr}`, 19, 29);
+
+  const totalPieces = list.reduce((s, l) => s + (l.totalPieces || 0), 0);
+  doc.setTextColor(60, 60, 60);
+  doc.setFontSize(9.5);
+  doc.text(`Carichi effettuati: ${list.length}   ·   Totale pezzi ritirati: +${totalPieces}`, 14, 41);
+
+  const rows = [];
+  list.forEach(ld => {
+    (ld.items || []).forEach((it, idx) => {
+      rows.push([
+        idx === 0 ? `${ld.dateStr}${ld.timeStr ? ' ' + ld.timeStr : ''}` : '',
+        it.code || '-',
+        it.name,
+        `+${it.qty}`,
+        idx === 0 ? (ld.note || '-') : ''
+      ]);
+    });
+  });
+
+  doc.autoTable({
+    startY: 45,
+    head: [['Data / Ora', 'Codice', 'Item Caricato', 'Qtà', 'Note / DDT']],
+    body: rows.length ? rows : [['-', '-', 'Nessun carico registrato nel periodo', '0', '-']],
+    theme: 'grid',
+    styles: { fontSize: 8.5, cellPadding: 2.5 },
+    headStyles: { fillColor: [24, 24, 30], textColor: [255, 255, 255], fontStyle: 'bold' },
+    columnStyles: {
+      0: { cellWidth: 34, fontStyle: 'bold' },
+      1: { cellWidth: 24, halign: 'center' },
+      2: { cellWidth: 66 },
+      3: { cellWidth: 18, halign: 'center', fontStyle: 'bold', textColor: [16, 135, 90] },
+      4: { cellWidth: 40, textColor: [90, 90, 100] }
+    }
+  });
+
+  const isoDate = now.toISOString().slice(0, 10);
+  const fileName = `Storico_Carichi_${matricola}_${isoDate}.pdf`;
+
+  const pdfBlob = doc.output('blob');
+  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    navigator.share({
+      title: `Storico Carichi ${headerSubject}`,
+      text: `Storico carichi materiale (${periodLabel})`,
+      files: [pdfFile]
+    }).then(() => {
+      showToast('PDF storico carichi pronto');
+    }).catch(() => {
+      doc.save(fileName);
+      showToast('PDF storico carichi scaricato');
+    });
+  } else {
+    doc.save(fileName);
+    showToast('PDF storico carichi scaricato');
+  }
 }
 
 let mountedStatsMode = 'month';
@@ -4170,6 +4542,7 @@ async function syncToCloud(manual) {
           notes: m.notes
         })),
         inventoryList,
+        stockLoads: appState.stockLoads || [],
         mountedSummary: computeMountedItemsAggregation([...(appState.installations || []), ...(appState.maintenances || [])]),
         rawBackup: { ...appState, profile: currentProfile }
       })
@@ -4205,6 +4578,7 @@ async function restoreFromCloud(manual) {
       appState.inventory = merged;
       appState.installations = Array.isArray(data.rawBackup.installations) ? data.rawBackup.installations : appState.installations;
       appState.maintenances = Array.isArray(data.rawBackup.maintenances) ? data.rawBackup.maintenances : appState.maintenances;
+      appState.stockLoads = Array.isArray(data.rawBackup.stockLoads) ? data.rawBackup.stockLoads : appState.stockLoads;
       saveStateLocal();
       renderAll();
       setSyncIndicator('ok', `Sincronizzato (${PROFILE_NAMES[currentProfile]}): ` + new Date().toLocaleTimeString('it-IT'));
