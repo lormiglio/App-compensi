@@ -1269,6 +1269,51 @@
     align-items: center;
   }
 
+  .compensi-accordion {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .compensi-acc-toggle {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .compensi-acc-toggle:active { transform: scale(0.98); }
+  .compensi-acc-toggle.open {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .compensi-acc-toggle.maint.open {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+  }
+  .compensi-acc-chevron {
+    transition: transform 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .compensi-acc-toggle.open .compensi-acc-chevron {
+    transform: rotate(180deg);
+  }
+  .compensi-acc-body {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -1453,13 +1498,17 @@
 
   <!-- TAB 3: COMPENSI & CONTROLLO PROSPETTO -->
   <section id="view-history" class="hidden">
-    <!-- HERO KPI MESE SEPARATO + TOTALE COMPLESSIVO -->
+    <!-- HERO KPI MESE SEPARATO + TOTALE COMPLESSIVO + TENDINE ELENCHI -->
     <div class="card" style="padding:14px 16px; border-color:var(--border-strong); background:linear-gradient(145deg, var(--surface) 0%, var(--surface-2) 100%);">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
-        <div class="kpi-label" id="kpiMonthLabel" style="margin:0;">Riepilogo Economico Mese</div>
+        <div class="kpi-label" id="kpiMonthLabel" style="margin:0;">Riepilogo Mese</div>
+        <div style="display:flex; gap:6px;">
+          <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="copyMonthReport()">📋 Copia</button>
+          <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="exportMonthPDF()">📄 PDF</button>
+        </div>
       </div>
 
-      <div class="input-group" style="margin-bottom:12px;">
+      <div id="monthSelectorRow" class="input-group" style="margin-bottom:12px;">
         <label class="input-label">Mese di Riferimento</label>
         <select id="compensiMonthSelect" class="select-field" onchange="syncMonthSelectors(this.value)"></select>
       </div>
@@ -1488,6 +1537,34 @@
           <div style="font-size:10.5px; color:var(--muted);">Somma installazioni + ampliamenti</div>
         </div>
         <div id="headerMonthTotal" style="font-size:17px; font-weight:900; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap;">0,00 €</div>
+      </div>
+
+      <!-- MENÙ A TENDINA APRIBILI DAL RIQUADRO RIEPILOGO MESE -->
+      <div class="compensi-accordion">
+        <div class="input-group" style="margin-bottom:8px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="searchCodeInput" class="input-field" style="height:40px; font-size:13px;" placeholder="🔍 Cerca codice contratto o installazione..." oninput="handleSearchCodeInput()">
+            <button class="sec-btn" style="padding:0 11px;" onclick="clearSearch()" title="Pulisci">✕</button>
+          </div>
+        </div>
+
+        <button type="button" id="toggleInstListBtn" class="compensi-acc-toggle" onclick="toggleCompensiAccordion('inst')">
+          <span style="display:flex; align-items:center; gap:7px;">
+            <span style="width:7px; height:7px; border-radius:50%; background:var(--red); display:inline-block;"></span>
+            <span>Elenco Installazioni (<span id="accInstCount">0</span>)</span>
+          </span>
+          <span class="compensi-acc-chevron">▾</span>
+        </button>
+        <div id="compensiInstListBody" class="compensi-acc-body hidden"></div>
+
+        <button type="button" id="toggleMaintListBtn" class="compensi-acc-toggle maint" style="margin-top:8px;" onclick="toggleCompensiAccordion('maint')">
+          <span style="display:flex; align-items:center; gap:7px;">
+            <span style="width:7px; height:7px; border-radius:50%; background:var(--amber); display:inline-block;"></span>
+            <span>Elenco Manutenzioni (<span id="accMaintCount">0</span>)</span>
+          </span>
+          <span class="compensi-acc-chevron">▾</span>
+        </button>
+        <div id="compensiMaintListBody" class="compensi-acc-body hidden"></div>
       </div>
     </div>
 
@@ -1565,36 +1642,8 @@
     <div id="inventoryListContainer"></div>
   </section>
 
-  <!-- TAB 5: STORICO (Ex Impostazioni: Mese, Carichi Materiale, Items Installati) -->
+  <!-- TAB 5: STORICO (Carichi Materiale, Items Installati) -->
   <section id="view-archive" class="hidden">
-    <!-- 1. RIEPILOGO MESE (senza dicitura Storico) -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Riepilogo Mese</h2>
-          <div class="card-sub">Filtra per mese o cerca per codice installazione</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="sec-btn" onclick="copyMonthReport()">📋 Copia</button>
-          <button class="sec-btn" onclick="exportMonthPDF()">📄 PDF</button>
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label">Ricerca Codice Installazione</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="searchCodeInput" class="input-field" placeholder="Cerca codice contratto..." oninput="renderHistoryTab()">
-          <button class="sec-btn" onclick="clearSearch()" title="Pulisci">✕</button>
-        </div>
-      </div>
-
-      <div id="monthSelectorRow" class="input-group" style="margin-bottom:0;">
-        <label class="input-label">Mese di Riferimento</label>
-        <select id="historyMonthSelect" class="select-field" onchange="syncMonthSelectors(this.value)"></select>
-      </div>
-    </div>
-
-    <div id="historyListContainer"></div>
 
     <!-- 2. CARICHI MATERIALE (senza dicitura Storico) -->
     <div class="card" id="stockLoadsHistoryCard">
@@ -2350,8 +2399,39 @@ function renderArchiveTab() {
   renderMountedItemsStats();
 }
 
+let openCompensiAccordions = { inst: false, maint: false };
+
+function toggleCompensiAccordion(type) {
+  openCompensiAccordions[type] = !openCompensiAccordions[type];
+  updateCompensiAccordionUI();
+}
+
+function updateCompensiAccordionUI() {
+  const instBtn = document.getElementById('toggleInstListBtn');
+  const instBody = document.getElementById('compensiInstListBody');
+  if (instBtn && instBody) {
+    instBtn.classList.toggle('open', openCompensiAccordions.inst);
+    instBody.classList.toggle('hidden', !openCompensiAccordions.inst);
+  }
+  const maintBtn = document.getElementById('toggleMaintListBtn');
+  const maintBody = document.getElementById('compensiMaintListBody');
+  if (maintBtn && maintBody) {
+    maintBtn.classList.toggle('open', openCompensiAccordions.maint);
+    maintBody.classList.toggle('hidden', !openCompensiAccordions.maint);
+  }
+}
+
+function handleSearchCodeInput() {
+  const q = (document.getElementById('searchCodeInput').value || '').trim();
+  if (q.length > 0) {
+    openCompensiAccordions.inst = true;
+    openCompensiAccordions.maint = true;
+  }
+  renderHistoryTab();
+}
+
 function syncMonthSelectors(val) {
-  ['historyMonthSelect', 'compensiMonthSelect'].forEach(id => {
+  ['compensiMonthSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (el && el.value !== val) el.value = val;
   });
@@ -3916,7 +3996,7 @@ function getFilteredInstallationsForMountedStats() {
     };
   }
   const selMonth = (document.getElementById('statsMonthSelect') && document.getElementById('statsMonthSelect').value)
-    || (document.getElementById('historyMonthSelect') && document.getElementById('historyMonthSelect').value)
+    || (document.getElementById('compensiMonthSelect') && document.getElementById('compensiMonthSelect').value)
     || getCurrentMonthKey();
   return {
     list: all.filter(i => i.monthKey === selMonth),
@@ -4274,11 +4354,13 @@ function exportMountedItemsPDF() {
 
 function renderHistoryTab() {
   populateMonthSelector();
-  const query = document.getElementById('searchCodeInput').value.trim().toLowerCase();
-  const selectedMonth = document.getElementById('historyMonthSelect').value;
+  const searchEl = document.getElementById('searchCodeInput');
+  const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  const monthEl = document.getElementById('compensiMonthSelect');
+  const selectedMonth = (monthEl && monthEl.value) || getCurrentMonthKey();
   updateHeaderStats(selectedMonth);
-  renderMountedItemsStats();
-  document.getElementById('monthSelectorRow').classList.toggle('hidden', query.length > 0);
+  const mRow = document.getElementById('monthSelectorRow');
+  if (mRow) mRow.classList.toggle('hidden', query.length > 0);
 
   const instList = query
     ? appState.installations.filter(i => (i.clientCode || '').toLowerCase().includes(query))
@@ -4287,78 +4369,84 @@ function renderHistoryTab() {
     ? (appState.maintenances || []).filter(m => (m.clientCode || '').toLowerCase().includes(query))
     : (appState.maintenances || []).filter(m => m.monthKey === selectedMonth);
 
-  const container = document.getElementById('historyListContainer');
-  if (!instList.length && !maintList.length) {
-    container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nessuna installazione o manutenzione trovata.</div>`;
-    return;
-  }
+  const accInstCnt = document.getElementById('accInstCount');
+  if (accInstCnt) accInstCnt.textContent = instList.length;
+  const accMaintCnt = document.getElementById('accMaintCount');
+  if (accMaintCnt) accMaintCnt.textContent = maintList.length;
 
-  const instHtml = instList.map(inst => {
-    const devTags = (inst.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
-    return `
-      <div class="hist-card">
-        <div class="hist-top">
-          <div>
-            <div class="hist-code">Contratto #${escapeHtml(inst.clientCode)}</div>
-            <div class="hist-date">${escapeHtml(inst.dateStr)} · ${inst.paidElements} elem. pagati</div>
-          </div>
-          <div>
-            <div class="hist-pay">${formatEuro(inst.totalPay)}</div>
-            <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editInstallation(${inst.id})">Modifica</button>
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="openDeleteInstModal(${inst.id})">Elimina</button>
+  const instContainer = document.getElementById('compensiInstListBody');
+  if (instContainer) {
+    if (!instList.length) {
+      instContainer.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessuna installazione trovata.</div>`;
+    } else {
+      instContainer.innerHTML = instList.map(inst => {
+        const devTags = (inst.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
+        return `
+          <div class="hist-card" style="margin-bottom:0;">
+            <div class="hist-top">
+              <div>
+                <div class="hist-code">Contratto #${escapeHtml(inst.clientCode)}</div>
+                <div class="hist-date">${escapeHtml(inst.dateStr)} · ${inst.paidElements} elem. pagati</div>
+              </div>
+              <div>
+                <div class="hist-pay">${formatEuro(inst.totalPay)}</div>
+                <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
+                  <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editInstallation(${inst.id})">Modifica</button>
+                  <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="openDeleteInstModal(${inst.id})">Elimina</button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div class="hist-tags">
-          <span class="tag kit">${escapeHtml(inst.kitName)}</span>
-          ${inst.simName ? `<span class="tag">${escapeHtml(inst.simName)}</span>` : ''}
-          ${inst.mokColor ? `<span class="tag">${escapeHtml(inst.mokColor)}</span>` : ''}
-          ${devTags}
-        </div>
-        ${inst.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(inst.notes)}</div>` : ''}
-      </div>
-    `;
-  }).join('');
-
-  const maintHtml = maintList.map(m => {
-    const devTags = (m.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
-    return `
-      <div class="hist-card" style="border-left: 3px solid var(--amber);">
-        <div class="hist-top">
-          <div>
-            <div class="hist-code">Installazione #${escapeHtml(m.clientCode)}</div>
-            <div class="hist-date">${escapeHtml(m.dateStr)} · Manutenzione AMPL</div>
-          </div>
-          <div>
-            <div class="hist-pay">${formatEuro(m.totalPay || 30)}</div>
-            <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>
-              <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
+            <div class="hist-tags">
+              <span class="tag kit">${escapeHtml(inst.kitName)}</span>
+              ${inst.simName ? `<span class="tag">${escapeHtml(inst.simName)}</span>` : ''}
+              ${inst.mokColor ? `<span class="tag">${escapeHtml(inst.mokColor)}</span>` : ''}
+              ${devTags}
             </div>
+            ${inst.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(inst.notes)}</div>` : ''}
           </div>
-        </div>
-        <div class="hist-tags">
-          <span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>
-          ${devTags}
-        </div>
-        ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
-      </div>
-    `;
-  }).join('');
+        `;
+      }).join('');
+    }
+  }
 
-  let finalHistHtml = '';
-  if (instList.length) {
-    finalHistHtml += `<div class="section-label">Installazioni (${instList.length})</div>` + instHtml;
+  const maintContainer = document.getElementById('compensiMaintListBody');
+  if (maintContainer) {
+    if (!maintList.length) {
+      maintContainer.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessuna manutenzione AMPL trovata.</div>`;
+    } else {
+      maintContainer.innerHTML = maintList.map(m => {
+        const devTags = (m.devices || []).map(d => `<span class="tag">${d.qty}× ${escapeHtml(d.name)}</span>`).join('');
+        return `
+          <div class="hist-card" style="margin-bottom:0; border-left: 3px solid var(--amber);">
+            <div class="hist-top">
+              <div>
+                <div class="hist-code">Installazione #${escapeHtml(m.clientCode)}</div>
+                <div class="hist-date">${escapeHtml(m.dateStr)} · Manutenzione AMPL</div>
+              </div>
+              <div>
+                <div class="hist-pay">${formatEuro(m.totalPay || 30)}</div>
+                <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
+                  <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>
+                  <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
+                </div>
+              </div>
+            </div>
+            <div class="hist-tags">
+              <span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>
+              ${devTags}
+            </div>
+            ${m.notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(m.notes)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
   }
-  if (maintList.length) {
-    finalHistHtml += `<div class="section-label">Manutenzioni AMPL (${maintList.length})</div>` + maintHtml;
-  }
-  container.innerHTML = finalHistHtml;
+
+  updateCompensiAccordionUI();
 }
 
 function copyMonthReport() {
-  const mk = document.getElementById('historyMonthSelect').value;
+  const mk = document.getElementById('compensiMonthSelect').value;
   const list = appState.installations.filter(i => i.monthKey === mk);
   const mList = (appState.maintenances || []).filter(m => m.monthKey === mk);
   const instTot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
@@ -4388,7 +4476,7 @@ function exportMonthPDF() {
     showToast('Libreria PDF non ancora pronta');
     return;
   }
-  const mk = document.getElementById('historyMonthSelect').value;
+  const mk = document.getElementById('compensiMonthSelect').value;
   const list = appState.installations.filter(i => i.monthKey === mk);
   const mList = (appState.maintenances || []).filter(m => m.monthKey === mk);
   const instTot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
@@ -4478,7 +4566,7 @@ function parseAndComparePdf(text) {
     ? parseItalianNumber(totalMatch[1])
     : pdfContracts.reduce((s, c) => s + c.amount, 0);
 
-  const mk = document.getElementById('historyMonthSelect').value;
+  const mk = document.getElementById('compensiMonthSelect').value;
   const appList = appState.installations.filter(i => i.monthKey === mk);
   const maintRecList = (appState.maintenances || []).filter(m => m.monthKey === mk);
   const appTotal = appList.reduce((s, i) => s + (i.totalPay || 0), 0);
@@ -4675,7 +4763,7 @@ function escapeHtml(str) {
 }
 
 function updateHeaderStats(targetMonthKey) {
-  const selEl = document.getElementById('historyMonthSelect');
+  const selEl = document.getElementById('compensiMonthSelect');
   const mk = targetMonthKey || (selEl && selEl.value) || getCurrentMonthKey();
   const monthList = appState.installations.filter(i => i.monthKey === mk);
   const maintMonthList = (appState.maintenances || []).filter(m => m.monthKey === mk);
