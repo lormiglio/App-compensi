@@ -1314,6 +1314,18 @@
     flex-direction: column;
     gap: 8px;
   }
+  .code-hl {
+    background: rgba(250, 204, 21, 0.28);
+    color: #facc15;
+    border-radius: 4px;
+    padding: 0 2px;
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45);
+  }
+  :root.light-theme .code-hl, body.light-theme .code-hl {
+    background: rgba(245, 158, 11, 0.25);
+    color: #b45309;
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45);
+  }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -2421,11 +2433,25 @@ function updateCompensiAccordionUI() {
   }
 }
 
+function highlightCodeMatch(codeStr, rawQuery) {
+  const safeCode = escapeHtml(codeStr || '');
+  const q = (rawQuery || '').trim();
+  if (!q) return safeCode;
+  const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${escapedQ})`, 'gi');
+  return safeCode.replace(regex, '<mark class="code-hl">$1</mark>');
+}
+
 function handleSearchCodeInput() {
-  const q = (document.getElementById('searchCodeInput').value || '').trim();
-  if (q.length > 0) {
-    openCompensiAccordions.inst = true;
-    openCompensiAccordions.maint = true;
+  const q = (document.getElementById('searchCodeInput').value || '').trim().toLowerCase();
+  if (q.length === 0) {
+    openCompensiAccordions.inst = false;
+    openCompensiAccordions.maint = false;
+  } else {
+    const instMatches = appState.installations.filter(i => (i.clientCode || '').toLowerCase().includes(q)).length;
+    const maintMatches = (appState.maintenances || []).filter(m => (m.clientCode || '').toLowerCase().includes(q)).length;
+    openCompensiAccordions.inst = instMatches > 0;
+    openCompensiAccordions.maint = maintMatches > 0;
   }
   renderHistoryTab();
 }
@@ -3730,6 +3756,8 @@ function populateMonthSelector() {
 
 function clearSearch() {
   document.getElementById('searchCodeInput').value = '';
+  openCompensiAccordions.inst = false;
+  openCompensiAccordions.maint = false;
   renderHistoryTab();
 }
 
@@ -4385,7 +4413,7 @@ function renderHistoryTab() {
           <div class="hist-card" style="margin-bottom:0;">
             <div class="hist-top">
               <div>
-                <div class="hist-code">Contratto #${escapeHtml(inst.clientCode)}</div>
+                <div class="hist-code">Contratto #${highlightCodeMatch(inst.clientCode, query)}</div>
                 <div class="hist-date">${escapeHtml(inst.dateStr)} · ${inst.paidElements} elem. pagati</div>
               </div>
               <div>
@@ -4420,7 +4448,7 @@ function renderHistoryTab() {
           <div class="hist-card" style="margin-bottom:0; border-left: 3px solid var(--amber);">
             <div class="hist-top">
               <div>
-                <div class="hist-code">Installazione #${escapeHtml(m.clientCode)}</div>
+                <div class="hist-code">Installazione #${highlightCodeMatch(m.clientCode, query)}</div>
                 <div class="hist-date">${escapeHtml(m.dateStr)} · Manutenzione AMPL</div>
               </div>
               <div>
