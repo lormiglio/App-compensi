@@ -3064,17 +3064,24 @@ function applyDraftInput(id, rawStr) {
 }
 
 let pendingKitSimQty = 0;
+let kitSimDebounceTimer = null;
 
-function promptKitSimVodafone(addedKitQty) {
+function scheduleKitSimVodafonePrompt(addedKitQty) {
   if (!addedKitQty || addedKitQty <= 0) return;
-  pendingKitSimQty = addedKitQty;
-  document.getElementById('kitSimPromptQtyLabel').textContent = `+${addedKitQty} Kit`;
-  document.getElementById('kitSimPromptVodLabel').textContent = `+${addedKitQty} SIM Vodafone (Cod. 203107)`;
-  document.getElementById('kitSimPromptYesBtn').textContent = `✓ Sì, aggiungi +${addedKitQty} SIM Vodafone`;
-  document.getElementById('kitSimPromptModal').classList.add('open');
+  pendingKitSimQty += addedKitQty;
+  clearTimeout(kitSimDebounceTimer);
+  kitSimDebounceTimer = setTimeout(() => {
+    const totalToAsk = pendingKitSimQty;
+    if (totalToAsk <= 0) return;
+    document.getElementById('kitSimPromptQtyLabel').textContent = `+${totalToAsk} Kit`;
+    document.getElementById('kitSimPromptVodLabel').textContent = `+${totalToAsk} SIM Vodafone (Cod. 203107)`;
+    document.getElementById('kitSimPromptYesBtn').textContent = `✓ Sì, aggiungi +${totalToAsk} SIM Vodafone`;
+    document.getElementById('kitSimPromptModal').classList.add('open');
+  }, 850);
 }
 
 function resolveKitSimPrompt(addSim) {
+  clearTimeout(kitSimDebounceTimer);
   const qty = pendingKitSimQty;
   pendingKitSimQty = 0;
   closeModal('kitSimPromptModal');
@@ -3104,8 +3111,14 @@ function setDraftQty(id, newVal, checkKitSim = false) {
     inventoryDraft[id] = clean;
   }
   renderInventoryTab();
-  if (checkKitSim && id === 'kit' && clean > prevEff) {
-    promptKitSimVodafone(clean - prevEff);
+  if (id === 'kit') {
+    const delta = clean - prevEff;
+    if (checkKitSim && delta > 0) {
+      scheduleKitSimVodafonePrompt(delta);
+    } else if (delta < 0 && pendingKitSimQty > 0) {
+      pendingKitSimQty = Math.max(0, pendingKitSimQty + delta);
+      if (pendingKitSimQty === 0) clearTimeout(kitSimDebounceTimer);
+    }
   }
 }
 function stepDraftQty(id, delta) {
@@ -3205,6 +3218,8 @@ function stageCartonZV() {
 }
 
 function discardInventoryDraft() {
+  clearTimeout(kitSimDebounceTimer);
+  pendingKitSimQty = 0;
   inventoryDraft = {};
   quickLoadHistory = [];
   updateQuickLoadUndoBtn();
@@ -3258,6 +3273,8 @@ function openInvConfirmModal() {
 }
 
 function commitInventoryDraft() {
+  clearTimeout(kitSimDebounceTimer);
+  pendingKitSimQty = 0;
   const loadedItems = [];
   Object.entries(inventoryDraft).forEach(([id, val]) => {
     const oldVal = appState.inventory[id] || 0;
