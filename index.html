@@ -4045,14 +4045,27 @@ function computeMountedItemsAggregation(instList) {
     if (inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
       Object.entries(inst.stockDeductions).forEach(([id, q]) => {
         if (id === 'zv_can') return; // Evita doppio conteggio ZeroVision (zv_el + zv_can)
+        if (id === 'kit') {
+          addCount('shock', q);
+          addCount('foto', q);
+          addCount('svk', q);
+          addCount('key_verde', q);
+          addCount('key_rossa', q);
+          addCount('key_bianca', q);
+          return;
+        }
         const mappedId = (id === 'zv_el') ? 'zerovision' : id;
         addCount(mappedId, q);
       });
     } else {
       if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
-        addCount('kit', 1);
-        addCount('shock', 1);
-        addCount('foto', 1);
+        // Scorporo contenuto base del Kit (oltre a shock e foto già conteggiati separatamente)
+        addCount('shock', 2);
+        addCount('foto', 2);
+        addCount('svk', 1);
+        addCount('key_verde', 1);
+        addCount('key_rossa', 1);
+        addCount('key_bianca', 1);
         if (inst.kitId.includes('prem')) {
           addCount('zerovision', 1);
           addCount('nfc_sticker', 3);
@@ -4163,6 +4176,12 @@ function getItemQtyInRecord(inst, targetItemId) {
   if (inst && inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
     Object.entries(inst.stockDeductions).forEach(([id, q]) => {
       if (id === 'zv_can') return;
+      if (id === 'kit') {
+        if (['shock', 'foto', 'svk', 'key_verde', 'key_rossa', 'key_bianca'].includes(targetItemId)) {
+          qFound += (Number(q) || 0);
+        }
+        return;
+      }
       const mappedId = (id === 'zv_el') ? 'zerovision' : id;
       if (mappedId === targetItemId) qFound += (Number(q) || 0);
     });
@@ -4171,9 +4190,12 @@ function getItemQtyInRecord(inst, targetItemId) {
       if (id === targetItemId) qFound += (Number(q) || 0);
     };
     if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
-      addIfMatch('kit', 1);
-      addIfMatch('shock', 1);
-      addIfMatch('foto', 1);
+      addIfMatch('shock', 2);
+      addIfMatch('foto', 2);
+      addIfMatch('svk', 1);
+      addIfMatch('key_verde', 1);
+      addIfMatch('key_rossa', 1);
+      addIfMatch('key_bianca', 1);
       if (inst.kitId.includes('prem')) {
         addIfMatch('zerovision', 1);
         addIfMatch('nfc_sticker', 3);
