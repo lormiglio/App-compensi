@@ -926,7 +926,7 @@
   }
   .sec-btn:active { transform: scale(0.95); }
 
-  /* NUOVO FLOATING DOCK INFERIORE A 4 SCHEDE */
+  /* NUOVO FLOATING DOCK INFERIORE A 5 SCHEDE */
   .bottom-dock-wrap {
     position: fixed;
     left: 12px;
@@ -1692,7 +1692,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">Items Installati</h2>
-          <div class="card-sub">Conteggio items installati per periodo e totale</div>
+          <div class="card-sub">Conteggio items installati (kit scorporati nei singoli componenti)</div>
         </div>
         <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()">📄 Esporta PDF</button>
       </div>
@@ -1810,7 +1810,7 @@
   </div>
 </div>
 
-<!-- NUOVO DOCK INFERIORE A 4 SCHEDE -->
+<!-- NUOVO DOCK INFERIORE A 5 SCHEDE -->
 <div class="bottom-dock-wrap">
   <nav class="bottom-nav">
     <button id="nav-new" class="nav-btn active" onclick="switchTab('new')">
@@ -1972,6 +1972,28 @@
   </div>
 </div>
 
+<!-- MODAL CONFERMA DE-KITTING (CENTRALINA GUASTA) -->
+<div id="dekitPromptModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong style="font-size:15px;">🔧 È un De-kitting (Centralina Guasta)?</strong>
+      <button class="icon-btn" onclick="cancelDekitPrompt()" title="Annulla sottrazione kit">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.45); border-left:3.5px solid var(--amber); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-size:13.5px; font-weight:800; margin-bottom:4px;">Hai sottratto <span id="dekitQtyLabel" style="color:var(--red);">1 Kit</span> dall'inventario.</div>
+        <div style="font-size:12.5px; color:var(--text-soft); line-height:1.45;">
+          Se la centralina è guasta e devi riconsegnarla, verrà segnalata come <strong style="color:var(--amber);">Centralina Guasta da riconsegnare</strong> e verranno caricati come sfusi in inventario:
+        </div>
+      </div>
+      <div id="dekitItemsBreakdown" style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12px; line-height:1.5;"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="sec-btn" onclick="resolveDekitPrompt(false)">No, solo sottrai Kit</button>
+      <button type="button" class="primary-btn" id="dekitYesBtn" onclick="resolveDekitPrompt(true)">✓ Sì, De-kitting (+Sfusi)</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL DETTAGLIO INSTALLAZIONI PER ITEM -->
 <div id="itemInstDrilldownModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('itemInstDrilldownModal')">
@@ -2137,6 +2159,20 @@ const ITEMS_CATALOG = [
   { id: 'bat_aquila', code: '205112', name: 'Batterie Stilo Litio Aquila', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true }
 ];
 
+/* CONTENUTO COMPLETO DI OGNI SINGOLO KIT (Scorporo Items Installati & De-kitting) */
+const KIT_CONTENTS_BREAKDOWN = [
+  { id: 'shock', qty: 1 },          // 1 Shock (121295)
+  { id: 'bat_aaa', qty: 2 },        // 2 Ministilo AAA per Shock (205036)
+  { id: 'foto', qty: 1 },           // 1 Fotovolumetrico / Fotocamera (120213)
+  { id: 'bat_aa', qty: 6 },         // 6 Stilo AA per Fotovolumetrico (7014)
+  { id: 'svk', qty: 1 },            // 1 SVK (131179IT)
+  { id: 'bat_aa', qty: 6 },         // 6 Stilo AA per SVK (7014)
+  { id: 'bat_centr', qty: 1 },      // 1 Batteria Centralina Verde (205086)
+  { id: 'key_verde', qty: 1 },      // 1 Chiave Verde (131373)
+  { id: 'key_bianca', qty: 1 },     // 1 Chiave Bianca (131370)
+  { id: 'key_rossa', qty: 1 }       // 1 Chiave Rossa (131372)
+];
+
 const SIM_LABELS = {
   sim_vodafone: 'SIM Vodafone',
   sim_tim: 'SIM TIM',
@@ -2149,6 +2185,7 @@ let appState = {
   installations: [],
   maintenances: [],
   stockLoads: [],
+  faultyCentrals: [],
   privacyMode: false,
   lightTheme: false,
   cloudUrl: ''
@@ -2218,6 +2255,7 @@ function loadState() {
     installations: [],
     maintenances: [],
     stockLoads: [],
+    faultyCentrals: [],
     privacyMode: false,
     lightTheme: false,
     cloudUrl: ''
@@ -2236,6 +2274,7 @@ function loadState() {
       appState.installations = Array.isArray(parsed.installations) ? parsed.installations : [];
       appState.maintenances = Array.isArray(parsed.maintenances) ? parsed.maintenances : [];
       appState.stockLoads = Array.isArray(parsed.stockLoads) ? parsed.stockLoads : [];
+      appState.faultyCentrals = Array.isArray(parsed.faultyCentrals) ? parsed.faultyCentrals : [];
       appState.privacyMode = !!parsed.privacyMode;
       appState.lightTheme = !!parsed.lightTheme;
       appState.cloudUrl = parsed.cloudUrl || '';
@@ -2261,6 +2300,7 @@ function switchProfile(newProf) {
   currentProfile = newProf === 'andrea' ? 'andrea' : 'lorenzo';
   localStorage.setItem('vsr_active_profile', currentProfile);
   inventoryDraft = {};
+  draftDekitKits = 0;
   quickLoadHistory = [];
   updateQuickLoadUndoBtn();
   currentSelection = {};
@@ -2496,7 +2536,6 @@ function getSelectedKit() {
   if (!selectedKitId) return null;
   return KITS.find(k => k.id === selectedKitId) || null;
 }
-
 
 function editInstallation(id) {
   const inst = appState.installations.find(i => i.id === id);
@@ -3192,7 +3231,7 @@ function applyDraftInput(id, rawStr) {
     renderInventoryTab();
     return;
   }
-  setDraftQty(id, target, id === 'kit' && target > cur);
+  setDraftQty(id, target, id === 'kit' && target !== cur);
 }
 
 let pendingKitSimQty = 0;
@@ -3251,7 +3290,84 @@ function resolveKitSimPrompt(addSim) {
   }
 }
 
-function setDraftQty(id, newVal, checkKitSim = false) {
+/* DE-KITTING (CENTRALINA GUASTA -> CARICO ELEMENTI SFUSI DEL KIT) */
+let pendingDekitQty = 0;
+let dekitDebounceTimer = null;
+let draftDekitKits = 0;
+
+function getAggregatedKitContents(numKits) {
+  const agg = {};
+  KIT_CONTENTS_BREAKDOWN.forEach(entry => {
+    agg[entry.id] = (agg[entry.id] || 0) + (entry.qty * numKits);
+  });
+  return Object.entries(agg).map(([id, qty]) => {
+    const cat = ITEMS_CATALOG.find(i => i.id === id);
+    return {
+      id,
+      code: cat ? cat.code : '-',
+      name: cat ? cat.name : id,
+      qty
+    };
+  });
+}
+
+function scheduleDekitPrompt(removedKitQty) {
+  if (!removedKitQty || removedKitQty <= 0) return;
+  pendingDekitQty += removedKitQty;
+  clearTimeout(dekitDebounceTimer);
+  dekitDebounceTimer = setTimeout(() => {
+    const totalToAsk = pendingDekitQty;
+    if (totalToAsk <= 0) return;
+    document.getElementById('dekitQtyLabel').textContent = `${totalToAsk} ${totalToAsk === 1 ? 'Kit' : 'Kit'}`;
+    document.getElementById('dekitYesBtn').textContent = `✓ Sì, De-kitting (${totalToAsk}× sfusi)`;
+    const items = getAggregatedKitContents(totalToAsk);
+    document.getElementById('dekitItemsBreakdown').innerHTML = `
+      <div style="font-size:11px; font-weight:800; color:var(--amber); text-transform:uppercase; margin-bottom:6px;">
+        ⚠️ Segnalazione: ${totalToAsk} ${totalToAsk === 1 ? 'Centralina Guasta' : 'Centraline Guaste'} da riconsegnare
+      </div>
+      <div style="font-size:11px; font-weight:800; color:var(--green); text-transform:uppercase; margin-bottom:4px;">
+        + Carico automatico sfusi in inventario:
+      </div>
+      ${items.map(it => `
+        <div style="display:flex; justify-content:space-between; padding:2px 0; border-bottom:1px dashed var(--border);">
+          <span>${escapeHtml(it.name)} <span style="color:var(--muted); font-size:10.5px;">(${escapeHtml(it.code)})</span></span>
+          <strong style="color:var(--green);">+${it.qty}</strong>
+        </div>
+      `).join('')}
+    `;
+    document.getElementById('dekitPromptModal').classList.add('open');
+  }, 650);
+}
+
+function cancelDekitPrompt() {
+  clearTimeout(dekitDebounceTimer);
+  const qty = pendingDekitQty;
+  pendingDekitQty = 0;
+  closeModal('dekitPromptModal');
+  if (qty > 0) {
+    setDraftQty('kit', getEffectiveQty('kit') + qty, false);
+    showToast(`Sottrazione di ${qty} Kit annullata`);
+  }
+}
+
+function resolveDekitPrompt(isDekit) {
+  clearTimeout(dekitDebounceTimer);
+  const qty = pendingDekitQty;
+  pendingDekitQty = 0;
+  closeModal('dekitPromptModal');
+  if (isDekit && qty > 0) {
+    draftDekitKits += qty;
+    const items = getAggregatedKitContents(qty);
+    items.forEach(it => {
+      setDraftQty(it.id, getEffectiveQty(it.id) + it.qty, false);
+    });
+    showToast(`De-kitting ${qty} Kit: ${qty} centralina guasta segnalata e sfusi caricati in bozza`);
+  } else if (qty > 0) {
+    showToast(`Sottratti ${qty} Kit senza de-kitting`);
+  }
+}
+
+function setDraftQty(id, newVal, checkKitPrompt = false) {
   const prevEff = getEffectiveQty(id);
   const clean = Math.max(0, parseInt(newVal, 10) || 0);
   const orig = appState.inventory[id] || 0;
@@ -3263,16 +3379,33 @@ function setDraftQty(id, newVal, checkKitSim = false) {
   renderInventoryTab();
   if (id === 'kit') {
     const delta = clean - prevEff;
-    if (checkKitSim && delta > 0) {
-      scheduleKitSimVodafonePrompt(delta);
-    } else if (delta < 0 && pendingKitSimQty > 0) {
-      pendingKitSimQty = Math.max(0, pendingKitSimQty + delta);
-      if (pendingKitSimQty === 0) clearTimeout(kitSimDebounceTimer);
+    if (checkKitPrompt && delta > 0) {
+      if (pendingDekitQty > 0) {
+        const absorb = Math.min(pendingDekitQty, delta);
+        pendingDekitQty -= absorb;
+        if (pendingDekitQty === 0) clearTimeout(dekitDebounceTimer);
+        const remAdd = delta - absorb;
+        if (remAdd > 0) scheduleKitSimVodafonePrompt(remAdd);
+      } else {
+        scheduleKitSimVodafonePrompt(delta);
+      }
+    } else if (delta < 0) {
+      const removed = Math.abs(delta);
+      if (pendingKitSimQty > 0) {
+        const absorb = Math.min(pendingKitSimQty, removed);
+        pendingKitSimQty -= absorb;
+        if (pendingKitSimQty === 0) clearTimeout(kitSimDebounceTimer);
+        const remSub = removed - absorb;
+        if (remSub > 0 && checkKitPrompt) scheduleDekitPrompt(remSub);
+      } else if (checkKitPrompt) {
+        scheduleDekitPrompt(removed);
+      }
     }
   }
 }
+
 function stepDraftQty(id, delta) {
-  setDraftQty(id, getEffectiveQty(id) + delta, id === 'kit' && delta > 0);
+  setDraftQty(id, getEffectiveQty(id) + delta, id === 'kit');
 }
 
 let activeDeltaItemId = null;
@@ -3317,8 +3450,8 @@ function applyInvDelta(sign) {
   const next = Math.max(0, cur + (sign * q));
   closeModal('invDeltaModal');
   activeDeltaItemId = null;
-  setDraftQty(id, next, id === 'kit' && sign > 0);
-  if (!(id === 'kit' && sign > 0)) {
+  setDraftQty(id, next, id === 'kit');
+  if (id !== 'kit') {
     showToast(`${item ? item.name : id}: ${cur} ${sign > 0 ? '+' : '−'} ${q} = ${next} pz`);
   }
 }
@@ -3369,7 +3502,10 @@ function stageCartonZV() {
 
 function discardInventoryDraft() {
   clearTimeout(kitSimDebounceTimer);
+  clearTimeout(dekitDebounceTimer);
   pendingKitSimQty = 0;
+  pendingDekitQty = 0;
+  draftDekitKits = 0;
   inventoryDraft = {};
   quickLoadHistory = [];
   updateQuickLoadUndoBtn();
@@ -3382,6 +3518,20 @@ function openInvConfirmModal() {
   if (!keys.length) return;
   let html = '';
   let hasPositiveLoad = false;
+
+  if (draftDekitKits > 0) {
+    html += `
+      <div style="background:var(--amber-soft); border:1.5px solid var(--amber); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+        <div style="font-size:11.5px; font-weight:900; color:var(--amber); text-transform:uppercase; margin-bottom:2px;">
+          ⚠️ De-kitting Attivo (${draftDekitKits} ${draftDekitKits === 1 ? 'Kit' : 'Kit'})
+        </div>
+        <div style="font-size:12px; line-height:1.4;">
+          <strong>${draftDekitKits} ${draftDekitKits === 1 ? 'Centralina Guasta' : 'Centraline Guaste'}</strong> segnalata/e per riconsegna con relativo guscio kit; gli elementi sfusi recuperati sono inclusi nel carico qui sotto.
+        </div>
+      </div>
+    `;
+  }
+
   keys.forEach(id => {
     const item = ITEMS_CATALOG.find(i => i.id === id);
     const oldVal = appState.inventory[id] || 0;
@@ -3405,6 +3555,9 @@ function openInvConfirmModal() {
   if (hasPositiveLoad) {
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const defaultNote = draftDekitKits > 0
+      ? `De-kitting ${draftDekitKits} Kit (centralina guasta da riconsegnare)`
+      : '';
     html += `
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
         <div class="input-group" style="margin-bottom:8px;">
@@ -3413,7 +3566,7 @@ function openInvConfirmModal() {
         </div>
         <div class="input-group" style="margin-bottom:0;">
           <label class="input-label">Note / Riferimento DDT o Bolla (opzionale)</label>
-          <input type="text" id="invLoadNoteInput" class="input-field" placeholder="Es. Ritiro magazzino Settebagni / DDT...">
+          <input type="text" id="invLoadNoteInput" class="input-field" value="${escapeHtml(defaultNote)}" placeholder="Es. Ritiro magazzino Settebagni / DDT...">
         </div>
       </div>
     `;
@@ -3424,7 +3577,9 @@ function openInvConfirmModal() {
 
 function commitInventoryDraft() {
   clearTimeout(kitSimDebounceTimer);
+  clearTimeout(dekitDebounceTimer);
   pendingKitSimQty = 0;
+  pendingDekitQty = 0;
   const loadedItems = [];
   Object.entries(inventoryDraft).forEach(([id, val]) => {
     const oldVal = appState.inventory[id] || 0;
@@ -3444,42 +3599,61 @@ function commitInventoryDraft() {
     appState.inventory[id] = val;
   });
 
+  const now = new Date();
+  const dateStrNow = now.toLocaleDateString('it-IT');
+  const timeStrNow = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+  if (draftDekitKits > 0) {
+    if (!Array.isArray(appState.faultyCentrals)) appState.faultyCentrals = [];
+    appState.faultyCentrals.unshift({
+      id: Date.now() + 1,
+      dateStr: dateStrNow,
+      timeStr: timeStrNow,
+      qty: draftDekitKits,
+      status: 'Da riconsegnare'
+    });
+  }
+
   if (loadedItems.length > 0) {
     if (!Array.isArray(appState.stockLoads)) appState.stockLoads = [];
     const rawDateEl = document.getElementById('invLoadDateInput');
     const rawNoteEl = document.getElementById('invLoadNoteInput');
     const rawDate = rawDateEl ? rawDateEl.value : '';
     const noteStr = rawNoteEl ? rawNoteEl.value.trim() : '';
-    const now = new Date();
     let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    let dateStr = now.toLocaleDateString('it-IT');
+    let dateStr = dateStrNow;
     if (rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
       monthKey = rawDate.slice(0, 7);
       dateStr = rawDate.split('-').reverse().join('/');
     }
-    const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     const totalPieces = loadedItems.reduce((s, it) => s + it.qty, 0);
 
     appState.stockLoads.unshift({
       id: Date.now(),
       monthKey,
       dateStr,
-      timeStr,
+      timeStr: timeStrNow,
       note: noteStr,
+      isDekit: draftDekitKits > 0,
+      dekitKits: draftDekitKits,
       totalPieces,
       items: loadedItems
     });
   }
 
+  const hadDekit = draftDekitKits > 0;
+  draftDekitKits = 0;
   inventoryDraft = {};
   quickLoadHistory = [];
   updateQuickLoadUndoBtn();
   saveStateLocal();
   closeModal('invConfirmModal');
   renderAll();
-  showToast(loadedItems.length > 0
-    ? 'Inventario aggiornato e carico registrato nello storico'
-    : 'Inventario aggiornato e salvato');
+  showToast(hadDekit
+    ? 'De-kitting salvato: centralina guasta segnalata e sfusi caricati'
+    : (loadedItems.length > 0
+      ? 'Inventario aggiornato e carico registrato nello storico'
+      : 'Inventario aggiornato e salvato'));
   syncToCloud(false);
 }
 
@@ -3562,9 +3736,38 @@ function executeResetSection() {
   showToast(`Sezione "${groupName}" azzerata in bozza`);
 }
 
+function clearFaultyCentrals() {
+  if (!appState.faultyCentrals || !appState.faultyCentrals.length) return;
+  if (!confirm('Confermi di aver riconsegnato in magazzino tutte le centraline guaste da de-kitting?')) return;
+  appState.faultyCentrals = [];
+  saveStateLocal();
+  renderInventoryTab();
+  showToast('Centraline guaste segnate come riconsegnate');
+  syncToCloud(false);
+}
+
 function renderInventoryTab() {
   const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM', 'Batterie'];
   let html = '';
+
+  const faultyList = Array.isArray(appState.faultyCentrals) ? appState.faultyCentrals : [];
+  const totalFaulty = faultyList.reduce((s, f) => s + (Number(f.qty) || 0), 0) + draftDekitKits;
+  if (totalFaulty > 0) {
+    html += `
+      <div class="card" style="border-color:var(--amber); background:var(--amber-soft); padding:12px 14px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:11px; font-weight:900; color:var(--amber); text-transform:uppercase; letter-spacing:0.05em;">⚠️ Centraline Guaste da Riconsegnare (De-kitting)</div>
+            <div style="font-size:13px; font-weight:800; margin-top:2px;">
+              ${totalFaulty} ${totalFaulty === 1 ? 'Centralina guasta' : 'Centraline guaste'} con guscio kit da rendere
+            </div>
+          </div>
+          ${faultyList.length > 0 ? `<button type="button" class="sec-btn" style="border-color:var(--amber); font-size:11px;" onclick="clearFaultyCentrals()">✓ Riconsegnate</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
   groups.forEach(grp => {
     const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV && !i.isGroupSelector);
     if (!items.length) return;
@@ -3859,7 +4062,7 @@ function renderStockLoadsHistory() {
       <div class="hist-card" style="margin-bottom:9px; border-left:3.5px solid var(--green);">
         <div class="hist-top">
           <div>
-            <div class="hist-code" style="font-size:14.5px;">📦 Carico del ${escapeHtml(ld.dateStr || '')} ${ld.timeStr ? `<span style="font-size:11.5px; color:var(--muted); font-weight:600;">alle ${escapeHtml(ld.timeStr)}</span>` : ''}</div>
+            <div class="hist-code" style="font-size:14.5px;">${ld.isDekit ? '🔧 De-kitting' : '📦 Carico'} del ${escapeHtml(ld.dateStr || '')} ${ld.timeStr ? `<span style="font-size:11.5px; color:var(--muted); font-weight:600;">alle ${escapeHtml(ld.timeStr)}</span>` : ''}</div>
             <div class="hist-date">${(ld.items || []).length} ${(ld.items || []).length === 1 ? 'articolo' : 'articoli'} caricati</div>
           </div>
           <div style="text-align:right;">
@@ -4023,6 +4226,49 @@ function getFilteredInstallationsForMountedStats() {
   };
 }
 
+/* SCORPORO DEL KIT IN SINGOLI COMPONENTI + RELATIVE BATTERIE PER ITEMS INSTALLATI */
+function expandRecordMountedItems(inst, emitFn) {
+  const addKitBreakdown = (kitCount) => {
+    const n = Number(kitCount) || 0;
+    if (n <= 0) return;
+    KIT_CONTENTS_BREAKDOWN.forEach(entry => {
+      emitFn(entry.id, entry.qty * n);
+    });
+  };
+
+  if (inst && inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
+    Object.entries(inst.stockDeductions).forEach(([id, q]) => {
+      if (id === 'zv_can') return; // Evita doppio conteggio ZeroVision (zv_el + zv_can)
+      if (id === 'kit') {
+        addKitBreakdown(q);
+        return;
+      }
+      const mappedId = (id === 'zv_el') ? 'zerovision' : id;
+      emitFn(mappedId, q);
+    });
+  } else if (inst) {
+    if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
+      addKitBreakdown(1);
+      if (inst.simName) {
+        const simEntry = Object.entries(SIM_LABELS).find(([, lbl]) => lbl === inst.simName);
+        if (simEntry) emitFn(simEntry[0], 1);
+      }
+      if (inst.kitId.includes('prem')) {
+        emitFn('zerovision', 1);
+        emitFn('bat_aa', 4);
+        emitFn('nfc_sticker', 3);
+        const mokId = inst.mokColor === 'Mok Bianco' ? 'mok_b' : 'mok_n';
+        emitFn(mokId, 1);
+        emitFn('bat_mok', 2);
+      }
+    }
+    (inst.devices || []).forEach(d => {
+      emitFn(d.id, d.qty);
+      applyBatteryRulesForDevice(d.id, d.qty, emitFn);
+    });
+  }
+}
+
 function computeMountedItemsAggregation(instList) {
   const totalMap = {};
   const byMonth = {};
@@ -4042,39 +4288,7 @@ function computeMountedItemsAggregation(instList) {
       byDay[dayKey][itemId] = (byDay[dayKey][itemId] || 0) + q;
     };
 
-    if (inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
-      Object.entries(inst.stockDeductions).forEach(([id, q]) => {
-        if (id === 'zv_can') return; // Evita doppio conteggio ZeroVision (zv_el + zv_can)
-        if (id === 'kit') {
-          addCount('shock', q);
-          addCount('foto', q);
-          addCount('svk', q);
-          addCount('key_verde', q);
-          addCount('key_rossa', q);
-          addCount('key_bianca', q);
-          return;
-        }
-        const mappedId = (id === 'zv_el') ? 'zerovision' : id;
-        addCount(mappedId, q);
-      });
-    } else {
-      if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
-        // Scorporo contenuto base del Kit (oltre a shock e foto già conteggiati separatamente)
-        addCount('shock', 2);
-        addCount('foto', 2);
-        addCount('svk', 1);
-        addCount('key_verde', 1);
-        addCount('key_rossa', 1);
-        addCount('key_bianca', 1);
-        if (inst.kitId.includes('prem')) {
-          addCount('zerovision', 1);
-          addCount('nfc_sticker', 3);
-          if (inst.mokColor === 'Mok Bianco') addCount('mok_b', 1);
-          else addCount('mok_n', 1);
-        }
-      }
-      (inst.devices || []).forEach(d => addCount(d.id, d.qty));
-    }
+    expandRecordMountedItems(inst, addCount);
   });
 
   const buildSortedRows = (mapObj) => {
@@ -4173,38 +4387,9 @@ function renderMountedItemsStats() {
 
 function getItemQtyInRecord(inst, targetItemId) {
   let qFound = 0;
-  if (inst && inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
-    Object.entries(inst.stockDeductions).forEach(([id, q]) => {
-      if (id === 'zv_can') return;
-      if (id === 'kit') {
-        if (['shock', 'foto', 'svk', 'key_verde', 'key_rossa', 'key_bianca'].includes(targetItemId)) {
-          qFound += (Number(q) || 0);
-        }
-        return;
-      }
-      const mappedId = (id === 'zv_el') ? 'zerovision' : id;
-      if (mappedId === targetItemId) qFound += (Number(q) || 0);
-    });
-  } else if (inst) {
-    const addIfMatch = (id, q) => {
-      if (id === targetItemId) qFound += (Number(q) || 0);
-    };
-    if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
-      addIfMatch('shock', 2);
-      addIfMatch('foto', 2);
-      addIfMatch('svk', 1);
-      addIfMatch('key_verde', 1);
-      addIfMatch('key_rossa', 1);
-      addIfMatch('key_bianca', 1);
-      if (inst.kitId.includes('prem')) {
-        addIfMatch('zerovision', 1);
-        addIfMatch('nfc_sticker', 3);
-        if (inst.mokColor === 'Mok Bianco') addIfMatch('mok_b', 1);
-        else addIfMatch('mok_n', 1);
-      }
-    }
-    (inst.devices || []).forEach(d => addIfMatch(d.id, d.qty));
-  }
+  expandRecordMountedItems(inst, (id, q) => {
+    if (id === targetItemId) qFound += (Number(q) || 0);
+  });
   return qFound;
 }
 
@@ -4312,7 +4497,7 @@ function exportMountedItemsPDF() {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(14);
   doc.setFont(undefined, 'bold');
-  doc.text('RIEPILOGO ITEMS INSTALLATI', 19, 21);
+  doc.text('RIEPILOGO ITEMS INSTALLATI (KIT SCORPORATI)', 19, 21);
   doc.setFontSize(10);
   doc.setFont(undefined, 'normal');
   doc.text(`Tecnico: ${headerSubject}   |   Periodo: ${periodLabel}   |   Data: ${dateStr}`, 19, 29);
@@ -4742,109 +4927,73 @@ async function syncToCloud(manual) {
         })),
         inventoryList,
         stockLoads: appState.stockLoads || [],
+        faultyCentrals: appState.faultyCentrals || [],
         mountedSummary: computeMountedItemsAggregation([...(appState.installations || []), ...(appState.maintenances || [])]),
         rawBackup: { ...appState, profile: currentProfile }
       })
     });
-    setSyncIndicator('ok', `Ultimo invio cloud (${PROFILE_NAMES[currentProfile]}): ` + new Date().toLocaleTimeString('it-IT'));
-    if (manual) showToast('Dati inviati al Cloud Google (' + PROFILE_NAMES[currentProfile] + ')');
+    setSyncIndicator('ok', 'Ultimo backup inviato: ' + new Date().toLocaleTimeString('it-IT'));
+    if (manual) showToast('Backup inviato a Google Fogli (' + PROFILE_NAMES[currentProfile] + ')');
   } catch (e) {
-    setSyncIndicator('err', 'Errore di connessione al Cloud');
-    if (manual) showToast('Errore invio Cloud');
+    setSyncIndicator('err', 'Errore di rete durante il backup');
+    if (manual) showToast('Errore invio al Cloud');
   }
 }
 
 async function restoreFromCloud(manual) {
-  if (!appState.cloudUrl) return;
+  if (!appState.cloudUrl) {
+    if (manual) showToast('Configura prima l\'URL Google Apps Script');
+    return;
+  }
   setSyncIndicator('busy', 'Lettura dal Cloud...');
   try {
-    const res = await fetch(appState.cloudUrl);
+    const sep = appState.cloudUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${appState.cloudUrl}${sep}profile=${encodeURIComponent(currentProfile)}`);
     const data = await res.json();
-    if (data && data.status === 'ok' && data.rawBackup) {
-      if (data.rawBackup.profile && data.rawBackup.profile !== currentProfile) {
-        setSyncIndicator('err', 'Foglio appartenente a un altro profilo');
-        if (manual) showToast('Attenzione: questo foglio appartiene a ' + data.rawBackup.profile);
+    const backup = data.rawBackup || data;
+    if (backup && (backup.inventory || backup.installations || backup.maintenances)) {
+      if (backup.profile && backup.profile !== currentProfile) {
+        setSyncIndicator('err', 'Attenzione: il foglio risponde con un profilo diverso');
+        if (manual) showToast('Profilo foglio non corrispondente');
         return;
       }
       const defInv = buildDefaultInventory();
-      const merged = { ...defInv, ...(data.rawBackup.inventory || {}) };
-      delete merged.spacer_5;
-      delete merged.spacer_10;
-      delete merged.aquila;
-      delete merged.mok_group;
-      delete merged.solar_group;
-      delete merged.tel_group;
-      appState.inventory = merged;
-      appState.installations = Array.isArray(data.rawBackup.installations) ? data.rawBackup.installations : appState.installations;
-      appState.maintenances = Array.isArray(data.rawBackup.maintenances) ? data.rawBackup.maintenances : appState.maintenances;
-      appState.stockLoads = Array.isArray(data.rawBackup.stockLoads) ? data.rawBackup.stockLoads : appState.stockLoads;
+      appState.inventory = { ...defInv, ...(backup.inventory || {}) };
+      delete appState.inventory.spacer_5;
+      delete appState.inventory.spacer_10;
+      delete appState.inventory.aquila;
+      delete appState.inventory.mok_group;
+      delete appState.inventory.solar_group;
+      delete appState.inventory.tel_group;
+      if (Array.isArray(backup.installations)) {
+        appState.installations = backup.installations;
+      }
+      if (Array.isArray(backup.maintenances)) {
+        appState.maintenances = backup.maintenances;
+      }
+      if (Array.isArray(backup.stockLoads)) {
+        appState.stockLoads = backup.stockLoads;
+      }
+      if (Array.isArray(backup.faultyCentrals)) {
+        appState.faultyCentrals = backup.faultyCentrals;
+      }
       saveStateLocal();
       renderAll();
-      setSyncIndicator('ok', `Sincronizzato (${PROFILE_NAMES[currentProfile]}): ` + new Date().toLocaleTimeString('it-IT'));
-      if (manual) showToast('Dati ripristinati dal Cloud Google');
+      setSyncIndicator('ok', 'Sincronizzato con Google Fogli');
+      if (manual) showToast('Dati ripristinati dal Cloud');
     } else {
       setSyncIndicator('ok', 'Cloud connesso (nessun backup precedente)');
+      if (manual) showToast('Nessun backup trovato nel foglio');
     }
   } catch (e) {
-    setSyncIndicator('err', 'Impossibile leggere dal Cloud');
-    if (manual) showToast('Errore ripristino Cloud');
+    setSyncIndicator('err', 'Impossibile leggere dal Cloud (controlla permessi script)');
+    if (manual) showToast('Errore ripristino dal Cloud');
   }
 }
 
-function closeModal(id) {
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
-  const el = document.getElementById(id);
-  if (el) el.classList.remove('open');
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-}
-
-function updateHeaderStats(targetMonthKey) {
-  const selEl = document.getElementById('compensiMonthSelect');
-  const mk = targetMonthKey || (selEl && selEl.value) || getCurrentMonthKey();
-  const monthList = appState.installations.filter(i => i.monthKey === mk);
-  const maintMonthList = (appState.maintenances || []).filter(m => m.monthKey === mk);
-
-  const instTotal = monthList.reduce((s, i) => s + (i.totalPay || 0), 0);
-  const maintTotal = maintMonthList.reduce((s, m) => s + (m.totalPay || 30), 0);
-  const combinedTotal = instTotal + maintTotal;
-
-  const lblEl = document.getElementById('kpiMonthLabel');
-  if (lblEl) lblEl.textContent = 'Riepilogo Mese · ' + formatMonthLabel(mk);
-
-  const instTotEl = document.getElementById('headerInstTotal');
-  if (instTotEl) instTotEl.textContent = formatEuro(instTotal);
-  const instCntEl = document.getElementById('headerInstCountBadge');
-  if (instCntEl) instCntEl.textContent = `${monthList.length} imp.`;
-
-  const maintTotEl = document.getElementById('headerMaintTotal');
-  if (maintTotEl) maintTotEl.textContent = formatEuro(maintTotal);
-  const maintCntEl = document.getElementById('headerMaintCountBadge');
-  if (maintCntEl) maintCntEl.textContent = `${maintMonthList.length} AMPL`;
-
-  const combEl = document.getElementById('headerMonthTotal');
-  if (combEl) combEl.textContent = formatEuro(combinedTotal);
-
-  const curMk = getCurrentMonthKey();
-  const currentInstCount = appState.installations.filter(i => i.monthKey === curMk).length;
-  const currentMaintCount = (appState.maintenances || []).filter(m => m.monthKey === curMk).length;
-  document.getElementById('navMonthBadge').textContent = currentInstCount;
-  const maintBadgeEl = document.getElementById('navMaintMonthBadge');
-  if (maintBadgeEl) {
-    maintBadgeEl.textContent = currentMaintCount;
-    maintBadgeEl.classList.toggle('hidden', currentMaintCount === 0);
-  }
-}
-
-const MAINTENANCES_CATALOG = [
-  { id: 'AMPL', code: 'AMPL', name: 'Ampliamento Impianto', payEuro: 30 }
-];
-
-let selectedMaintType = 'AMPL';
+/* ==========================================================================
+   FLUSSO SEPARATO MANUTENZIONI (AMPLIAMENTO - AMPL)
+   ========================================================================== */
 let maintSelection = {};
 let maintVariantHistory = {
   smartlock: [],
@@ -4854,7 +5003,7 @@ let maintVariantHistory = {
 };
 let editingMaintId = null;
 
-function setMaintTodayDateInput() {
+function setTodayMaintDateInput() {
   const el = document.getElementById('maintDateInput');
   if (el && !el.value) {
     const now = new Date();
@@ -4866,8 +5015,8 @@ function setMaintTodayDateInput() {
 }
 
 function toggleMaintType() {
-  selectedMaintType = 'AMPL';
-  renderMaintTab();
+  const card = document.getElementById('maintTypeCard');
+  if (card) card.classList.add('active');
 }
 
 function changeMaintItemSel(itemId, delta) {
@@ -4891,10 +5040,11 @@ function changeMaintItemSel(itemId, delta) {
       }
     }
   }
+
   renderMaintTab();
 }
 
-function calculateCurrentMaintenance() {
+function calculateCurrentMaint() {
   const selectedDevices = [];
   ITEMS_CATALOG.forEach(item => {
     if (item.isGroupSelector) return;
@@ -4925,15 +5075,103 @@ function calculateCurrentMaintenance() {
     applyBatteryRulesForDevice(d.id, d.qty, addDeduct);
   });
 
-  const totalItemsQty = selectedDevices.reduce((s, d) => s + d.qty, 0);
+  const totalItemsAdded = selectedDevices.reduce((s, d) => s + d.qty, 0);
   return {
     typeCode: 'AMPL',
-    typeName: 'Ampliamento Impianto (AMPL)',
+    typeName: 'Ampliamento Impianto',
     totalPay: 30,
+    totalItemsAdded,
     selectedDevices,
-    stockDeductions,
-    totalItemsQty
+    stockDeductions
   };
+}
+
+function renderMaintTab() {
+  setTodayMaintDateInput();
+  const banner = document.getElementById('maintEditModeBanner');
+  const saveBtn = document.getElementById('saveMaintBtn');
+  if (editingMaintId !== null) {
+    const edM = (appState.maintenances || []).find(m => m.id === editingMaintId);
+    if (banner) banner.classList.remove('hidden');
+    const lbl = document.getElementById('maintEditModeLabel');
+    if (lbl) lbl.textContent = `Stai modificando l'installazione #${edM ? edM.clientCode : ''}`;
+    if (saveBtn) saveBtn.textContent = '✓ Aggiorna AMPL';
+  } else {
+    if (banner) banner.classList.add('hidden');
+    if (saveBtn) saveBtn.textContent = '✓ Salva AMPL';
+  }
+
+  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM'];
+  const container = document.getElementById('maintDeviceGroupsContainer');
+  if (!container) return;
+
+  let html = '';
+  groups.forEach(grp => {
+    const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
+    if (!items.length) return;
+    html += `<div class="section-label">${grp}</div><div class="grid-2">`;
+    items.forEach(item => {
+      const qty = maintSelection[item.id] || 0;
+      let stockText = '';
+      if (item.isVirtualZV) {
+        stockText = `Disp: El: ${appState.inventory.zv_el || 0} | Can: ${appState.inventory.zv_can || 0}`;
+      } else if (item.id === 'aquila_new') {
+        stockText = `Disp: ${appState.inventory.aquila_new || 0} (PortaBat: ${appState.inventory.porta_bat_aquila || 0})`;
+      } else if (item.id === 'mok_group') {
+        stockText = `Disp: N: ${appState.inventory.mok_n || 0} | B: ${appState.inventory.mok_b || 0}`;
+      } else if (item.id === 'solar_group') {
+        stockText = `Disp: V: ${appState.inventory.solar_old || 0} | N: ${appState.inventory.solar_new || 0}`;
+      } else if (item.id === 'tel_group') {
+        stockText = `Disp: R: ${appState.inventory.tel_rosso || 0} | G: ${appState.inventory.tel_grigio || 0}`;
+      } else {
+        stockText = `Disp: ${appState.inventory[item.id] || 0}`;
+      }
+
+      html += `
+        <div class="item-tile ${qty > 0 ? 'selected' : ''}">
+          <div>
+            <div class="tile-top">
+              <div class="tile-name">${item.name}</div>
+            </div>
+            <div class="tile-meta">
+              <span class="code-tag">${item.code}</span>
+              <span>${stockText}</span>
+            </div>
+            ${VARIANT_GROUPS[item.id] ? renderVariantBreakdownBadge(item.id, qty, maintSelection) : ''}
+          </div>
+          <div class="tile-stepper">
+            <button type="button" class="round-btn" onclick="changeMaintItemSel('${item.id}', -1)">−</button>
+            <span class="step-val">${qty}</span>
+            <button type="button" class="round-btn plus" onclick="changeMaintItemSel('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+
+  const calc = calculateCurrentMaint();
+  const sumEl = document.getElementById('maintAddedSummary');
+  if (sumEl) sumEl.textContent = `AMPL · ${calc.totalItemsAdded} ${calc.totalItemsAdded === 1 ? 'item aggiunto' : 'items aggiunti'}`;
+  const payEl = document.getElementById('currentMaintPay');
+  if (payEl) payEl.textContent = formatEuro(calc.totalPay);
+}
+
+function resetMaintForm() {
+  editingMaintId = null;
+  const codeEl = document.getElementById('maintClientCodeInput');
+  if (codeEl) codeEl.value = '';
+  const notesEl = document.getElementById('maintNotesInput');
+  if (notesEl) notesEl.value = '';
+  maintSelection = {};
+  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
+  const dateEl = document.getElementById('maintDateInput');
+  if (dateEl) dateEl.value = '';
+  setTodayMaintDateInput();
+  renderMaintTab();
+  showToast('Campi manutenzione azzerati');
 }
 
 function editMaintenance(id) {
@@ -4943,6 +5181,7 @@ function editMaintenance(id) {
   editingMaintId = id;
   document.getElementById('maintClientCodeInput').value = m.clientCode || '';
   document.getElementById('maintNotesInput').value = m.notes || '';
+
   if (m.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(m.dateStr)) {
     const [dd, mm, yyyy] = m.dateStr.split('/');
     document.getElementById('maintDateInput').value = `${yyyy}-${mm}-${dd}`;
@@ -4970,7 +5209,7 @@ function editMaintenance(id) {
   switchTab('maint');
   renderMaintTab();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  showToast(`Modifica AMPL #${m.clientCode}`);
+  showToast(`Modifica manutenzione #${m.clientCode}`);
 }
 
 function cancelEditMaintenance() {
@@ -4979,30 +5218,22 @@ function cancelEditMaintenance() {
   showToast('Modifica manutenzione annullata');
 }
 
-function resetMaintForm() {
-  editingMaintId = null;
-  const c = document.getElementById('maintClientCodeInput');
-  const n = document.getElementById('maintNotesInput');
-  if (c) c.value = '';
-  if (n) n.value = '';
-  const d = document.getElementById('maintDateInput');
-  if (d) d.value = '';
-  maintSelection = {};
-  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
-  setMaintTodayDateInput();
-  renderMaintTab();
-}
-
 function openMaintConfirmModal() {
   const code = document.getElementById('maintClientCodeInput').value.trim();
   if (!code) {
-    showToast('⚠️ Inserisci il Numero Installazione');
+    showToast("⚠️ Inserisci il Numero Installazione");
     document.getElementById('maintClientCodeInput').focus();
     return;
   }
   if (!/^\d{7}$/.test(code)) {
-    showToast('⚠️ Errore: il Numero Installazione deve essere esattamente di 7 cifre');
+    showToast("⚠️ Errore: il Numero Installazione deve essere esattamente di 7 cifre");
     document.getElementById('maintClientCodeInput').focus();
+    return;
+  }
+
+  const calc = calculateCurrentMaint();
+  if (calc.selectedDevices.length === 0) {
+    showToast("⚠️ Seleziona almeno un dispositivo aggiuntivo per l'ampliamento");
     return;
   }
 
@@ -5020,12 +5251,6 @@ function openMaintConfirmModal() {
       openVariantPickerModal(gc.groupKey, 'maint');
       return;
     }
-  }
-
-  const calc = calculateCurrentMaintenance();
-  if (calc.selectedDevices.length === 0) {
-    showToast('⚠️ Seleziona almeno un item venduto/aggiunto nell\'ampliamento');
-    return;
   }
 
   const notes = document.getElementById('maintNotesInput').value.trim();
@@ -5069,10 +5294,10 @@ function openMaintConfirmModal() {
     <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
     <div class="confirm-line"><span>Numero Installazione</span><strong>${escapeHtml(code)}</strong></div>
     <div class="confirm-line"><span>Data Intervento</span><strong>${escapeHtml(formattedDate)}</strong></div>
-    <div class="confirm-line"><span>Tipologia</span><strong>Ampliamento (AMPL)</strong></div>
+    <div class="confirm-line"><span>Tipologia</span><strong>AMPL · Ampliamento Impianto</strong></div>
     <div class="confirm-line"><span>Compenso Riconosciuto</span><strong style="color:var(--red); font-size:16px;">${formatEuro(calc.totalPay)}</strong></div>
     <div style="margin-top:10px;">
-      <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Items Venduti / Aggiunti</div>
+      <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Items Aggiunti</div>
       <div style="margin-top:3px;">${escapeHtml(devList)}</div>
     </div>
     ${notes ? `<div class="note-box"><strong>Note:</strong> ${escapeHtml(notes)}</div>` : ''}
@@ -5085,7 +5310,7 @@ function openMaintConfirmModal() {
 function commitMaintenance() {
   const code = document.getElementById('maintClientCodeInput').value.trim();
   const notes = document.getElementById('maintNotesInput').value.trim();
-  const calc = calculateCurrentMaintenance();
+  const calc = calculateCurrentMaint();
 
   const rawDate = document.getElementById('maintDateInput').value;
   const now = new Date();
@@ -5101,9 +5326,9 @@ function commitMaintenance() {
   const existingIdx = isEditing ? appState.maintenances.findIndex(m => m.id === editingMaintId) : -1;
 
   if (existingIdx !== -1) {
-    const oldMaint = appState.maintenances[existingIdx];
-    if (oldMaint.stockDeductions) {
-      Object.entries(oldMaint.stockDeductions).forEach(([id, q]) => {
+    const oldM = appState.maintenances[existingIdx];
+    if (oldM.stockDeductions) {
+      Object.entries(oldM.stockDeductions).forEach(([id, q]) => {
         appState.inventory[id] = (appState.inventory[id] || 0) + q;
       });
     }
@@ -5119,7 +5344,7 @@ function commitMaintenance() {
     dateStr,
     clientCode: code,
     typeCode: 'AMPL',
-    typeName: 'Ampliamento (AMPL)',
+    typeName: 'Ampliamento Impianto',
     devices: calc.selectedDevices.map(d => ({ id: d.id, code: d.code, name: d.name, qty: d.qty })),
     stockDeductions: calc.stockDeductions,
     totalPay: 30,
@@ -5148,13 +5373,18 @@ function commitMaintenance() {
 }
 
 function deleteMaintenance(id) {
-  const idx = (appState.maintenances || []).findIndex(m => m.id === id);
+  if (!Array.isArray(appState.maintenances)) return;
+  const idx = appState.maintenances.findIndex(m => m.id === id);
   if (idx === -1) return;
-  const item = appState.maintenances[idx];
-  if (!confirm(`Eliminare l'ampliamento AMPL sull'installazione #${item.clientCode || ''}?
-Gli items venduti verranno reintegrati in inventario.`)) return;
-  if (item.stockDeductions) {
-    Object.entries(item.stockDeductions).forEach(([itemId, q]) => {
+  const m = appState.maintenances[idx];
+  const reintegrate = confirm(
+    `Eliminare la manutenzione AMPL per l'installazione #${m.clientCode}?\n\n` +
+    `• Premi OK per eliminare la manutenzione E reintegrare i dispositivi/batterie nell'inventario.\n` +
+    `• Premi Annulla per non eliminare nulla.`
+  );
+  if (!reintegrate) return;
+  if (m.stockDeductions) {
+    Object.entries(m.stockDeductions).forEach(([itemId, q]) => {
       appState.inventory[itemId] = (appState.inventory[itemId] || 0) + q;
     });
   }
@@ -5165,98 +5395,69 @@ Gli items venduti verranno reintegrati in inventario.`)) return;
   syncToCloud(false);
 }
 
-function renderMaintTab() {
-  setMaintTodayDateInput();
+function updateHeaderStats(targetMonthKey) {
+  const mk = targetMonthKey
+    || (document.getElementById('compensiMonthSelect') && document.getElementById('compensiMonthSelect').value)
+    || getCurrentMonthKey();
+  const list = appState.installations.filter(i => i.monthKey === mk);
+  const maintList = (appState.maintenances || []).filter(m => m.monthKey === mk);
+  const instSum = list.reduce((s, i) => s + (i.totalPay || 0), 0);
+  const maintSum = maintList.reduce((s, m) => s + (m.totalPay || 30), 0);
+  const sum = instSum + maintSum;
 
-  const banner = document.getElementById('maintEditModeBanner');
-  const saveBtn = document.getElementById('saveMaintBtn');
-  if (banner) {
-    if (editingMaintId !== null) {
-      const edM = (appState.maintenances || []).find(m => m.id === editingMaintId);
-      banner.classList.remove('hidden');
-      document.getElementById('maintEditModeLabel').textContent = `Stai modificando l'installazione #${edM ? edM.clientCode : ''}`;
-      if (saveBtn) saveBtn.textContent = '✓ Aggiorna AMPL';
-    } else {
-      banner.classList.add('hidden');
-      if (saveBtn) saveBtn.textContent = '✓ Salva AMPL';
-    }
+  const kpiLbl = document.getElementById('kpiMonthLabel');
+  if (kpiLbl) kpiLbl.textContent = 'Riepilogo ' + formatMonthLabel(mk);
+
+  const instTotEl = document.getElementById('headerInstTotal');
+  if (instTotEl) instTotEl.textContent = formatEuro(instSum);
+  const instCntEl = document.getElementById('headerInstCountBadge');
+  if (instCntEl) instCntEl.textContent = `${list.length} imp.`;
+
+  const maintTotEl = document.getElementById('headerMaintTotal');
+  if (maintTotEl) maintTotEl.textContent = formatEuro(maintSum);
+  const maintCntEl = document.getElementById('headerMaintCountBadge');
+  if (maintCntEl) maintCntEl.textContent = `${maintList.length} AMPL`;
+
+  document.getElementById('headerMonthTotal').textContent = formatEuro(sum);
+
+  const curMk = getCurrentMonthKey();
+  const curList = appState.installations.filter(i => i.monthKey === curMk);
+  const curMaintList = (appState.maintenances || []).filter(m => m.monthKey === curMk);
+  document.getElementById('navMonthBadge').textContent = curList.length;
+
+  const maintBadge = document.getElementById('navMaintMonthBadge');
+  if (maintBadge) {
+    maintBadge.textContent = curMaintList.length;
+    maintBadge.classList.toggle('hidden', curMaintList.length === 0);
   }
+}
 
-  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM'];
-  const devContainer = document.getElementById('maintDeviceGroupsContainer');
-  if (devContainer) {
-    let devHtml = '';
-    groups.forEach(grp => {
-      const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
-      if (!items.length) return;
-      devHtml += `<div class="section-label">${grp}</div><div class="grid-2">`;
-      items.forEach(item => {
-        const qty = maintSelection[item.id] || 0;
-        let stockText = '';
-        if (item.isVirtualZV) {
-          stockText = `Disp: El: ${appState.inventory.zv_el || 0} | Can: ${appState.inventory.zv_can || 0}`;
-        } else if (item.id === 'aquila_new') {
-          stockText = `Disp: ${appState.inventory.aquila_new || 0} (PortaBat: ${appState.inventory.porta_bat_aquila || 0})`;
-        } else if (item.id === 'mok_group') {
-          stockText = `Disp: N: ${appState.inventory.mok_n || 0} | B: ${appState.inventory.mok_b || 0}`;
-        } else if (item.id === 'solar_group') {
-          stockText = `Disp: V: ${appState.inventory.solar_old || 0} | N: ${appState.inventory.solar_new || 0}`;
-        } else if (item.id === 'tel_group') {
-          stockText = `Disp: R: ${appState.inventory.tel_rosso || 0} | G: ${appState.inventory.tel_grigio || 0}`;
-        } else {
-          stockText = `Disp: ${appState.inventory[item.id] || 0}`;
-        }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
 
-        devHtml += `
-          <div class="item-tile ${qty > 0 ? 'selected' : ''}">
-            <div>
-              <div class="tile-top">
-                <div class="tile-name">${item.name}</div>
-              </div>
-              <div class="tile-meta">
-                <span class="code-tag">${item.code}</span>
-                <span>${stockText}</span>
-              </div>
-              ${VARIANT_GROUPS[item.id] ? renderVariantBreakdownBadge(item.id, qty, maintSelection) : ''}
-            </div>
-            <div class="tile-stepper">
-              <button type="button" class="round-btn" onclick="changeMaintItemSel('${item.id}', -1)">−</button>
-              <span class="step-val">${qty}</span>
-              <button type="button" class="round-btn plus" onclick="changeMaintItemSel('${item.id}', 1)">+</button>
-            </div>
-          </div>
-        `;
-      });
-      devHtml += `</div>`;
-    });
-    devContainer.innerHTML = devHtml;
-  }
-
-  const calc = calculateCurrentMaintenance();
-  const sumEl = document.getElementById('maintAddedSummary');
-  if (sumEl) {
-    sumEl.textContent = `AMPL · ${calc.totalItemsQty} ${calc.totalItemsQty === 1 ? 'item venduto' : 'items venduti'}`;
-  }
-  const payEl = document.getElementById('currentMaintPay');
-  if (payEl) payEl.textContent = formatEuro(calc.totalPay);
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function renderAll() {
   updateTopToggles();
-  updateHeaderStats();
+  updateProfileControlsUI();
+  setTodayDateInput();
+  setTodayMaintDateInput();
   renderNewTab();
   renderMaintTab();
   renderHistoryTab();
   renderInventoryTab();
-  renderArchiveTab();
   renderSettingsTab();
-  updateFloatingBars();
 }
 
-// Init
 initProfileSelection();
 loadState();
-setTodayDateInput();
 renderAll();
 if (appState.cloudUrl) {
   restoreFromCloud(false);
