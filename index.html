@@ -21,7 +21,7 @@
 </script>
 <style>
  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
+ 
  :root {
  --bg: #070709;
  --bg-gradient: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.16), transparent 45%), #070709;
@@ -48,7 +48,7 @@
  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.65);
  }
-
+ 
  :root.light-theme, body.light-theme {
  --bg: #f4f4f6;
  --bg-gradient: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.07), transparent 42%), #f4f4f6;
@@ -70,12 +70,12 @@
  --shadow-card: 0 8px 24px rgba(10, 10, 14, 0.06);
  --shadow-float: 0 14px 34px rgba(10, 10, 14, 0.16);
  }
-
+ 
  * {
  box-sizing: border-box;
  -webkit-tap-highlight-color: transparent;
  }
-
+ 
  html, body {
  margin: 0;
  padding: 0;
@@ -88,12 +88,12 @@
  -webkit-font-smoothing: antialiased;
  touch-action: pan-y;
  }
-
+ 
  button, input, select, textarea {
  font-family: inherit;
  touch-action: manipulation;
  }
-
+ 
  /* HEADER ARCHITETTONICO */
  .topbar {
  position: fixed;
@@ -107,7 +107,7 @@
  border-bottom: 1px solid var(--border);
  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px 16px;
  }
-
+ 
  .topbar-inner {
  max-width: 640px;
  margin: 0 auto;
@@ -116,14 +116,14 @@
  justify-content: space-between;
  gap: 10px;
  }
-
+ 
  .brand {
  display: flex;
  align-items: center;
  gap: 11px;
  min-width: 0;
  }
-
+ 
  .brand-logo {
  width: 38px;
  height: 38px;
@@ -136,7 +136,7 @@
  color: #fff;
  flex-shrink: 0;
  }
-
+ 
  .brand-title {
  font-size: 13.5px;
  font-weight: 800;
@@ -146,7 +146,7 @@
  overflow: hidden;
  text-overflow: ellipsis;
  }
-
+ 
  .brand-profile {
  font-size: 10.5px;
  font-weight: 800;
@@ -159,11 +159,11 @@
  margin-top: 2px;
  line-height: 1.2;
  }
-
+ 
  :root.light-theme .brand-profile, body.light-theme .brand-profile {
  color: #b45309;
  }
-
+ 
  .brand-meta {
  display: flex;
  align-items: center;
@@ -176,14 +176,14 @@
  overflow: hidden;
  min-height: 16px;
  }
-
+ 
  #tabSubtitle {
  color: var(--green);
  font-weight: 700;
  white-space: nowrap;
  flex-shrink: 0;
  }
-
+ 
  .sync-dot {
  width: 7px;
  height: 7px;
@@ -195,14 +195,14 @@
  .sync-dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
  .sync-dot.busy { background: var(--amber); }
  .sync-dot.err { background: var(--red); }
-
+ 
  .top-controls {
  display: flex;
  align-items: center;
  gap: 7px;
  flex-shrink: 0;
  }
-
+ 
  .icon-btn {
  width: 35px;
  height: 35px;
@@ -218,7 +218,7 @@
  transition: transform 0.12s ease, border-color 0.15s ease;
  }
  .icon-btn:active { transform: scale(0.92); }
-
+ 
  /* HERO KPI BANNER */
  .container {
  max-width: 640px;
@@ -227,7 +227,7 @@
  padding: calc(88px + env(safe-area-inset-top, 0px)) 14px 175px 14px;
  overflow-x: hidden;
  }
-
+ 
  .kpi-banner {
  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
  border: 1px solid var(--border-strong);
@@ -241,7 +241,7 @@
  gap: 12px;
  box-shadow: var(--shadow-card);
  }
-
+ 
  .kpi-label {
  font-size: 10.5px;
  font-weight: 800;
@@ -252,7 +252,7 @@
  align-items: center;
  gap: 6px;
  }
-
+ 
  .kpi-label::before {
  content: "";
  width: 6px;
@@ -260,7 +260,7 @@
  border-radius: 50%;
  background: var(--red);
  }
-
+ 
  .kpi-value {
  font-size: 24px;
  font-weight: 900;
@@ -269,7 +269,7 @@
  margin-top: 3px;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  .kpi-badge {
  background: var(--red-soft);
  border: 1px solid rgba(227, 6, 19, 0.35);
@@ -281,7 +281,7 @@
  white-space: nowrap;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* CARDS */
  .card {
  background: var(--surface);
@@ -291,7 +291,7 @@
  margin-bottom: 14px;
  box-shadow: var(--shadow-card);
  }
-
+ 
  .card-header {
  display: flex;
  align-items: center;
@@ -299,7 +299,7 @@
  gap: 8px;
  margin-bottom: 14px;
  }
-
+ 
  .card-title-upper {
  font-size: 11.5px;
  font-weight: 800;
@@ -311,7 +311,7 @@
  align-items: center;
  gap: 7px;
  }
-
+ 
  .card-title-upper::before {
  content: "";
  width: 3px;
@@ -320,21 +320,21 @@
  background: var(--red);
  display: inline-block;
  }
-
+ 
  .card-title {
  font-size: 17px;
  font-weight: 800;
  letter-spacing: -0.02em;
  margin: 0;
  }
-
+ 
  .card-sub {
  font-size: 12px;
  color: var(--muted);
  margin-top: 3px;
  line-height: 1.35;
  }
-
+ 
  .reset-link {
  background: var(--red-soft);
  border: 1px solid rgba(227, 6, 19, 0.3);
@@ -348,7 +348,7 @@
  padding: 6px 10px;
  }
  .reset-link:active { transform: scale(0.95); }
-
+ 
  .section-label {
  font-size: 11px;
  font-weight: 800;
@@ -387,7 +387,7 @@
  flex-shrink: 0;
  }
  .section-reset-btn:active { transform: scale(0.94); }
-
+ 
  /* INPUTS ALLINEATI PERFETTAMENTE */
  .two-col-inputs {
  display: grid;
@@ -449,7 +449,7 @@
  resize: vertical;
  font-weight: 500;
  }
-
+ 
  /* KIT CARDS (BIANCO / ROSSO / NERO) */
  .kit-grid {
  display: grid;
@@ -524,7 +524,7 @@
  background: var(--red);
  color: #fff;
  }
-
+ 
  /* MOK & SIM */
  .mok-box {
  margin-top: 14px;
@@ -585,7 +585,7 @@
  color: var(--muted);
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* DEVICE TILES */
  .grid-2 {
  display: grid;
@@ -638,7 +638,7 @@
  padding: 2px 6px;
  border-radius: 5px;
  }
-
+ 
  .tile-stepper {
  display: flex;
  align-items: center;
@@ -675,7 +675,7 @@
  text-align: center;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* VARIANT PICKER */
  .cyl-grid {
  display: grid;
@@ -707,7 +707,7 @@
  justify-content: space-between;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* CARICO RAPIDO */
  .quick-box {
  background: var(--surface-2);
@@ -759,7 +759,7 @@
  flex-shrink: 0;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* INVENTORY ROWS */
  .inv-row {
  background: var(--surface);
@@ -843,7 +843,7 @@
  letter-spacing: -0.02em;
  }
  .inv-delta-btn:active { transform: scale(0.92); border-color: var(--red); }
-
+ 
  /* FLOATING ACTION PILL ABOVE DOCK */
  .floating-bar {
  position: fixed;
@@ -925,7 +925,7 @@
  gap: 5px;
  }
  .sec-btn:active { transform: scale(0.95); }
-
+ 
  /* NUOVO FLOATING DOCK INFERIORE A 5 SCHEDE */
  .bottom-dock-wrap {
  position: fixed;
@@ -1007,7 +1007,7 @@
  background: var(--amber);
  color: #070709;
  }
-
+ 
  /* HISTORY CARDS */
  .hist-card {
  background: var(--surface);
@@ -1062,7 +1062,7 @@
  color: var(--text);
  margin-top: 9px;
  }
-
+ 
  /* RECONCILIATION */
  .rec-summary {
  display: grid;
@@ -1090,7 +1090,7 @@
  .rec-row.diff { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.4); }
  .rec-row.miss { background: var(--red-soft); border-color: rgba(227, 6, 19, 0.4); }
  .rec-row.extra { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.4); }
-
+ 
  /* MODAL */
  .modal-backdrop {
  position: fixed;
@@ -1166,7 +1166,7 @@
  border: 1.5px solid var(--red);
  color: var(--text);
  }
-
+ 
  .toast {
  position: fixed;
  top: 72px;
@@ -1268,7 +1268,7 @@
  justify-content: space-between;
  align-items: center;
  }
-
+ 
  .compensi-accordion {
  margin-top: 10px;
  border-top: 1px solid var(--border);
@@ -1330,9 +1330,9 @@
 </style>
 </head>
 <body>
-
+ 
 <div id="toast" class="toast"></div>
-
+ 
 <header class="topbar">
  <div class="topbar-inner">
  <div class="brand">
@@ -1360,9 +1360,9 @@
  </div>
  </div>
 </header>
-
+ 
 <main class="container">
-
+ 
  <!-- TAB 1: NUOVA INSTALLAZIONE -->
  <section id="view-new">
  <div id="editModeBanner" class="card hidden" style="border-color: var(--amber); background: var(--amber-soft); padding: 12px 14px;">
@@ -1379,7 +1379,7 @@
  <h2 class="card-title-upper">Dati Installazione</h2>
  <button type="button" class="reset-link" onclick="resetInstallForm()">Azzera</button>
  </div>
-
+ 
  <div class="two-col-inputs">
  <div class="input-group">
  <label class="input-label">Codice Contratto *</label>
@@ -1390,13 +1390,13 @@
  <input type="date" id="installDateInput" class="input-field">
  </div>
  </div>
-
+ 
  <div class="input-group" style="margin-bottom:0;">
  <label class="input-label">Note Installazione</label>
  <textarea id="installNotesInput" class="textarea-field" placeholder="Eventuali dettagli extra sull'impianto..."></textarea>
  </div>
  </div>
-
+ 
  <div class="card" id="kitConfigCard">
  <div class="card-header">
  <div style="display:flex; align-items:center; gap:8px;">
@@ -1405,9 +1405,9 @@
  </div>
  <div style="font-size:12px; font-weight:700; color:var(--muted);">Giacenza Kit: <span id="kitStockHeader" style="color:var(--text); font-weight:800;">7</span></div>
  </div>
-
+ 
  <div id="kitGridContainer" class="kit-grid"></div>
-
+ 
  <!-- Scelta SIM Obbligatoria -->
  <div id="simSection" class="mok-box hidden">
  <label class="input-label">SIM Centralina <span class="req-tag">OBBLIGATORIA</span></label>
@@ -1426,7 +1426,7 @@
  </button>
  </div>
  </div>
-
+ 
  <!-- Scelta Colore MOK Obbligatoria quando Premium selezionato -->
  <div id="mokSection" class="mok-box hidden">
  <label class="input-label">Colore MOK incluso nel Premium <span class="req-tag">OBBLIGATORIO</span></label>
@@ -1442,10 +1442,10 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="deviceGroupsContainer"></div>
  </section>
-
+ 
  <!-- TAB 2: MANUTENZIONI -->
  <section id="view-maint" class="hidden">
  <div id="maintEditModeBanner" class="card hidden" style="border-color: var(--amber); background: var(--amber-soft); padding: 12px 14px;">
@@ -1457,13 +1457,13 @@
  <button type="button" class="sec-btn" style="border-color:var(--amber); color:var(--text);" onclick="cancelEditMaintenance()">Annulla</button>
  </div>
  </div>
-
+ 
  <div class="card">
  <div class="card-header">
  <h2 class="card-title-upper">Dati Manutenzione</h2>
  <button type="button" class="reset-link" onclick="resetMaintForm()">Azzera</button>
  </div>
-
+ 
  <div class="two-col-inputs">
  <div class="input-group">
  <label class="input-label">Numero Installazione *</label>
@@ -1474,7 +1474,7 @@
  <input type="date" id="maintDateInput" class="input-field">
  </div>
  </div>
-
+ 
  <div class="input-group">
  <label class="input-label">Tipologia Manutenzione</label>
  <div id="maintTypeCard" class="kit-card active" onclick="toggleMaintType()">
@@ -1488,17 +1488,17 @@
  <div class="kit-pill-badge">Compenso Fisso: 30,00 €</div>
  </div>
  </div>
-
+ 
  <div class="input-group" style="margin-bottom:0;">
  <label class="input-label">Note Intervento</label>
  <textarea id="maintNotesInput" class="textarea-field" placeholder="Dettagli ampliamento o posizionamento nuovi sensori..."></textarea>
  </div>
  </div>
-
+ 
  <div id="maintDeviceGroupsContainer"></div>
-
+ 
  </section>
-
+ 
  <!-- TAB 3: COMPENSI & CONTROLLO PROSPETTO -->
  <section id="view-history" class="hidden">
  <!-- HERO KPI MESE SEPARATO + TOTALE COMPLESSIVO + TENDINE ELENCHI -->
@@ -1510,12 +1510,12 @@
  <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="exportMonthPDF()">📄 PDF</button>
  </div>
  </div>
-
+ 
  <div id="monthSelectorRow" class="input-group" style="margin-bottom:12px;">
  <label class="input-label">Mese di Riferimento</label>
  <select id="compensiMonthSelect" class="select-field" onchange="syncMonthSelectors(this.value)"></select>
  </div>
-
+ 
  <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px; margin-bottom:10px;">
  <div style="background:var(--surface); border:1px solid var(--border); border-left:3.5px solid var(--red); border-radius:14px; padding:11px 12px;">
  <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
@@ -1524,7 +1524,7 @@
  </div>
  <div id="headerInstTotal" style="font-size:19px; font-weight:900; letter-spacing:-0.02em; margin-top:5px; font-variant-numeric:tabular-nums;">0,00 €</div>
  </div>
-
+ 
  <div style="background:var(--surface); border:1px solid var(--border); border-left:3.5px solid var(--amber); border-radius:14px; padding:11px 12px;">
  <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
  <span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Manut. AMPL</span>
@@ -1533,7 +1533,7 @@
  <div id="headerMaintTotal" style="font-size:19px; font-weight:900; letter-spacing:-0.02em; margin-top:5px; font-variant-numeric:tabular-nums;">0,00 €</div>
  </div>
  </div>
-
+ 
  <div style="background:var(--surface-3); border:1px dashed var(--border-strong); border-radius:12px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
  <div>
  <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted);">Totale Complessivo</div>
@@ -1541,7 +1541,7 @@
  </div>
  <div id="headerMonthTotal" style="font-size:17px; font-weight:900; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap;">0,00 €</div>
  </div>
-
+ 
  <!-- MENÙ A TENDINA APRIBILI DAL RIQUADRO RIEPILOGO MESE -->
  <div class="compensi-accordion">
  <div class="input-group" style="margin-bottom:8px;">
@@ -1550,7 +1550,7 @@
  <button class="sec-btn" style="padding:0 11px;" onclick="clearSearch()" title="Pulisci">✕</button>
  </div>
  </div>
-
+ 
  <button type="button" id="toggleInstListBtn" class="compensi-acc-toggle" onclick="toggleCompensiAccordion('inst')">
  <span style="display:flex; align-items:center; gap:7px;">
  <span style="width:7px; height:7px; border-radius:50%; background:var(--red); display:inline-block;"></span>
@@ -1559,7 +1559,7 @@
  <span class="compensi-acc-chevron">▾</span>
  </button>
  <div id="compensiInstListBody" class="compensi-acc-body hidden"></div>
-
+ 
  <button type="button" id="toggleMaintListBtn" class="compensi-acc-toggle maint" style="margin-top:8px;" onclick="toggleCompensiAccordion('maint')">
  <span style="display:flex; align-items:center; gap:7px;">
  <span style="width:7px; height:7px; border-radius:50%; background:var(--amber); display:inline-block;"></span>
@@ -1570,7 +1570,7 @@
  <div id="compensiMaintListBody" class="compensi-acc-body hidden"></div>
  </div>
  </div>
-
+ 
  <div class="card">
  <div class="card-header">
  <div>
@@ -1588,7 +1588,7 @@
  <div id="reconciliationResult"></div>
  </div>
  </section>
-
+ 
  <!-- TAB 4: INVENTARIO -->
  <section id="view-inventory" class="hidden">
  <div class="card">
@@ -1599,7 +1599,7 @@
  </div>
  <button class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportInventoryPDF()">📄 Esporta PDF</button>
  </div>
-
+ 
  <div class="quick-box">
  <div class="quick-header">
  <span>CARICO RAPIDO</span>
@@ -1641,13 +1641,13 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="inventoryListContainer"></div>
  </section>
-
+ 
  <!-- TAB 5: STORICO (Carichi Materiale, Items Installati) -->
  <section id="view-archive" class="hidden">
-
+ 
  <!-- 2. CARICHI MATERIALE (senza dicitura Storico) -->
  <div class="card" id="stockLoadsHistoryCard">
  <div class="card-header">
@@ -1657,18 +1657,18 @@
  </div>
  <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportStockLoadsPDF()">📄 Esporta PDF</button>
  </div>
-
+ 
  <div class="stats-filter-row">
  <button type="button" class="stats-pill-btn active" data-load-mode="month" onclick="setStockLoadFilterMode('month')">Mese Selezionato</button>
  <button type="button" class="stats-pill-btn" data-load-mode="range" onclick="setStockLoadFilterMode('range')">Periodo Storico</button>
  <button type="button" class="stats-pill-btn" data-load-mode="all" onclick="setStockLoadFilterMode('all')">Totale Storico</button>
  </div>
-
+ 
  <div id="stockLoadMonthControls" class="input-group" style="margin-bottom:10px;">
  <label class="input-label">Mese di Riferimento</label>
  <select id="stockLoadMonthSelect" class="select-field" onchange="renderStockLoadsHistory()"></select>
  </div>
-
+ 
  <div id="stockLoadRangeControls" class="two-col-inputs hidden">
  <div class="input-group" style="margin-bottom:10px;">
  <label class="input-label">Dal Giorno</label>
@@ -1679,14 +1679,14 @@
  <input type="date" id="stockLoadDateTo" class="input-field" onchange="renderStockLoadsHistory()">
  </div>
  </div>
-
+ 
  <div id="stockLoadSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:10px;">
  Carichi registrati: 0
  </div>
-
+ 
  <div id="stockLoadsListContainer"></div>
  </div>
-
+ 
  <!-- 3. ITEMS INSTALLATI -->
  <div class="card" id="mountedItemsCard">
  <div class="card-header">
@@ -1696,18 +1696,18 @@
  </div>
  <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()">📄 Esporta PDF</button>
  </div>
-
+ 
  <div class="stats-filter-row">
  <button type="button" class="stats-pill-btn active" data-stats-mode="month" onclick="setMountedStatsMode('month')">Mese Selezionato</button>
  <button type="button" class="stats-pill-btn" data-stats-mode="range" onclick="setMountedStatsMode('range')">Periodo Storico</button>
  <button type="button" class="stats-pill-btn" data-stats-mode="all" onclick="setMountedStatsMode('all')">Totale Storico</button>
  </div>
-
+ 
  <div id="mountedMonthControls" class="input-group" style="margin-bottom:10px;">
  <label class="input-label">Mese di Riferimento</label>
  <select id="statsMonthSelect" class="select-field" onchange="renderMountedItemsStats()"></select>
  </div>
-
+ 
  <div id="mountedRangeControls" class="two-col-inputs hidden">
  <div class="input-group" style="margin-bottom:10px;">
  <label class="input-label">Dal Giorno</label>
@@ -1718,7 +1718,7 @@
  <input type="date" id="statsDateTo" class="input-field" onchange="renderMountedItemsStats()">
  </div>
  </div>
-
+ 
  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
  <div id="mountedSummaryBadge" style="font-size:12px; font-weight:700; color:var(--muted);">Totale items montati: 0</div>
  <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer;">
@@ -1726,11 +1726,11 @@
  Dettaglio mese per mese
  </label>
  </div>
-
+ 
  <div id="mountedItemsListContainer"></div>
  </div>
  </section>
-
+ 
  <!-- SEZIONE IMPOSTAZIONI (Accessibile dall'ingranaggio in alto a destra) -->
  <section id="view-settings" class="hidden">
  <div class="card">
@@ -1740,7 +1740,7 @@
  <div class="card-sub">Dati separati tra L.Migliorino (LN6584) e A.Vasta (A91301) su archivi e Google Fogli dedicati</div>
  </div>
  </div>
-
+ 
  <div class="input-group">
  <label class="input-label">Profilo Attivo su questo Dispositivo</label>
  <select id="profileSelect" class="select-field" onchange="switchProfile(this.value)">
@@ -1748,7 +1748,7 @@
  <option value="andrea">A.Vasta (A91301)</option>
  </select>
  </div>
-
+ 
  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-bottom:12px;">
  <div>
  <div style="font-size:12.5px; font-weight:700;">Blocca profilo su questo telefono</div>
@@ -1756,7 +1756,7 @@
  </div>
  <input type="checkbox" id="lockProfileChk" style="width:20px; height:20px; accent-color:var(--red);" onchange="toggleProfileLock(this.checked)">
  </div>
-
+ 
  <div class="input-group">
  <label class="input-label" id="cloudUrlLabel">URL Web App Google Apps Script (/exec) — L.Migliorino (LN6584)</label>
  <input type="url" id="cloudUrlInput" class="input-field" placeholder="https://script.google.com/macros/s/.../exec">
@@ -1769,9 +1769,9 @@
  <div id="cloudStatusText" class="card-sub" style="margin-top:8px;"></div>
  </div>
  </section>
-
+ 
 </main>
-
+ 
 <!-- FLOATING SUMMARY PILL: NUOVA INSTALLAZIONE -->
 <div id="newFloatingBar" class="floating-bar">
  <div class="floating-inner">
@@ -1783,7 +1783,7 @@
  <button type="button" id="saveInstallBtn" class="primary-btn" onclick="openInstallConfirmModal()">✓ Salva Impianto</button>
  </div>
 </div>
-
+ 
 <!-- FLOATING SUMMARY PILL: NUOVA MANUTENZIONE -->
 <div id="maintFloatingBar" class="floating-bar hidden">
  <div class="floating-inner">
@@ -1795,7 +1795,7 @@
  <button type="button" id="saveMaintBtn" class="primary-btn" onclick="openMaintConfirmModal()">✓ Salva AMPL</button>
  </div>
 </div>
-
+ 
 <!-- FLOATING SUMMARY PILL: BOZZA INVENTARIO -->
 <div id="invFloatingBar" class="floating-bar hidden">
  <div class="floating-inner">
@@ -1809,7 +1809,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- NUOVO DOCK INFERIORE A 5 SCHEDE -->
 <div class="bottom-dock-wrap">
  <nav class="bottom-nav">
@@ -1847,7 +1847,7 @@
  </button>
  </nav>
 </div>
-
+ 
 <!-- MODAL SCELTA VARIANTE -->
 <div id="variantPickerModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -1864,7 +1864,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL CONFERMA MANUTENZIONE -->
 <div id="maintConfirmModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -1879,7 +1879,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL CONFERMA INSTALLAZIONE -->
 <div id="installConfirmModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -1894,7 +1894,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL CONFERMA INVENTARIO -->
 <div id="invConfirmModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -1909,7 +1909,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL DOPPIA CONFERMA AZZERA SEZIONE INVENTARIO -->
 <div id="invResetSectionModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invResetSectionModal')">
  <div class="modal-sheet">
@@ -1921,7 +1921,7 @@
  <div id="invResetSecFoot" class="modal-foot"></div>
  </div>
 </div>
-
+ 
 <!-- MODAL VARIAZIONE QUANTITA' INVENTARIO (+/-) -->
 <div id="invDeltaModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invDeltaModal')">
  <div class="modal-sheet">
@@ -1946,7 +1946,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL CONFERMA AGGIUNTA SIM VODAFONE CON KIT -->
 <div id="kitSimPromptModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -1971,7 +1971,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL CONFERMA DE-KITTING (CENTRALINA GUASTA) -->
 <div id="dekitPromptModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -1994,7 +1994,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL DETTAGLIO INSTALLAZIONI PER ITEM -->
 <div id="itemInstDrilldownModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('itemInstDrilldownModal')">
  <div class="modal-sheet">
@@ -2008,7 +2008,7 @@
  </div>
  </div>
 </div>
-
+ 
 <!-- MODAL DISDETTA / ELIMINA -->
 <div id="deleteInstModal" class="modal-backdrop">
  <div class="modal-sheet">
@@ -2022,18 +2022,18 @@
  </div>
  </div>
 </div>
-
+ 
 <script>
 const BASE_STORAGE_KEY = 'vsr_compensi_inv_data_v12';
 const LEGACY_KEYS = ['vsr_compensi_inv_data_v11', 'vsr_compensi_inv_data_v10', 'vsr_compensi_inv_data_v9', 'vsr_compensi_inv_data_v8', 'vsr_compensi_inv_data_v7', 'vsr_compensi_inv_data_v6', 'vsr_compensi_inv_data_v5', 'verisure_app_data_v5'];
 const PROFILE_NAMES = { lorenzo: 'L.Migliorino (LN6584)', andrea: 'A.Vasta (A91301)' };
 const PROFILE_DISPLAY = { lorenzo: 'L.Migliorino (LN6584)', andrea: 'A.Vasta (A91301)' };
 const PROFILE_MATRICOLA = { lorenzo: 'LN6584', andrea: 'A91301' };
-
+ 
 if (window.pdfjsLib) {
  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
-
+ 
 const KITS = [
  { id: 'kit_vsr_home', name: 'VSR Home', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
  { id: 'kit_vsr_bus', name: 'VSR Business', paidCount: 4, baseEuro: 44, isPremium: false, usesKitBox: true },
@@ -2044,12 +2044,12 @@ const KITS = [
  { id: 'kit_prem_gc_home', name: 'Premium GC Home', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true },
  { id: 'kit_prem_gc_bus', name: 'Premium GC Business', paidCount: 5, baseEuro: 55, isPremium: true, usesKitBox: true }
 ];
-
+ 
 const CYLINDER_IDS = [
  'cil_30x30', 'cil_35x30', 'cil_40x30', 'cil_45x30', 'cil_50x30',
  'cil_55x30', 'cil_60x30', 'cil_65x30', 'cil_70x30'
 ];
-
+ 
 const VARIANT_GROUPS = {
  mok_group: {
  title: 'Seleziona Colore MOK',
@@ -2090,17 +2090,17 @@ const VARIANT_GROUPS = {
  variants: CYLINDER_IDS.map(cid => ({ id: cid }))
  }
 };
-
+ 
 const REAL_VARIANT_IDS = [
  ...CYLINDER_IDS,
  'mok_n', 'mok_b',
  'solar_old', 'solar_new',
  'tel_rosso', 'tel_grigio'
 ];
-
+ 
 const ITEMS_CATALOG = [
  { id: 'kit', code: '199014', name: 'Kit', group: 'Kit Base', paid: false, defaultQty: 7, hideInInstall: true },
-
+ 
  { id: 'shock', code: '121295', name: 'Shock', group: 'Dispositivi & Sensori', paid: true, defaultQty: 63 },
  { id: 'foto', code: '120213', name: 'Fotocamere', group: 'Dispositivi & Sensori', paid: true, defaultQty: 13 },
  { id: 'aquila_new', code: '120264', name: 'Aquila', group: 'Dispositivi & Sensori', paid: true, defaultQty: 0 },
@@ -2114,7 +2114,7 @@ const ITEMS_CATALOG = [
  { id: 'svk', code: '131179IT', name: 'SVK', group: 'Dispositivi & Sensori', paid: true, defaultQty: 2 },
  { id: 'pulsante', code: '121770', name: 'Pulsante Sos', group: 'Dispositivi & Sensori', paid: true, defaultQty: 9 },
  { id: 'fumo', code: '121480', name: 'Rilevatore Fumo', group: 'Dispositivi & Sensori', paid: true, defaultQty: 2 },
-
+ 
  { id: 'cam_xl', code: '322052', name: 'Cam Arlo XL', group: 'Telecamere & Video', paid: true, defaultQty: 4 },
  { id: 'cam_wired', code: '322060', name: 'Cam Arlo Wired', group: 'Telecamere & Video', paid: true, defaultQty: 4 },
  { id: 'doorbell', code: '323001', name: 'Doorbell', group: 'Telecamere & Video', paid: true, defaultQty: 2 },
@@ -2122,7 +2122,7 @@ const ITEMS_CATALOG = [
  { id: 'solar_old', code: '326600', name: 'Pannello Solare Vecchio', group: 'Telecamere & Video', paid: true, defaultQty: 2, hideInInstall: true },
  { id: 'solar_new', code: '327600', name: 'Pannello Solare Nuovo', group: 'Telecamere & Video', paid: true, defaultQty: 2, hideInInstall: true },
  { id: 'wifi_ext', code: '153184', name: 'WiFi Extender', group: 'Telecamere & Video', paid: true, defaultQty: 3 },
-
+ 
  { id: 'smartlock', code: '131790', name: 'SmartLock', group: 'SmartLock & Cilindri', paid: true, defaultQty: 2 },
  { id: 'cil_30x30', code: '131560', name: 'Cilindro 30x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
  { id: 'cil_35x30', code: '131561', name: 'Cilindro 35x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
@@ -2133,7 +2133,7 @@ const ITEMS_CATALOG = [
  { id: 'cil_60x30', code: '131566', name: 'Cilindro 60x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
  { id: 'cil_65x30', code: '131567', name: 'Cilindro 65x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
  { id: 'cil_70x30', code: '131568', name: 'Cilindro 70x30', group: 'SmartLock & Cilindri', paid: false, defaultQty: 1, hideInInstall: true },
-
+ 
  { id: 'tel_group', code: '280785/786', name: 'Telecomando', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 0, isGroupSelector: true },
  { id: 'tel_rosso', code: '280785', name: 'Telecomando Rosso', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 2, hideInInstall: true },
  { id: 'tel_grigio', code: '280786', name: 'Telecomando Grigio', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 2, hideInInstall: true },
@@ -2145,11 +2145,11 @@ const ITEMS_CATALOG = [
  { id: 'key_verde', code: '131373', name: 'Chiave Verde', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
  { id: 'key_rosa', code: '131375', name: 'Chiave Rosa', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
  { id: 'key_turchese', code: '131376', name: 'Chiave Turchese', group: 'Telecomandi, Chiavi & NFC', paid: false, defaultQty: 5 },
-
+ 
  { id: 'sim_vodafone', code: '203107', name: 'SIM Vodafone', group: 'SIM', paid: false, defaultQty: 4, hideInInstall: true },
  { id: 'sim_tim', code: '203111', name: 'SIM TIM', group: 'SIM', paid: false, defaultQty: 4, hideInInstall: true },
  { id: 'sim_orange', code: '203117', name: 'SIM Orange', group: 'SIM', paid: false, defaultQty: 4, hideInInstall: true },
-
+ 
  { id: 'bat_centr', code: '205086', name: 'Batteria Centralina (Verde)', group: 'Batterie', paid: false, defaultQty: 4, hideInInstall: true },
  { id: 'bat_aaa', code: '205036', name: 'Ministilo AAA', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
  { id: 'bat_tel', code: '7008', name: 'Batteria Telecomando', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
@@ -2158,7 +2158,7 @@ const ITEMS_CATALOG = [
  { id: 'bat_mok', code: '205114', name: 'Batteria MOK Litio (Ministilo)', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true },
  { id: 'bat_aquila', code: '205112', name: 'Batterie Stilo Litio Aquila', group: 'Batterie', paid: false, defaultQty: 0, hideInInstall: true }
 ];
-
+ 
 /* CONTENUTO COMPLETO DI OGNI SINGOLO KIT (Scorporo Items Installati & De-kitting) */
 const KIT_CONTENTS_BREAKDOWN = [
  { id: 'shock', qty: 1 }, // 1 Shock (121295)
@@ -2172,13 +2172,13 @@ const KIT_CONTENTS_BREAKDOWN = [
  { id: 'key_bianca', qty: 1 }, // 1 Chiave Bianca (131370)
  { id: 'key_rossa', qty: 1 } // 1 Chiave Rossa (131372)
 ];
-
+ 
 const SIM_LABELS = {
  sim_vodafone: 'SIM Vodafone',
  sim_tim: 'SIM TIM',
  sim_orange: 'SIM Orange'
 };
-
+ 
 let currentProfile = 'lorenzo';
 let appState = {
  inventory: {},
@@ -2190,7 +2190,7 @@ let appState = {
  lightTheme: false,
  cloudUrl: ''
 };
-
+ 
 let currentTab = 'new';
 let selectedKitId = '';
 let selectedMok = '';
@@ -2207,17 +2207,17 @@ let activePickerContext = 'new';
 let inventoryDraft = {};
 let pendingDeleteInstallId = null;
 let editingInstallId = null;
-
+ 
 function getProfileStorageKey(prof) {
  return `${BASE_STORAGE_KEY}_${prof}`;
 }
-
+ 
 function initProfileSelection() {
  const params = new URLSearchParams(window.location.search);
  const urlProf = (params.get('profilo') || '').toLowerCase();
  const isLocked = localStorage.getItem('vsr_profile_locked') === '1';
  const savedProf = localStorage.getItem('vsr_active_profile');
-
+ 
  if (isLocked && (savedProf === 'lorenzo' || savedProf === 'andrea')) {
  currentProfile = savedProf;
  } else if (urlProf === 'andrea' || urlProf === 'lorenzo') {
@@ -2229,7 +2229,7 @@ function initProfileSelection() {
  }
  localStorage.setItem('vsr_active_profile', currentProfile);
 }
-
+ 
 function buildDefaultInventory() {
  const inv = {};
  ITEMS_CATALOG.forEach(item => {
@@ -2239,7 +2239,7 @@ function buildDefaultInventory() {
  });
  return inv;
 }
-
+ 
 function loadState() {
  const key = getProfileStorageKey(currentProfile);
  let raw = localStorage.getItem(key);
@@ -2284,13 +2284,13 @@ function loadState() {
  }
  updateProfileControlsUI();
 }
-
+ 
 function saveStateLocal() {
  try {
  localStorage.setItem(getProfileStorageKey(currentProfile), JSON.stringify(appState));
  } catch (e) {}
 }
-
+ 
 function switchProfile(newProf) {
  if (localStorage.getItem('vsr_profile_locked') === '1') {
  showToast('Profilo bloccato su questo dispositivo');
@@ -2318,15 +2318,15 @@ function switchProfile(newProf) {
  restoreFromCloud(false);
  }
 }
-
+ 
 function toggleProfileLock(locked) {
  localStorage.setItem('vsr_profile_locked', locked ? '1' : '0');
  updateProfileControlsUI();
- showToast(locked
- ? `Profilo ${PROFILE_NAMES[currentProfile]} bloccato su questo dispositivo`
+ showToast(locked 
+ ? `Profilo ${PROFILE_NAMES[currentProfile]} bloccato su questo dispositivo` 
  : 'Blocco profilo rimosso');
 }
-
+ 
 function updateProfileControlsUI() {
  const label = PROFILE_NAMES[currentProfile];
  const isLocked = localStorage.getItem('vsr_profile_locked') === '1';
@@ -2342,7 +2342,7 @@ function updateProfileControlsUI() {
  const chk = document.getElementById('lockProfileChk');
  if (chk) chk.checked = isLocked;
 }
-
+ 
 function showToast(msg, undoCallback) {
  const t = document.getElementById('toast');
  t.innerHTML = '';
@@ -2364,35 +2364,35 @@ function showToast(msg, undoCallback) {
  clearTimeout(window._toastTimer);
  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, undoCallback ? 4500 : 2800);
 }
-
+ 
 function formatEuro(val) {
  if (appState.privacyMode) return '••••• €';
  return Number(val || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
-
+ 
 function formatEuroPlain(val) {
  return Number(val || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
-
+ 
 function computeCompensation(paidElements) {
  if (paidElements <= 0) return 0;
  if (paidElements <= 10) return paidElements * 11;
  return (10 * 11) + ((paidElements - 10) * 5);
 }
-
+ 
 function togglePrivacy() {
  appState.privacyMode = !appState.privacyMode;
  saveStateLocal();
  updateTopToggles();
  renderAll();
 }
-
+ 
 function toggleTheme() {
  appState.lightTheme = !appState.lightTheme;
  saveStateLocal();
  updateTopToggles();
 }
-
+ 
 function updateTopToggles() {
  document.documentElement.classList.toggle('light-theme', appState.lightTheme);
  document.body.classList.toggle('light-theme', appState.lightTheme);
@@ -2401,7 +2401,7 @@ function updateTopToggles() {
  document.getElementById('themeToggleBtn').textContent = appState.lightTheme ? '🌙' : '☀️';
  document.getElementById('privacyToggleBtn').textContent = appState.privacyMode ? '🙈' : '👁️';
 }
-
+ 
 function setTodayDateInput() {
  const el = document.getElementById('installDateInput');
  if (!el.value) {
@@ -2412,7 +2412,7 @@ function setTodayDateInput() {
  el.value = `${yyyy}-${mm}-${dd}`;
  }
 }
-
+ 
 function switchTab(tab) {
  currentTab = tab;
  ['new', 'maint', 'history', 'inventory', 'archive', 'settings'].forEach(t => {
@@ -2435,20 +2435,20 @@ function switchTab(tab) {
  if (tab === 'archive') renderArchiveTab();
  if (tab === 'settings') renderSettingsTab();
 }
-
+ 
 function renderArchiveTab() {
  renderHistoryTab();
  renderStockLoadsHistory();
  renderMountedItemsStats();
 }
-
+ 
 let openCompensiAccordions = { inst: false, maint: false };
-
+ 
 function toggleCompensiAccordion(type) {
  openCompensiAccordions[type] = !openCompensiAccordions[type];
  updateCompensiAccordionUI();
 }
-
+ 
 function updateCompensiAccordionUI() {
  const instBtn = document.getElementById('toggleInstListBtn');
  const instBody = document.getElementById('compensiInstListBody');
@@ -2463,7 +2463,7 @@ function updateCompensiAccordionUI() {
  maintBody.classList.toggle('hidden', !openCompensiAccordions.maint);
  }
 }
-
+ 
 function highlightCodeMatch(codeStr, rawQuery) {
  const safeCode = escapeHtml(codeStr || '');
  const q = (rawQuery || '').trim();
@@ -2472,7 +2472,7 @@ function highlightCodeMatch(codeStr, rawQuery) {
  const regex = new RegExp(`(${escapedQ})`, 'gi');
  return safeCode.replace(regex, '<mark class="code-hl">$1</mark>');
 }
-
+ 
 function handleSearchCodeInput() {
  const q = (document.getElementById('searchCodeInput').value || '').trim().toLowerCase();
  if (q.length === 0) {
@@ -2486,7 +2486,7 @@ function handleSearchCodeInput() {
  }
  renderHistoryTab();
 }
-
+ 
 function syncMonthSelectors(val) {
  ['compensiMonthSelect'].forEach(id => {
  const el = document.getElementById(id);
@@ -2494,7 +2494,7 @@ function syncMonthSelectors(val) {
  });
  renderHistoryTab();
 }
-
+ 
 function updateFloatingBars() {
  document.getElementById('newFloatingBar').classList.toggle('hidden', currentTab !== 'new');
  const maintBar = document.getElementById('maintFloatingBar');
@@ -2503,7 +2503,7 @@ function updateFloatingBars() {
  document.getElementById('invFloatingBar').classList.toggle('hidden', currentTab !== 'inventory' || dirtyKeys.length === 0);
  document.getElementById('dirtyCountLabel').textContent = dirtyKeys.length + (dirtyKeys.length === 1 ? ' item' : ' items');
 }
-
+ 
 function selectKit(kitId) {
  selectedKitId = (selectedKitId === kitId) ? '' : kitId;
  const kit = getSelectedKit();
@@ -2519,55 +2519,55 @@ function selectKit(kitId) {
  renderNewTab();
  renderMaintTab();
 }
-
+ 
 function selectMok(mokId) {
  selectedMok = mokId;
  renderNewTab();
  renderMaintTab();
 }
-
+ 
 function selectSim(simId) {
  selectedSim = simId;
  renderNewTab();
  renderMaintTab();
 }
-
+ 
 function getSelectedKit() {
  if (!selectedKitId) return null;
  return KITS.find(k => k.id === selectedKitId) || null;
 }
-
+ 
 function editInstallation(id) {
  const inst = appState.installations.find(i => i.id === id);
  if (!inst) return;
-
+ 
  editingInstallId = id;
  document.getElementById('clientCodeInput').value = inst.clientCode || '';
  document.getElementById('installNotesInput').value = inst.notes || '';
-
+ 
  if (inst.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(inst.dateStr)) {
  const [dd, mm, yyyy] = inst.dateStr.split('/');
  document.getElementById('installDateInput').value = `${yyyy}-${mm}-${dd}`;
  }
-
+ 
  selectedKitId = KITS.some(k => k.id === inst.kitId) ? inst.kitId : '';
-
+ 
  selectedSim = '';
  if (inst.simName) {
  const simEntry = Object.entries(SIM_LABELS).find(([, lbl]) => lbl === inst.simName);
  if (simEntry) selectedSim = simEntry[0];
  }
-
+ 
  selectedMok = '';
  if (inst.mokColor === 'Mok Bianco') selectedMok = 'mok_b';
  else if (inst.mokColor === 'Mok Nero') selectedMok = 'mok_n';
-
+ 
  currentSelection = {};
  variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
  maintSelection = {};
  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
  editingMaintId = null;
-
+ 
  (inst.devices || []).forEach(d => {
  currentSelection[d.id] = (currentSelection[d.id] || 0) + d.qty;
  if (CYLINDER_IDS.includes(d.id)) {
@@ -2583,19 +2583,19 @@ function editInstallation(id) {
  for (let k = 0; k < d.qty; k++) variantHistory.tel_group.push(d.id);
  }
  });
-
+ 
  switchTab('new');
  renderNewTab();
  window.scrollTo({ top: 0, behavior: 'smooth' });
  showToast(`Modifica contratto #${inst.clientCode}`);
 }
-
+ 
 function cancelEditInstallation() {
  editingInstallId = null;
  resetInstallForm();
  showToast('Modifica annullata');
 }
-
+ 
 function resetInstallForm() {
  editingInstallId = null;
  document.getElementById('clientCodeInput').value = '';
@@ -2615,7 +2615,7 @@ function resetInstallForm() {
  renderMaintTab();
  showToast('Campi azzerati');
 }
-
+ 
 /* FINESTRA DI SCELTA VARIANTE */
 function openVariantPickerModal(groupKey, context = 'new') {
  const cfg = VARIANT_GROUPS[groupKey];
@@ -2626,7 +2626,7 @@ function openVariantPickerModal(groupKey, context = 'new') {
  document.getElementById('variantModalTitle').innerHTML = `${escapeHtml(cfg.title)} <span class="req-tag">OBBLIGATORIA</span>`;
  document.getElementById('variantModalDesc').textContent = cfg.desc;
  document.getElementById('variantCancelBtn').textContent = cfg.cancelLabel;
-
+ 
  const grid = document.getElementById('variantOptionsGrid');
  grid.innerHTML = cfg.variants.map(v => {
  const item = ITEMS_CATALOG.find(i => i.id === v.id);
@@ -2643,17 +2643,17 @@ function openVariantPickerModal(groupKey, context = 'new') {
  </button>
  `;
  }).join('');
-
+ 
  document.getElementById('variantPickerModal').classList.add('open');
 }
-
+ 
 function pickVariantForGroup(variantId) {
  const groupKey = activePickerGroupKey;
  if (!groupKey) return;
  const isMaint = activePickerContext === 'maint';
  const selObj = isMaint ? maintSelection : currentSelection;
  const histObj = isMaint ? maintVariantHistory : variantHistory;
-
+ 
  selObj[variantId] = (selObj[variantId] || 0) + 1;
  if (!histObj[groupKey]) histObj[groupKey] = [];
  histObj[groupKey].push(variantId);
@@ -2665,7 +2665,7 @@ function pickVariantForGroup(variantId) {
  else renderNewTab();
  showToast(`Aggiunto ${item ? item.name : variantId}`);
 }
-
+ 
 function cancelPendingGroupAdd() {
  const groupKey = activePickerGroupKey;
  const isMaint = activePickerContext === 'maint';
@@ -2681,15 +2681,15 @@ function cancelPendingGroupAdd() {
  else renderNewTab();
  showToast('Selezione annullata');
 }
-
+ 
 function changeItemSel(itemId, delta) {
  const cur = currentSelection[itemId] || 0;
  const next = Math.max(0, cur + delta);
  if (next === cur) return;
-
+ 
  if (next === 0) delete currentSelection[itemId];
  else currentSelection[itemId] = next;
-
+ 
  if (VARIANT_GROUPS[itemId]) {
  if (delta > 0) {
  renderNewTab();
@@ -2704,11 +2704,11 @@ function changeItemSel(itemId, delta) {
  }
  }
  }
-
+ 
  renderNewTab();
  renderMaintTab();
 }
-
+ 
 function applyBatteryRulesForDevice(deviceId, qty, addDeduct) {
  if (!qty || qty <= 0) return;
  switch (deviceId) {
@@ -2741,12 +2741,12 @@ function applyBatteryRulesForDevice(deviceId, qty, addDeduct) {
  break;
  }
 }
-
+ 
 function calculateCurrentInstall() {
  const kit = getSelectedKit();
  let paidElements = kit ? kit.paidCount : 0;
  const selectedDevices = [];
-
+ 
  ITEMS_CATALOG.forEach(item => {
  if (item.isGroupSelector) return;
  const isSelectedRealVariant = REAL_VARIANT_IDS.includes(item.id);
@@ -2757,39 +2757,37 @@ function calculateCurrentInstall() {
  selectedDevices.push({ ...item, qty });
  }
  });
-
+ 
  const stockDeductions = {};
  const addDeduct = (id, q) => {
  if (!q) return;
  stockDeductions[id] = (stockDeductions[id] || 0) + q;
  };
-
+ 
  if (kit && kit.usesKitBox) {
  addDeduct('kit', 1);
  if (selectedSim) {
  addDeduct(selectedSim, 1);
  }
-
+ 
+ // 1 Shock extra (fuori dalla scatola Kit) + le sue 2 ministilo AAA
  addDeduct('shock', 1);
  applyBatteryRulesForDevice('shock', 1, addDeduct);
-
- addDeduct('foto', 1);
- applyBatteryRulesForDevice('foto', 1, addDeduct);
-
+ 
  if (kit.isPremium) {
  addDeduct('zv_el', 1);
  addDeduct('zv_can', 1);
  applyBatteryRulesForDevice('zerovision', 1, addDeduct);
-
+ 
  addDeduct('nfc_sticker', 3);
-
+ 
  if (selectedMok === 'mok_n' || selectedMok === 'mok_b') {
  addDeduct(selectedMok, 1);
  applyBatteryRulesForDevice(selectedMok, 1, addDeduct);
  }
  }
  }
-
+ 
  selectedDevices.forEach(d => {
  if (d.id === 'zerovision') {
  addDeduct('zv_el', d.qty);
@@ -2802,11 +2800,11 @@ function calculateCurrentInstall() {
  }
  applyBatteryRulesForDevice(d.id, d.qty, addDeduct);
  });
-
+ 
  const totalPay = computeCompensation(paidElements);
  return { kit, paidElements, totalPay, selectedDevices, stockDeductions };
 }
-
+ 
 function renderKitCards() {
  const container = document.getElementById('kitGridContainer');
  container.innerHTML = KITS.map(k => {
@@ -2823,7 +2821,7 @@ function renderKitCards() {
  `;
  }).join('');
 }
-
+ 
 function renderVariantBreakdownBadge(groupKey, qty, selMap = currentSelection) {
  const cfg = VARIANT_GROUPS[groupKey];
  if (!cfg || qty <= 0) return '';
@@ -2840,7 +2838,7 @@ function renderVariantBreakdownBadge(groupKey, qty, selMap = currentSelection) {
  ? `<div style="margin-top:5px; font-size:11px; font-weight:700; color:var(--green);">${cfg.badgePrefix}${pickedList.join(', ')}</div>`
  : `<div style="margin-top:5px; font-size:11px; font-weight:700; color:var(--red);">⚠️ Seleziona variante</div>`;
 }
-
+ 
 function renderNewTab() {
  const banner = document.getElementById('editModeBanner');
  const saveBtn = document.getElementById('saveInstallBtn');
@@ -2856,7 +2854,7 @@ function renderNewTab() {
  const kit = getSelectedKit();
  document.getElementById('kitStockHeader').textContent = appState.inventory.kit || 0;
  renderKitCards();
-
+ 
  const simSec = document.getElementById('simSection');
  const showSim = !!(kit && kit.usesKitBox);
  simSec.classList.toggle('hidden', !showSim);
@@ -2869,7 +2867,7 @@ function renderNewTab() {
  b.classList.toggle('active', b.dataset.sim === selectedSim);
  });
  }
-
+ 
  const mokSec = document.getElementById('mokSection');
  const showMok = !!(kit && kit.isPremium);
  mokSec.classList.toggle('hidden', !showMok);
@@ -2881,11 +2879,11 @@ function renderNewTab() {
  b.classList.toggle('active', b.dataset.mok === selectedMok);
  });
  }
-
+ 
  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM'];
  const container = document.getElementById('deviceGroupsContainer');
  let html = '';
-
+ 
  if (!kit) {
  html = `
  <div class="card" style="text-align:center; padding:20px 16px; border-style:dashed;">
@@ -2894,16 +2892,16 @@ function renderNewTab() {
  </div>
  `;
  container.innerHTML = html;
-
+ 
  const calc = calculateCurrentInstall();
  const base11 = Math.min(10, calc.paidElements);
  const extra5 = Math.max(0, calc.paidElements - 10);
- document.getElementById('paidElementsBreakdown').textContent =
+ document.getElementById('paidElementsBreakdown').textContent = 
  `Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
  document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
  return;
  }
-
+ 
  groups.forEach(grp => {
  const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
  if (!items.length) return;
@@ -2924,7 +2922,7 @@ function renderNewTab() {
  } else {
  stockText = `Disp: ${appState.inventory[item.id] || 0}`;
  }
-
+ 
  html += `
  <div class="item-tile ${qty > 0 ? 'selected' : ''}">
  <div>
@@ -2947,17 +2945,17 @@ function renderNewTab() {
  });
  html += `</div>`;
  });
-
+ 
  container.innerHTML = html;
-
+ 
  const calc = calculateCurrentInstall();
  const base11 = Math.min(10, calc.paidElements);
  const extra5 = Math.max(0, calc.paidElements - 10);
- document.getElementById('paidElementsBreakdown').textContent =
+ document.getElementById('paidElementsBreakdown').textContent = 
  `Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
  document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
 }
-
+ 
 function openInstallConfirmModal() {
  const code = document.getElementById('clientCodeInput').value.trim();
  if (!code) {
@@ -2970,26 +2968,26 @@ function openInstallConfirmModal() {
  document.getElementById('clientCodeInput').focus();
  return;
  }
-
+ 
  const calc = calculateCurrentInstall();
  if (!calc.kit) {
  showToast('⚠️ Errore: la scelta della Tipologia Kit è obbligatoria');
  document.getElementById('kitConfigCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
  return;
  }
-
+ 
  if (calc.kit && calc.kit.usesKitBox && !selectedSim) {
  showToast('⚠️ Seleziona obbligatoriamente la SIM installata (Vodafone, TIM o Orange)');
  document.getElementById('simSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
  return;
  }
-
+ 
  if (calc.kit && calc.kit.isPremium && !selectedMok) {
  showToast('⚠️ Seleziona obbligatoriamente il colore del Mok (Nero o Bianco)');
  document.getElementById('mokSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
  return;
  }
-
+ 
  const groupChecks = [
  { groupKey: 'smartlock', varIds: CYLINDER_IDS, msg: '⚠️ Seleziona obbligatoriamente la misura del cilindro per la SmartLock' },
  { groupKey: 'mok_group', varIds: ['mok_n', 'mok_b'], msg: '⚠️ Seleziona il colore del MOK (Nero o Bianco)' },
@@ -3005,7 +3003,7 @@ function openInstallConfirmModal() {
  return;
  }
  }
-
+ 
  const notes = document.getElementById('installNotesInput').value.trim();
  const rawDate = document.getElementById('installDateInput').value;
  const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : new Date().toLocaleDateString('it-IT');
@@ -3014,11 +3012,11 @@ function openInstallConfirmModal() {
  const mokLineHtml = (calc.kit && calc.kit.isPremium)
  ? `<div class="confirm-line"><span>Mok Kit</span><strong>${selectedMok === 'mok_b' ? 'Mok Bianco (incluso nel Premium)' : 'Mok Nero (incluso nel Premium)'}</strong></div>`
  : '';
-
+ 
  const prevInst = editingInstallId !== null ? appState.installations.find(i => i.id === editingInstallId) : null;
  const prevDeduct = (prevInst && prevInst.stockDeductions) ? prevInst.stockDeductions : {};
  const allStockIds = Array.from(new Set([...Object.keys(prevDeduct), ...Object.keys(calc.stockDeductions)]));
-
+ 
  let deductHtml = '';
  allStockIds.forEach(id => {
  const oldQ = prevDeduct[id] || 0;
@@ -3043,12 +3041,12 @@ function openInstallConfirmModal() {
  </div>
  `;
  });
-
+ 
  const devList = calc.selectedDevices.length
  ? calc.selectedDevices.map(d => `${d.qty}× ${d.name}`).join(', ')
  : 'Nessun dispositivo aggiuntivo';
-
- document.querySelector('#installConfirmModal .modal-head strong').textContent =
+ 
+ document.querySelector('#installConfirmModal .modal-head strong').textContent = 
  editingInstallId !== null ? 'Conferma Modifica Installazione' : 'Conferma Nuova Installazione';
  document.getElementById('installConfirmBody').innerHTML = `
  <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
@@ -3069,12 +3067,12 @@ function openInstallConfirmModal() {
  `;
  document.getElementById('installConfirmModal').classList.add('open');
 }
-
+ 
 function commitInstallation() {
  const code = document.getElementById('clientCodeInput').value.trim();
  const notes = document.getElementById('installNotesInput').value.trim();
  const calc = calculateCurrentInstall();
-
+ 
  const rawDate = document.getElementById('installDateInput').value;
  const now = new Date();
  let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -3083,10 +3081,10 @@ function commitInstallation() {
  monthKey = rawDate.slice(0, 7);
  dateStr = rawDate.split('-').reverse().join('/');
  }
-
+ 
  const isEditing = editingInstallId !== null;
  const existingIdx = isEditing ? appState.installations.findIndex(i => i.id === editingInstallId) : -1;
-
+ 
  if (existingIdx !== -1) {
  const oldInst = appState.installations[existingIdx];
  if (oldInst.stockDeductions) {
@@ -3095,11 +3093,11 @@ function commitInstallation() {
  });
  }
  }
-
+ 
  Object.entries(calc.stockDeductions).forEach(([id, q]) => {
  appState.inventory[id] = (appState.inventory[id] || 0) - q;
  });
-
+ 
  const kitId = calc.kit ? calc.kit.id : 'solo_dispositivi';
  const kitName = calc.kit ? calc.kit.name : 'Solo Dispositivi';
  const simName = (calc.kit && calc.kit.usesKitBox && selectedSim) ? (SIM_LABELS[selectedSim] || '') : '';
@@ -3109,7 +3107,7 @@ function commitInstallation() {
  if (mokName) summaryParts.push(mokName);
  calc.selectedDevices.forEach(d => summaryParts.push(`${d.qty}x ${d.name}`));
  if (notes) summaryParts.push(`Note: ${notes}`);
-
+ 
  const recordObj = {
  id: existingIdx !== -1 ? appState.installations[existingIdx].id : Date.now(),
  monthKey,
@@ -3126,17 +3124,17 @@ function commitInstallation() {
  notes,
  summaryText: summaryParts.join(' | ')
  };
-
+ 
  if (existingIdx !== -1) {
  appState.installations[existingIdx] = recordObj;
  } else {
  appState.installations.unshift(recordObj);
  }
-
+ 
  editingInstallId = null;
  saveStateLocal();
  closeModal('installConfirmModal');
-
+ 
  document.getElementById('clientCodeInput').value = '';
  document.getElementById('installNotesInput').value = '';
  selectedKitId = '';
@@ -3148,12 +3146,12 @@ function commitInstallation() {
  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
  editingMaintId = null;
  renderAll();
- showToast(existingIdx !== -1
- ? 'Installazione modificata e inventario riallineato'
+ showToast(existingIdx !== -1 
+ ? 'Installazione modificata e inventario riallineato' 
  : 'Installazione registrata e inventario aggiornato');
  syncToCloud(false);
 }
-
+ 
 /* DISDETTA / ELIMINAZIONE INSTALLAZIONE */
 function openDeleteInstModal(id) {
  const inst = appState.installations.find(i => i.id === id);
@@ -3177,12 +3175,12 @@ function openDeleteInstModal(id) {
  `;
  document.getElementById('deleteInstModal').classList.add('open');
 }
-
+ 
 function closeDeleteInstModal() {
  pendingDeleteInstallId = null;
  closeModal('deleteInstModal');
 }
-
+ 
 function confirmDeleteInstallation(returnMaterial) {
  if (pendingDeleteInstallId === null) return;
  const idx = appState.installations.findIndex(i => i.id === pendingDeleteInstallId);
@@ -3191,30 +3189,30 @@ function confirmDeleteInstallation(returnMaterial) {
  return;
  }
  const inst = appState.installations[idx];
-
+ 
  if (returnMaterial && inst.stockDeductions) {
  Object.entries(inst.stockDeductions).forEach(([itemId, q]) => {
  appState.inventory[itemId] = (appState.inventory[itemId] || 0) + q;
  });
  }
-
+ 
  appState.installations.splice(idx, 1);
  saveStateLocal();
  closeDeleteInstModal();
  renderAll();
- showToast(returnMaterial
- ? 'Installazione eliminata e items reintegrati in inventario'
+ showToast(returnMaterial 
+ ? 'Installazione eliminata e items reintegrati in inventario' 
  : 'Installazione eliminata (inventario invariato)');
  syncToCloud(false);
 }
-
+ 
 /* INVENTORY DRAFT & CONFIRMATION */
 function getEffectiveQty(id) {
  return Object.prototype.hasOwnProperty.call(inventoryDraft, id)
  ? inventoryDraft[id]
  : (appState.inventory[id] || 0);
 }
-
+ 
 function applyDraftInput(id, rawStr) {
  const str = String(rawStr || '').trim().replace(/\s+/g, '');
  if (!str) {
@@ -3233,10 +3231,10 @@ function applyDraftInput(id, rawStr) {
  }
  setDraftQty(id, target, id === 'kit' && target !== cur);
 }
-
+ 
 let pendingKitSimQty = 0;
 let kitSimDebounceTimer = null;
-
+ 
 function scheduleKitSimVodafonePrompt(addedKitQty) {
  if (!addedKitQty || addedKitQty <= 0) return;
  pendingKitSimQty += addedKitQty;
@@ -3250,7 +3248,7 @@ function scheduleKitSimVodafonePrompt(addedKitQty) {
  document.getElementById('kitSimPromptModal').classList.add('open');
  }, 850);
 }
-
+ 
 function cancelKitSimPrompt() {
  clearTimeout(kitSimDebounceTimer);
  const qty = pendingKitSimQty;
@@ -3268,7 +3266,7 @@ function cancelKitSimPrompt() {
  showToast(`Aggiunta di +${qty} Kit annullata`);
  }
 }
-
+ 
 function resolveKitSimPrompt(addSim) {
  clearTimeout(kitSimDebounceTimer);
  const qty = pendingKitSimQty;
@@ -3289,12 +3287,12 @@ function resolveKitSimPrompt(addSim) {
  showToast(`Caricati solo +${qty} Kit (nessuna SIM aggiunta)`);
  }
 }
-
+ 
 /* DE-KITTING (CENTRALINA GUASTA -> CARICO ELEMENTI SFUSI DEL KIT) */
 let pendingDekitQty = 0;
 let dekitDebounceTimer = null;
 let draftDekitKits = 0;
-
+ 
 function getAggregatedKitContents(numKits) {
  const agg = {};
  KIT_CONTENTS_BREAKDOWN.forEach(entry => {
@@ -3310,7 +3308,7 @@ function getAggregatedKitContents(numKits) {
  };
  });
 }
-
+ 
 function scheduleDekitPrompt(removedKitQty) {
  if (!removedKitQty || removedKitQty <= 0) return;
  pendingDekitQty += removedKitQty;
@@ -3338,7 +3336,7 @@ function scheduleDekitPrompt(removedKitQty) {
  document.getElementById('dekitPromptModal').classList.add('open');
  }, 650);
 }
-
+ 
 function cancelDekitPrompt() {
  clearTimeout(dekitDebounceTimer);
  const qty = pendingDekitQty;
@@ -3349,7 +3347,7 @@ function cancelDekitPrompt() {
  showToast(`Sottrazione di ${qty} Kit annullata`);
  }
 }
-
+ 
 function resolveDekitPrompt(isDekit) {
  clearTimeout(dekitDebounceTimer);
  const qty = pendingDekitQty;
@@ -3366,7 +3364,7 @@ function resolveDekitPrompt(isDekit) {
  showToast(`Sottratti ${qty} Kit senza de-kitting`);
  }
 }
-
+ 
 function setDraftQty(id, newVal, checkKitPrompt = false) {
  const prevEff = getEffectiveQty(id);
  const clean = Math.max(0, parseInt(newVal, 10) || 0);
@@ -3403,13 +3401,13 @@ function setDraftQty(id, newVal, checkKitPrompt = false) {
  }
  }
 }
-
+ 
 function stepDraftQty(id, delta) {
  setDraftQty(id, getEffectiveQty(id) + delta, id === 'kit');
 }
-
+ 
 let activeDeltaItemId = null;
-
+ 
 function openInvDeltaModal(id) {
  activeDeltaItemId = id;
  const item = ITEMS_CATALOG.find(i => i.id === id);
@@ -3422,7 +3420,7 @@ function openInvDeltaModal(id) {
  document.getElementById('invDeltaModal').classList.add('open');
  setTimeout(() => inp.focus(), 80);
 }
-
+ 
 function updateInvDeltaPreview() {
  const box = document.getElementById('invDeltaPreviewBox');
  if (!box || !activeDeltaItemId) return;
@@ -3436,7 +3434,7 @@ function updateInvDeltaPreview() {
  const minusTot = Math.max(0, cur - q);
  box.innerHTML = `<span style="color:var(--green);">+${q} → <strong>${plusTot} pz</strong></span> &nbsp;·&nbsp; <span style="color:var(--red);">−${q} → <strong>${minusTot} pz</strong></span>`;
 }
-
+ 
 function applyInvDelta(sign) {
  if (!activeDeltaItemId) return;
  const q = parseInt(document.getElementById('invDeltaQtyInput').value, 10);
@@ -3455,9 +3453,9 @@ function applyInvDelta(sign) {
  showToast(`${item ? item.name : id}: ${cur} ${sign > 0 ? '+' : '−'} ${q} = ${next} pz`);
  }
 }
-
+ 
 let quickLoadHistory = [];
-
+ 
 function updateQuickLoadUndoBtn() {
  const btn = document.getElementById('undoQuickLoadBtn');
  if (!btn) return;
@@ -3469,7 +3467,7 @@ function updateQuickLoadUndoBtn() {
  btn.classList.add('hidden');
  }
 }
-
+ 
 function undoLastQuickLoad() {
  if (!quickLoadHistory.length) return;
  const last = quickLoadHistory.pop();
@@ -3479,7 +3477,7 @@ function undoLastQuickLoad() {
  updateQuickLoadUndoBtn();
  showToast(`Annullato carico ${last.label}`);
 }
-
+ 
 function stageCarton(id, addQty) {
  const item = ITEMS_CATALOG.find(i => i.id === id);
  const label = `+${addQty} ${item ? item.name : id}`;
@@ -3490,7 +3488,7 @@ function stageCarton(id, addQty) {
  showToast(`${label} in bozza`, undoLastQuickLoad);
  }
 }
-
+ 
 function stageCartonZV() {
  const label = '+8 ZeroVision';
  quickLoadHistory.push({ label, ops: [{ id: 'zv_el', qty: 8 }, { id: 'zv_can', qty: 8 }] });
@@ -3499,7 +3497,7 @@ function stageCartonZV() {
  updateQuickLoadUndoBtn();
  showToast('+8 Elettronica +8 Cannula ZV in bozza', undoLastQuickLoad);
 }
-
+ 
 function discardInventoryDraft() {
  clearTimeout(kitSimDebounceTimer);
  clearTimeout(dekitDebounceTimer);
@@ -3512,13 +3510,13 @@ function discardInventoryDraft() {
  renderInventoryTab();
  showToast('Modifiche annullate');
 }
-
+ 
 function openInvConfirmModal() {
  const keys = Object.keys(inventoryDraft);
  if (!keys.length) return;
  let html = '';
  let hasPositiveLoad = false;
-
+ 
  if (draftDekitKits > 0) {
  html += `
  <div style="background:var(--amber-soft); border:1.5px solid var(--amber); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
@@ -3531,7 +3529,7 @@ function openInvConfirmModal() {
  </div>
  `;
  }
-
+ 
  keys.forEach(id => {
  const item = ITEMS_CATALOG.find(i => i.id === id);
  const oldVal = appState.inventory[id] || 0;
@@ -3555,8 +3553,8 @@ function openInvConfirmModal() {
  if (hasPositiveLoad) {
  const now = new Date();
  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
- const defaultNote = draftDekitKits > 0
- ? `De-kitting ${draftDekitKits} Kit (centralina guasta da riconsegnare)`
+ const defaultNote = draftDekitKits > 0 
+ ? `De-kitting ${draftDekitKits} Kit (centralina guasta da riconsegnare)` 
  : '';
  html += `
  <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
@@ -3574,7 +3572,7 @@ function openInvConfirmModal() {
  document.getElementById('invConfirmBody').innerHTML = html;
  document.getElementById('invConfirmModal').classList.add('open');
 }
-
+ 
 function commitInventoryDraft() {
  clearTimeout(kitSimDebounceTimer);
  clearTimeout(dekitDebounceTimer);
@@ -3598,11 +3596,11 @@ function commitInventoryDraft() {
  }
  appState.inventory[id] = val;
  });
-
+ 
  const now = new Date();
  const dateStrNow = now.toLocaleDateString('it-IT');
  const timeStrNow = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-
+ 
  if (draftDekitKits > 0) {
  if (!Array.isArray(appState.faultyCentrals)) appState.faultyCentrals = [];
  appState.faultyCentrals.unshift({
@@ -3613,7 +3611,7 @@ function commitInventoryDraft() {
  status: 'Da riconsegnare'
  });
  }
-
+ 
  if (loadedItems.length > 0) {
  if (!Array.isArray(appState.stockLoads)) appState.stockLoads = [];
  const rawDateEl = document.getElementById('invLoadDateInput');
@@ -3627,7 +3625,7 @@ function commitInventoryDraft() {
  dateStr = rawDate.split('-').reverse().join('/');
  }
  const totalPieces = loadedItems.reduce((s, it) => s + it.qty, 0);
-
+ 
  appState.stockLoads.unshift({
  id: Date.now(),
  monthKey,
@@ -3640,7 +3638,7 @@ function commitInventoryDraft() {
  items: loadedItems
  });
  }
-
+ 
  const hadDekit = draftDekitKits > 0;
  draftDekitKits = 0;
  inventoryDraft = {};
@@ -3651,14 +3649,14 @@ function commitInventoryDraft() {
  renderAll();
  showToast(hadDekit
  ? 'De-kitting salvato: centralina guasta segnalata e sfusi caricati'
- : (loadedItems.length > 0
- ? 'Inventario aggiornato e carico registrato nello storico'
+ : (loadedItems.length > 0 
+ ? 'Inventario aggiornato e carico registrato nello storico' 
  : 'Inventario aggiornato e salvato'));
  syncToCloud(false);
 }
-
+ 
 let pendingResetSectionName = null;
-
+ 
 function openResetSectionStep1(groupName) {
  const items = ITEMS_CATALOG.filter(i => i.group === groupName && !i.isVirtualZV && !i.isGroupSelector);
  if (!items.length) return;
@@ -3669,7 +3667,7 @@ function openResetSectionStep1(groupName) {
  }
  pendingResetSectionName = groupName;
  const totalPcs = nonZeroItems.reduce((s, it) => s + getEffectiveQty(it.id), 0);
-
+ 
  document.getElementById('invResetSecTitle').textContent = `Azzera "${groupName}" (1/2)`;
  document.getElementById('invResetSecBody').innerHTML = `
  <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:12px; margin-bottom:12px;">
@@ -3693,13 +3691,13 @@ function openResetSectionStep1(groupName) {
  `;
  document.getElementById('invResetSectionModal').classList.add('open');
 }
-
+ 
 function openResetSectionStep2() {
  const groupName = pendingResetSectionName;
  if (!groupName) return;
  const items = ITEMS_CATALOG.filter(i => i.group === groupName && !i.isVirtualZV && !i.isGroupSelector);
  const totalPcs = items.reduce((s, it) => s + getEffectiveQty(it.id), 0);
-
+ 
  document.getElementById('invResetSecTitle').textContent = `Conferma Definitiva (2/2)`;
  document.getElementById('invResetSecBody').innerHTML = `
  <div style="background:var(--red-soft); border:1.5px solid var(--red); border-radius:12px; padding:14px;">
@@ -3717,7 +3715,7 @@ function openResetSectionStep2() {
  <button type="button" class="primary-btn" onclick="executeResetSection()">✓ Sì, Azzera Sezione</button>
  `;
 }
-
+ 
 function executeResetSection() {
  const groupName = pendingResetSectionName;
  if (!groupName) return;
@@ -3735,7 +3733,7 @@ function executeResetSection() {
  renderInventoryTab();
  showToast(`Sezione "${groupName}" azzerata in bozza`);
 }
-
+ 
 function clearFaultyCentrals() {
  if (!appState.faultyCentrals || !appState.faultyCentrals.length) return;
  if (!confirm('Confermi di aver riconsegnato in magazzino tutte le centraline guaste da de-kitting?')) return;
@@ -3745,11 +3743,11 @@ function clearFaultyCentrals() {
  showToast('Centraline guaste segnate come riconsegnate');
  syncToCloud(false);
 }
-
+ 
 function renderInventoryTab() {
  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM', 'Batterie'];
  let html = '';
-
+ 
  const faultyList = Array.isArray(appState.faultyCentrals) ? appState.faultyCentrals : [];
  const totalFaulty = faultyList.reduce((s, f) => s + (Number(f.qty) || 0), 0) + draftDekitKits;
  if (totalFaulty > 0) {
@@ -3767,7 +3765,7 @@ function renderInventoryTab() {
  </div>
  `;
  }
-
+ 
  groups.forEach(grp => {
  const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV && !i.isGroupSelector);
  if (!items.length) return;
@@ -3804,13 +3802,13 @@ function renderInventoryTab() {
  updateQuickLoadUndoBtn();
  updateFloatingBars();
 }
-
+ 
 function renderSettingsTab() {
  const urlEl = document.getElementById('cloudUrlInput');
  if (urlEl) urlEl.value = appState.cloudUrl || '';
  updateProfileControlsUI();
 }
-
+ 
 function exportInventoryPDF() {
  if (!window.jspdf) {
  showToast('Libreria PDF non ancora pronta');
@@ -3818,14 +3816,14 @@ function exportInventoryPDF() {
  }
  const { jsPDF } = window.jspdf;
  const doc = new jsPDF();
-
+ 
  const profName = PROFILE_NAMES[currentProfile] || currentProfile;
  const matricola = PROFILE_MATRICOLA[currentProfile] || '';
  const headerSubject = PROFILE_DISPLAY[currentProfile] || profName;
  const now = new Date();
  const dateStr = now.toLocaleDateString('it-IT');
  const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-
+ 
  doc.setFillColor(227, 6, 19);
  doc.rect(14, 12, 182, 22, 'F');
  doc.setTextColor(255, 255, 255);
@@ -3835,12 +3833,12 @@ function exportInventoryPDF() {
  doc.setFontSize(10);
  doc.setFont(undefined, 'normal');
  doc.text(`Tecnico: ${headerSubject} | Data: ${dateStr} ${timeStr}`, 19, 29);
-
+ 
  const groups = ['Kit Base', 'Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM', 'Batterie'];
  const rows = [];
  let totalPieces = 0;
  let activeSkus = 0;
-
+ 
  groups.forEach(grp => {
  const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV && !i.isGroupSelector);
  items.forEach(item => {
@@ -3855,11 +3853,11 @@ function exportInventoryPDF() {
  ]);
  });
  });
-
+ 
  doc.setTextColor(60, 60, 60);
  doc.setFontSize(9.5);
  doc.text(`Items con giacenza (>0): ${activeSkus} · Totale items a magazzino: ${totalPieces}`, 14, 41);
-
+ 
  doc.autoTable({
  startY: 45,
  head: [['Categoria', 'Codice', 'Descrizione Item', 'Giacenza']],
@@ -3895,11 +3893,11 @@ function exportInventoryPDF() {
  }
  }
  });
-
+ 
  const fileSuffix = matricola || 'Tecnico';
  const isoDate = now.toISOString().slice(0, 10);
  const fileName = `Inventario_${fileSuffix}_${isoDate}.pdf`;
-
+ 
  const pdfBlob = doc.output('blob');
  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
  if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -3918,19 +3916,19 @@ function exportInventoryPDF() {
  showToast('PDF inventario scaricato');
  }
 }
-
+ 
 /* HISTORY, SEARCH, PDF EXPORT & RECONCILIATION */
 function getCurrentMonthKey() {
  const now = new Date();
  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
-
+ 
 function formatMonthLabel(mk) {
  const [y, m] = mk.split('-');
  const months = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
  return `${months[parseInt(m, 10) - 1] || m} ${y}`;
 }
-
+ 
 function populateMonthSelector() {
  const keys = new Set([getCurrentMonthKey()]);
  appState.installations.forEach(i => { if (i.monthKey) keys.add(i.monthKey); });
@@ -3938,7 +3936,7 @@ function populateMonthSelector() {
  (appState.stockLoads || []).forEach(l => { if (l.monthKey) keys.add(l.monthKey); });
  const sorted = Array.from(keys).sort().reverse();
  const optionsHtml = sorted.map(k => `<option value="${k}">${formatMonthLabel(k)}</option>`).join('');
-
+ 
  ['historyMonthSelect', 'compensiMonthSelect', 'statsMonthSelect', 'stockLoadMonthSelect'].forEach(elId => {
  const sel = document.getElementById(elId);
  if (!sel) return;
@@ -3947,16 +3945,16 @@ function populateMonthSelector() {
  if (sorted.includes(prev)) sel.value = prev;
  });
 }
-
+ 
 function clearSearch() {
  document.getElementById('searchCodeInput').value = '';
  openCompensiAccordions.inst = false;
  openCompensiAccordions.maint = false;
  renderHistoryTab();
 }
-
+ 
 let stockLoadFilterMode = 'month';
-
+ 
 function setStockLoadFilterMode(mode) {
  stockLoadFilterMode = mode;
  document.querySelectorAll('[data-load-mode]').forEach(btn => {
@@ -3966,7 +3964,7 @@ function setStockLoadFilterMode(mode) {
  if (monthBox) monthBox.classList.toggle('hidden', mode !== 'month');
  const rangeBox = document.getElementById('stockLoadRangeControls');
  if (rangeBox) rangeBox.classList.toggle('hidden', mode !== 'range');
-
+ 
  if (mode === 'range') {
  const fromEl = document.getElementById('stockLoadDateFrom');
  const toEl = document.getElementById('stockLoadDateTo');
@@ -3981,7 +3979,7 @@ function setStockLoadFilterMode(mode) {
  }
  renderStockLoadsHistory();
 }
-
+ 
 function getFilteredStockLoads() {
  const all = Array.isArray(appState.stockLoads) ? appState.stockLoads : [];
  if (stockLoadFilterMode === 'all') {
@@ -4007,7 +4005,7 @@ function getFilteredStockLoads() {
  periodLabel: formatMonthLabel(selMonth)
  };
 }
-
+ 
 function deleteStockLoadRecord(loadId) {
  const list = appState.stockLoads || [];
  const idx = list.findIndex(l => l.id === loadId);
@@ -4028,36 +4026,36 @@ function deleteStockLoadRecord(loadId) {
  showToast("Carico eliminato e quantità stornate dall'inventario");
  syncToCloud(false);
 }
-
+ 
 function renderStockLoadsHistory() {
  const container = document.getElementById('stockLoadsListContainer');
  const badgeEl = document.getElementById('stockLoadSummaryBadge');
  if (!container) return;
-
+ 
  const { list, periodLabel } = getFilteredStockLoads();
  const totalPieces = list.reduce((s, l) => s + (l.totalPieces || (l.items || []).reduce((a, b) => a + (b.qty || 0), 0)), 0);
-
+ 
  if (badgeEl) {
  badgeEl.innerHTML = `${escapeHtml(periodLabel)} · <span style="color:var(--text);">${list.length} ${list.length === 1 ? 'carico' : 'carichi'}</span> · <span style="color:var(--green);">+${totalPieces} pz ritirati</span>`;
  }
-
+ 
  if (!list.length) {
  container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessun carico materiale registrato nel periodo selezionato.</div>`;
  return;
  }
-
+ 
  const sorted = [...list].sort((a, b) => {
  const ia = parseInstIsoDate(a);
  const ib = parseInstIsoDate(b);
  return ib.localeCompare(ia) || ((b.id || 0) - (a.id || 0));
  });
-
+ 
  container.innerHTML = sorted.map(ld => {
  const totPcs = ld.totalPieces || (ld.items || []).reduce((s, it) => s + (it.qty || 0), 0);
- const tagsHtml = (ld.items || []).map(it =>
+ const tagsHtml = (ld.items || []).map(it => 
  `<span class="tag" style="border-color:rgba(16,185,129,0.4); background:var(--green-soft); color:var(--text);"><strong>+${it.qty}</strong> ${escapeHtml(it.name)} <span style="color:var(--muted); font-size:10px;">(${escapeHtml(it.code || '-')})</span></span>`
  ).join('');
-
+ 
  return `
  <div class="hist-card" style="margin-bottom:9px; border-left:3.5px solid var(--green);">
  <div class="hist-top">
@@ -4076,7 +4074,7 @@ function renderStockLoadsHistory() {
  `;
  }).join('');
 }
-
+ 
 function exportStockLoadsPDF() {
  if (!window.jspdf) {
  showToast('Libreria PDF non ancora pronta');
@@ -4085,12 +4083,12 @@ function exportStockLoadsPDF() {
  const { list, periodLabel } = getFilteredStockLoads();
  const { jsPDF } = window.jspdf;
  const doc = new jsPDF();
-
+ 
  const headerSubject = PROFILE_DISPLAY[currentProfile] || PROFILE_NAMES[currentProfile];
  const matricola = PROFILE_MATRICOLA[currentProfile] || 'Tecnico';
  const now = new Date();
  const dateStr = now.toLocaleDateString('it-IT');
-
+ 
  doc.setFillColor(16, 185, 129);
  doc.rect(14, 12, 182, 22, 'F');
  doc.setTextColor(255, 255, 255);
@@ -4100,12 +4098,12 @@ function exportStockLoadsPDF() {
  doc.setFontSize(10);
  doc.setFont(undefined, 'normal');
  doc.text(`Tecnico: ${headerSubject} | Periodo: ${periodLabel} | Data: ${dateStr}`, 19, 29);
-
+ 
  const totalPieces = list.reduce((s, l) => s + (l.totalPieces || 0), 0);
  doc.setTextColor(60, 60, 60);
  doc.setFontSize(9.5);
  doc.text(`Carichi effettuati: ${list.length} · Totale pezzi ritirati: +${totalPieces}`, 14, 41);
-
+ 
  const rows = [];
  list.forEach(ld => {
  (ld.items || []).forEach((it, idx) => {
@@ -4118,7 +4116,7 @@ function exportStockLoadsPDF() {
  ]);
  });
  });
-
+ 
  doc.autoTable({
  startY: 45,
  head: [['Data / Ora', 'Codice', 'Item Caricato', 'Qtà', 'Note / DDT']],
@@ -4134,10 +4132,10 @@ function exportStockLoadsPDF() {
  4: { cellWidth: 40, textColor: [90, 90, 100] }
  }
  });
-
+ 
  const isoDate = now.toISOString().slice(0, 10);
  const fileName = `Storico_Carichi_${matricola}_${isoDate}.pdf`;
-
+ 
  const pdfBlob = doc.output('blob');
  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
  if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -4156,9 +4154,9 @@ function exportStockLoadsPDF() {
  showToast('PDF storico carichi scaricato');
  }
 }
-
+ 
 let mountedStatsMode = 'month';
-
+ 
 function parseInstIsoDate(inst) {
  if (inst && inst.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(inst.dateStr)) {
  const [dd, mm, yyyy] = inst.dateStr.split('/');
@@ -4166,7 +4164,7 @@ function parseInstIsoDate(inst) {
  }
  return inst && inst.monthKey ? `${inst.monthKey}-01` : '';
 }
-
+ 
 function setMountedStatsMode(mode) {
  mountedStatsMode = mode;
  document.querySelectorAll('[data-stats-mode]').forEach(btn => {
@@ -4176,7 +4174,7 @@ function setMountedStatsMode(mode) {
  if (monthBox) monthBox.classList.toggle('hidden', mode !== 'month');
  const rangeBox = document.getElementById('mountedRangeControls');
  if (rangeBox) rangeBox.classList.toggle('hidden', mode !== 'range');
-
+ 
  if (mode === 'range') {
  const fromEl = document.getElementById('statsDateFrom');
  const toEl = document.getElementById('statsDateTo');
@@ -4191,7 +4189,7 @@ function setMountedStatsMode(mode) {
  }
  renderMountedItemsStats();
 }
-
+ 
 function getFilteredInstallationsForMountedStats() {
  const all = [...(appState.installations || []), ...(appState.maintenances || [])];
  if (mountedStatsMode === 'all') {
@@ -4225,7 +4223,7 @@ function getFilteredInstallationsForMountedStats() {
  periodLabel: formatMonthLabel(selMonth)
  };
 }
-
+ 
 /* SCORPORO DEL KIT IN SINGOLI COMPONENTI + RELATIVE BATTERIE PER ITEMS INSTALLATI */
 function expandRecordMountedItems(inst, emitFn) {
  const addKitBreakdown = (kitCount) => {
@@ -4235,7 +4233,7 @@ function expandRecordMountedItems(inst, emitFn) {
  emitFn(entry.id, entry.qty * n);
  });
  };
-
+ 
  if (inst && inst.stockDeductions && Object.keys(inst.stockDeductions).length > 0) {
  Object.entries(inst.stockDeductions).forEach(([id, q]) => {
  if (id === 'zv_can') return; // Evita doppio conteggio ZeroVision (zv_el + zv_can)
@@ -4249,6 +4247,9 @@ function expandRecordMountedItems(inst, emitFn) {
  } else if (inst) {
  if (inst.kitId && inst.kitId !== 'solo_dispositivi') {
  addKitBreakdown(1);
+ // 1 Shock extra (fuori dalla scatola Kit) + 2 ministilo AAA
+ emitFn('shock', 1);
+ emitFn('bat_aaa', 2);
  if (inst.simName) {
  const simEntry = Object.entries(SIM_LABELS).find(([, lbl]) => lbl === inst.simName);
  if (simEntry) emitFn(simEntry[0], 1);
@@ -4268,18 +4269,18 @@ function expandRecordMountedItems(inst, emitFn) {
  });
  }
 }
-
+ 
 function computeMountedItemsAggregation(instList) {
  const totalMap = {};
  const byMonth = {};
  const byDay = {};
-
+ 
  instList.forEach(inst => {
  const mk = inst.monthKey || (parseInstIsoDate(inst).slice(0, 7)) || 'Senza Data';
  const dayKey = inst.dateStr || parseInstIsoDate(inst) || 'Senza Data';
  if (!byMonth[mk]) byMonth[mk] = {};
  if (!byDay[dayKey]) byDay[dayKey] = {};
-
+ 
  const addCount = (itemId, qty) => {
  const q = Number(qty) || 0;
  if (q <= 0) return;
@@ -4287,10 +4288,10 @@ function computeMountedItemsAggregation(instList) {
  byMonth[mk][itemId] = (byMonth[mk][itemId] || 0) + q;
  byDay[dayKey][itemId] = (byDay[dayKey][itemId] || 0) + q;
  };
-
+ 
  expandRecordMountedItems(inst, addCount);
  });
-
+ 
  const buildSortedRows = (mapObj) => {
  return Object.entries(mapObj)
  .map(([id, qty]) => {
@@ -4305,10 +4306,10 @@ function computeMountedItemsAggregation(instList) {
  })
  .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
  };
-
+ 
  const totalRows = buildSortedRows(totalMap);
  const totalPieces = totalRows.reduce((s, r) => s + r.qty, 0);
-
+ 
  const monthlyList = Object.keys(byMonth)
  .sort()
  .reverse()
@@ -4318,7 +4319,7 @@ function computeMountedItemsAggregation(instList) {
  rows: buildSortedRows(byMonth[mk]),
  totalPieces: Object.values(byMonth[mk]).reduce((s, v) => s + v, 0)
  }));
-
+ 
  const dailyList = Object.keys(byDay)
  .sort((a, b) => {
  const ia = a.includes('/') ? a.split('/').reverse().join('-') : a;
@@ -4330,28 +4331,28 @@ function computeMountedItemsAggregation(instList) {
  rows: buildSortedRows(byDay[dk]),
  totalPieces: Object.values(byDay[dk]).reduce((s, v) => s + v, 0)
  }));
-
+ 
  return { totalRows, totalPieces, monthlyList, dailyList, totalInstallations: instList.length };
 }
-
+ 
 function renderMountedItemsStats() {
  const container = document.getElementById('mountedItemsListContainer');
  const badgeEl = document.getElementById('mountedSummaryBadge');
  if (!container) return;
-
+ 
  const { list, periodLabel } = getFilteredInstallationsForMountedStats();
  const agg = computeMountedItemsAggregation(list);
  const showMonthly = !!(document.getElementById('statsMonthlyBreakdownChk') && document.getElementById('statsMonthlyBreakdownChk').checked);
-
+ 
  if (badgeEl) {
  badgeEl.innerHTML = `${escapeHtml(periodLabel)} · <span style="color:var(--text);">${agg.totalInstallations} impianti</span> · <span style="color:var(--green);">${agg.totalPieces} items</span>`;
  }
-
+ 
  if (!agg.totalRows.length) {
  container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px 0;">Nessun item montato nel periodo selezionato.</div>`;
  return;
  }
-
+ 
  let html = agg.totalRows.map(r => `
  <div class="stats-item-row" onclick="openItemInstallationsModal('${escapeHtml(r.id)}')">
  <div style="min-width:0;">
@@ -4363,7 +4364,7 @@ function renderMountedItemsStats() {
  <div class="stats-qty-pill">${r.qty} pz</div>
  </div>
  `).join('');
-
+ 
  if (showMonthly && agg.monthlyList.length > 0) {
  html += `<div class="stats-month-block">`;
  agg.monthlyList.forEach(m => {
@@ -4381,10 +4382,10 @@ function renderMountedItemsStats() {
  });
  html += `</div>`;
  }
-
+ 
  container.innerHTML = html;
 }
-
+ 
 function getItemQtyInRecord(inst, targetItemId) {
  let qFound = 0;
  expandRecordMountedItems(inst, (id, q) => {
@@ -4392,16 +4393,16 @@ function getItemQtyInRecord(inst, targetItemId) {
  });
  return qFound;
 }
-
+ 
 function openItemInstallationsModal(itemId) {
  const { list, periodLabel } = getFilteredInstallationsForMountedStats();
  const cat = ITEMS_CATALOG.find(c => c.id === itemId);
  const itemName = cat ? cat.name : itemId;
  const itemCode = cat ? cat.code : '-';
-
+ 
  const matchingRecords = [];
  let totalItemPieces = 0;
-
+ 
  list.forEach(rec => {
  const qtyInRec = getItemQtyInRecord(rec, itemId);
  if (qtyInRec > 0) {
@@ -4409,15 +4410,15 @@ function openItemInstallationsModal(itemId) {
  matchingRecords.push({ rec, qtyInRec });
  }
  });
-
+ 
  matchingRecords.sort((a, b) => {
  const ia = parseInstIsoDate(a.rec);
  const ib = parseInstIsoDate(b.rec);
  return ib.localeCompare(ia) || ((b.rec.id || 0) - (a.rec.id || 0));
  });
-
+ 
  document.getElementById('itemDrilldownTitle').textContent = `${itemName} (${totalItemPieces} pz)`;
-
+ 
  const headerInfo = `
  <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
  <div>
@@ -4427,26 +4428,26 @@ function openItemInstallationsModal(itemId) {
  <div class="stats-qty-pill" style="background:var(--red); color:#fff;">${totalItemPieces} pz</div>
  </div>
  `;
-
+ 
  if (!matchingRecords.length) {
  document.getElementById('itemDrilldownBody').innerHTML = headerInfo + `<div class="card-sub" style="text-align:center; padding:12px 0;">Nessuna installazione trovata nel periodo.</div>`;
  document.getElementById('itemInstDrilldownModal').classList.add('open');
  return;
  }
-
+ 
  const cardsHtml = matchingRecords.map(({ rec, qtyInRec }) => {
  const isMaint = rec.typeCode === 'AMPL' || (!rec.kitId && rec.typeName);
  const devTags = (rec.devices || []).map(d => {
  const isHighlight = d.id === itemId || (itemId === 'zerovision' && (d.id === 'zv_el' || d.id === 'zerovision'));
  return `<span class="tag" style="${isHighlight ? 'border-color:var(--red); color:var(--red);' : ''}">${d.qty}× ${escapeHtml(d.name)}</span>`;
  }).join('');
-
+ 
  const titleLabel = isMaint ? `Installazione #${escapeHtml(rec.clientCode || '-')}` : `Contratto #${escapeHtml(rec.clientCode || '-')}`;
- const subLabel = isMaint
- ? `${escapeHtml(rec.dateStr || '')} · Manutenzione AMPL`
+ const subLabel = isMaint 
+ ? `${escapeHtml(rec.dateStr || '')} · Manutenzione AMPL` 
  : `${escapeHtml(rec.dateStr || '')} · ${rec.paidElements || 0} elem. pagati`;
  const payVal = isMaint ? (rec.totalPay || 30) : (rec.totalPay || 0);
-
+ 
  return `
  <div class="hist-card" style="margin-bottom:9px; ${isMaint ? 'border-left: 3px solid var(--amber);' : ''}">
  <div class="hist-top">
@@ -4460,8 +4461,8 @@ function openItemInstallationsModal(itemId) {
  </div>
  </div>
  <div class="hist-tags">
- ${isMaint
- ? `<span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>`
+ ${isMaint 
+ ? `<span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>` 
  : `<span class="tag kit">${escapeHtml(rec.kitName || '')}</span>`
  }
  ${rec.simName ? `<span class="tag">${escapeHtml(rec.simName)}</span>` : ''}
@@ -4472,11 +4473,11 @@ function openItemInstallationsModal(itemId) {
  </div>
  `;
  }).join('');
-
+ 
  document.getElementById('itemDrilldownBody').innerHTML = headerInfo + cardsHtml;
  document.getElementById('itemInstDrilldownModal').classList.add('open');
 }
-
+ 
 function exportMountedItemsPDF() {
  if (!window.jspdf) {
  showToast('Libreria PDF non ancora pronta');
@@ -4486,12 +4487,12 @@ function exportMountedItemsPDF() {
  const agg = computeMountedItemsAggregation(list);
  const { jsPDF } = window.jspdf;
  const doc = new jsPDF();
-
+ 
  const headerSubject = PROFILE_DISPLAY[currentProfile] || PROFILE_NAMES[currentProfile];
  const matricola = PROFILE_MATRICOLA[currentProfile] || 'Tecnico';
  const now = new Date();
  const dateStr = now.toLocaleDateString('it-IT');
-
+ 
  doc.setFillColor(227, 6, 19);
  doc.rect(14, 12, 182, 22, 'F');
  doc.setTextColor(255, 255, 255);
@@ -4501,18 +4502,18 @@ function exportMountedItemsPDF() {
  doc.setFontSize(10);
  doc.setFont(undefined, 'normal');
  doc.text(`Tecnico: ${headerSubject} | Periodo: ${periodLabel} | Data: ${dateStr}`, 19, 29);
-
+ 
  doc.setTextColor(60, 60, 60);
  doc.setFontSize(9.5);
  doc.text(`Impianti considerati: ${agg.totalInstallations} · Totale items montati: ${agg.totalPieces}`, 14, 41);
-
+ 
  const summaryRows = agg.totalRows.map(r => [
  r.group,
  r.code,
  r.name,
  String(r.qty)
  ]);
-
+ 
  doc.autoTable({
  startY: 45,
  head: [['Categoria', 'Codice', 'Item Montato', 'Totale Pz']],
@@ -4527,20 +4528,20 @@ function exportMountedItemsPDF() {
  3: { cellWidth: 24, fontStyle: 'bold', halign: 'center' }
  }
  });
-
+ 
  if (agg.monthlyList.length > 0) {
  const nextY = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : 60) + 10;
  doc.setFontSize(11);
  doc.setFont(undefined, 'bold');
  doc.setTextColor(25, 25, 30);
  doc.text('Dettaglio Mese per Mese', 14, nextY);
-
+ 
  const monthRows = agg.monthlyList.map(m => [
  m.monthLabel,
  String(m.totalPieces),
  m.rows.map(r => `${r.qty}x ${r.name}`).join(', ')
  ]);
-
+ 
  doc.autoTable({
  startY: nextY + 4,
  head: [['Mese', 'Pezzi', 'Riepilogo Items']],
@@ -4555,10 +4556,10 @@ function exportMountedItemsPDF() {
  }
  });
  }
-
+ 
  const isoDate = now.toISOString().slice(0, 10);
  const fileName = `Items_Installati_${matricola}_${isoDate}.pdf`;
-
+ 
  const pdfBlob = doc.output('blob');
  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
  if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -4577,7 +4578,7 @@ function exportMountedItemsPDF() {
  showToast('PDF items installati scaricato');
  }
 }
-
+ 
 function renderHistoryTab() {
  populateMonthSelector();
  const searchEl = document.getElementById('searchCodeInput');
@@ -4587,19 +4588,19 @@ function renderHistoryTab() {
  updateHeaderStats(selectedMonth);
  const mRow = document.getElementById('monthSelectorRow');
  if (mRow) mRow.classList.toggle('hidden', query.length > 0);
-
+ 
  const instList = query
  ? appState.installations.filter(i => (i.clientCode || '').toLowerCase().includes(query))
  : appState.installations.filter(i => i.monthKey === selectedMonth);
  const maintList = query
  ? (appState.maintenances || []).filter(m => (m.clientCode || '').toLowerCase().includes(query))
  : (appState.maintenances || []).filter(m => m.monthKey === selectedMonth);
-
+ 
  const accInstCnt = document.getElementById('accInstCount');
  if (accInstCnt) accInstCnt.textContent = instList.length;
  const accMaintCnt = document.getElementById('accMaintCount');
  if (accMaintCnt) accMaintCnt.textContent = maintList.length;
-
+ 
  const instContainer = document.getElementById('compensiInstListBody');
  if (instContainer) {
  if (!instList.length) {
@@ -4634,7 +4635,7 @@ function renderHistoryTab() {
  }).join('');
  }
  }
-
+ 
  const maintContainer = document.getElementById('compensiMaintListBody');
  if (maintContainer) {
  if (!maintList.length) {
@@ -4667,10 +4668,10 @@ function renderHistoryTab() {
  }).join('');
  }
  }
-
+ 
  updateCompensiAccordionUI();
 }
-
+ 
 function copyMonthReport() {
  const mk = document.getElementById('compensiMonthSelect').value;
  const list = appState.installations.filter(i => i.monthKey === mk);
@@ -4696,7 +4697,7 @@ function copyMonthReport() {
  });
  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
 }
-
+ 
 function exportMonthPDF() {
  if (!window.jspdf) {
  showToast('Libreria PDF non ancora pronta');
@@ -4708,7 +4709,7 @@ function exportMonthPDF() {
  const instTot = list.reduce((s, i) => s + (i.totalPay || 0), 0);
  const maintTot = mList.reduce((s, m) => s + (m.totalPay || 30), 0);
  const tot = instTot + maintTot;
-
+ 
  const { jsPDF } = window.jspdf;
  const doc = new jsPDF();
  doc.setFontSize(16);
@@ -4716,7 +4717,7 @@ function exportMonthPDF() {
  doc.setFontSize(9.5);
  doc.setTextColor(90);
  doc.text(`Impianti (${list.length}): ${formatEuroPlain(instTot)} | AMPL (${mList.length}): ${formatEuroPlain(maintTot)} | Totale Complessivo: ${formatEuroPlain(tot)}`, 14, 25);
-
+ 
  const rows = [
  ...list.map(i => [
  i.dateStr,
@@ -4735,7 +4736,7 @@ function exportMonthPDF() {
  formatEuroPlain(m.totalPay || 30)
  ])
  ];
-
+ 
  doc.autoTable({
  startY: 31,
  head: [['Data', 'Contratto', 'Kit / SIM', 'Dispositivi & Note', 'Elem.', 'Compenso']],
@@ -4743,17 +4744,17 @@ function exportMonthPDF() {
  styles: { fontSize: 8, cellPadding: 2.5 },
  headStyles: { fillColor: [227, 6, 19] }
  });
-
+ 
  doc.save(`Rendiconto_${PROFILE_MATRICOLA[currentProfile] || PROFILE_NAMES[currentProfile]}_${mk}.pdf`);
  showToast('PDF scaricato');
 }
-
+ 
 /* PDF RECONCILIATION */
 async function handleCompanyPdf(event) {
  const file = event.target.files[0];
  if (!file) return;
  document.getElementById('pdfFileName').textContent = file.name;
-
+ 
  try {
  const buffer = await file.arrayBuffer();
  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
@@ -4769,14 +4770,14 @@ async function handleCompanyPdf(event) {
  showToast('Errore nella lettura del PDF');
  }
 }
-
+ 
 function parseItalianNumber(str) {
  if (!str) return 0;
  return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
 }
-
+ 
 function parseAndComparePdf(text) {
- const contractRegex = /\b(\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2})\b/g;
+ const contractRegex = / (\d{6,8})\s+(\d{1,3})\s+(\d{1,3}(?:\.\d{3})*,\d{2}) /g;
  const pdfMap = {};
  let match;
  while ((match = contractRegex.exec(text)) !== null) {
@@ -4785,26 +4786,26 @@ function parseAndComparePdf(text) {
  const amount = parseItalianNumber(match[3]);
  pdfMap[code] = { code, elems, amount };
  }
-
+ 
  const totalMatch = text.match(/TOTALE\s+(\d{1,3}(?:\.\d{3})*,\d{2})/i);
  const pdfContracts = Object.values(pdfMap);
  const pdfTotal = totalMatch
  ? parseItalianNumber(totalMatch[1])
  : pdfContracts.reduce((s, c) => s + c.amount, 0);
-
+ 
  const mk = document.getElementById('compensiMonthSelect').value;
  const appList = appState.installations.filter(i => i.monthKey === mk);
  const maintRecList = (appState.maintenances || []).filter(m => m.monthKey === mk);
  const appTotal = appList.reduce((s, i) => s + (i.totalPay || 0), 0);
  const maintRecTotal = maintRecList.reduce((s, m) => s + (m.totalPay || 30), 0);
  const diffTotal = appTotal - pdfTotal;
-
+ 
  const appMap = {};
  appList.forEach(i => { appMap[String(i.clientCode).trim()] = i; });
-
+ 
  const allCodes = Array.from(new Set([...Object.keys(appMap), ...Object.keys(pdfMap)]));
  let rowsHtml = '';
-
+ 
  allCodes.forEach(code => {
  const a = appMap[code];
  const p = pdfMap[code];
@@ -4845,7 +4846,7 @@ function parseAndComparePdf(text) {
  `;
  }
  });
-
+ 
  document.getElementById('reconciliationResult').innerHTML = `
  <div class="rec-summary">
  <div class="rec-box">
@@ -4868,14 +4869,14 @@ function parseAndComparePdf(text) {
  ${rowsHtml || '<div class="card-sub">Nessun contratto abbinabile trovato nel documento.</div>'}
  `;
 }
-
+ 
 /* CLOUD SYNC */
 function setSyncIndicator(status, text) {
  const dot = document.getElementById('syncDot');
  dot.className = 'sync-dot ' + (status || '');
  if (text) document.getElementById('cloudStatusText').textContent = text;
 }
-
+ 
 function saveCloudUrl() {
  const url = document.getElementById('cloudUrlInput').value.trim();
  appState.cloudUrl = url;
@@ -4883,7 +4884,7 @@ function saveCloudUrl() {
  showToast('URL Cloud salvato per ' + PROFILE_NAMES[currentProfile]);
  if (url) syncToCloud(true);
 }
-
+ 
 async function syncToCloud(manual) {
  if (!appState.cloudUrl) {
  if (manual) showToast('Inserisci prima l\'URL Google Apps Script');
@@ -4897,7 +4898,7 @@ async function syncToCloud(manual) {
  qty: appState.inventory[i.id] || 0
  }));
  const today = new Date().toISOString().slice(0, 10);
-
+ 
  try {
  await fetch(appState.cloudUrl, {
  method: 'POST',
@@ -4939,7 +4940,7 @@ async function syncToCloud(manual) {
  if (manual) showToast('Errore invio al Cloud');
  }
 }
-
+ 
 async function restoreFromCloud(manual) {
  if (!appState.cloudUrl) {
  if (manual) showToast('Configura prima l\'URL Google Apps Script');
@@ -4990,7 +4991,7 @@ async function restoreFromCloud(manual) {
  if (manual) showToast('Errore ripristino dal Cloud');
  }
 }
-
+ 
 /* ==========================================================================
  FLUSSO SEPARATO MANUTENZIONI (AMPLIAMENTO - AMPL)
  ========================================================================== */
@@ -5002,7 +5003,7 @@ let maintVariantHistory = {
  tel_group: []
 };
 let editingMaintId = null;
-
+ 
 function setTodayMaintDateInput() {
  const el = document.getElementById('maintDateInput');
  if (el && !el.value) {
@@ -5013,20 +5014,20 @@ function setTodayMaintDateInput() {
  el.value = `${yyyy}-${mm}-${dd}`;
  }
 }
-
+ 
 function toggleMaintType() {
  const card = document.getElementById('maintTypeCard');
  if (card) card.classList.add('active');
 }
-
+ 
 function changeMaintItemSel(itemId, delta) {
  const cur = maintSelection[itemId] || 0;
  const next = Math.max(0, cur + delta);
  if (next === cur) return;
-
+ 
  if (next === 0) delete maintSelection[itemId];
  else maintSelection[itemId] = next;
-
+ 
  if (VARIANT_GROUPS[itemId]) {
  if (delta > 0) {
  renderMaintTab();
@@ -5040,10 +5041,10 @@ function changeMaintItemSel(itemId, delta) {
  }
  }
  }
-
+ 
  renderMaintTab();
 }
-
+ 
 function calculateCurrentMaint() {
  const selectedDevices = [];
  ITEMS_CATALOG.forEach(item => {
@@ -5055,13 +5056,13 @@ function calculateCurrentMaint() {
  selectedDevices.push({ ...item, qty });
  }
  });
-
+ 
  const stockDeductions = {};
  const addDeduct = (id, q) => {
  if (!q) return;
  stockDeductions[id] = (stockDeductions[id] || 0) + q;
  };
-
+ 
  selectedDevices.forEach(d => {
  if (d.id === 'zerovision') {
  addDeduct('zv_el', d.qty);
@@ -5074,7 +5075,7 @@ function calculateCurrentMaint() {
  }
  applyBatteryRulesForDevice(d.id, d.qty, addDeduct);
  });
-
+ 
  const totalItemsAdded = selectedDevices.reduce((s, d) => s + d.qty, 0);
  return {
  typeCode: 'AMPL',
@@ -5085,7 +5086,7 @@ function calculateCurrentMaint() {
  stockDeductions
  };
 }
-
+ 
 function renderMaintTab() {
  setTodayMaintDateInput();
  const banner = document.getElementById('maintEditModeBanner');
@@ -5100,11 +5101,11 @@ function renderMaintTab() {
  if (banner) banner.classList.add('hidden');
  if (saveBtn) saveBtn.textContent = '✓ Salva AMPL';
  }
-
+ 
  const groups = ['Dispositivi & Sensori', 'Telecamere & Video', 'SmartLock & Cilindri', 'Telecomandi, Chiavi & NFC', 'SIM'];
  const container = document.getElementById('maintDeviceGroupsContainer');
  if (!container) return;
-
+ 
  let html = '';
  groups.forEach(grp => {
  const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.hideInInstall);
@@ -5126,7 +5127,7 @@ function renderMaintTab() {
  } else {
  stockText = `Disp: ${appState.inventory[item.id] || 0}`;
  }
-
+ 
  html += `
  <div class="item-tile ${qty > 0 ? 'selected' : ''}">
  <div>
@@ -5149,16 +5150,16 @@ function renderMaintTab() {
  });
  html += `</div>`;
  });
-
+ 
  container.innerHTML = html;
-
+ 
  const calc = calculateCurrentMaint();
  const sumEl = document.getElementById('maintAddedSummary');
  if (sumEl) sumEl.textContent = `AMPL · ${calc.totalItemsAdded} ${calc.totalItemsAdded === 1 ? 'item aggiunto' : 'items aggiunti'}`;
  const payEl = document.getElementById('currentMaintPay');
  if (payEl) payEl.textContent = formatEuro(calc.totalPay);
 }
-
+ 
 function resetMaintForm() {
  editingMaintId = null;
  const codeEl = document.getElementById('maintClientCodeInput');
@@ -5173,23 +5174,23 @@ function resetMaintForm() {
  renderMaintTab();
  showToast('Campi manutenzione azzerati');
 }
-
+ 
 function editMaintenance(id) {
  const m = (appState.maintenances || []).find(item => item.id === id);
  if (!m) return;
-
+ 
  editingMaintId = id;
  document.getElementById('maintClientCodeInput').value = m.clientCode || '';
  document.getElementById('maintNotesInput').value = m.notes || '';
-
+ 
  if (m.dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(m.dateStr)) {
  const [dd, mm, yyyy] = m.dateStr.split('/');
  document.getElementById('maintDateInput').value = `${yyyy}-${mm}-${dd}`;
  }
-
+ 
  maintSelection = {};
  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
-
+ 
  (m.devices || []).forEach(d => {
  maintSelection[d.id] = (maintSelection[d.id] || 0) + d.qty;
  if (CYLINDER_IDS.includes(d.id)) {
@@ -5205,19 +5206,19 @@ function editMaintenance(id) {
  for (let k = 0; k < d.qty; k++) maintVariantHistory.tel_group.push(d.id);
  }
  });
-
+ 
  switchTab('maint');
  renderMaintTab();
  window.scrollTo({ top: 0, behavior: 'smooth' });
  showToast(`Modifica manutenzione #${m.clientCode}`);
 }
-
+ 
 function cancelEditMaintenance() {
  editingMaintId = null;
  resetMaintForm();
  showToast('Modifica manutenzione annullata');
 }
-
+ 
 function openMaintConfirmModal() {
  const code = document.getElementById('maintClientCodeInput').value.trim();
  if (!code) {
@@ -5230,13 +5231,13 @@ function openMaintConfirmModal() {
  document.getElementById('maintClientCodeInput').focus();
  return;
  }
-
+ 
  const calc = calculateCurrentMaint();
  if (calc.selectedDevices.length === 0) {
  showToast("⚠️ Seleziona almeno un dispositivo aggiuntivo per l'ampliamento");
  return;
  }
-
+ 
  const groupChecks = [
  { groupKey: 'smartlock', varIds: CYLINDER_IDS, msg: '⚠️ Seleziona obbligatoriamente la misura del cilindro per la SmartLock' },
  { groupKey: 'mok_group', varIds: ['mok_n', 'mok_b'], msg: '⚠️ Seleziona il colore del MOK (Nero o Bianco)' },
@@ -5252,15 +5253,15 @@ function openMaintConfirmModal() {
  return;
  }
  }
-
+ 
  const notes = document.getElementById('maintNotesInput').value.trim();
  const rawDate = document.getElementById('maintDateInput').value;
  const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : new Date().toLocaleDateString('it-IT');
-
+ 
  const prevMaint = editingMaintId !== null ? (appState.maintenances || []).find(m => m.id === editingMaintId) : null;
  const prevDeduct = (prevMaint && prevMaint.stockDeductions) ? prevMaint.stockDeductions : {};
  const allStockIds = Array.from(new Set([...Object.keys(prevDeduct), ...Object.keys(calc.stockDeductions)]));
-
+ 
  let deductHtml = '';
  allStockIds.forEach(id => {
  const oldQ = prevDeduct[id] || 0;
@@ -5285,11 +5286,11 @@ function openMaintConfirmModal() {
  </div>
  `;
  });
-
+ 
  const devList = calc.selectedDevices.map(d => `${d.qty}× ${d.name}`).join(', ');
- document.getElementById('maintConfirmModalTitle').textContent =
+ document.getElementById('maintConfirmModalTitle').textContent = 
  editingMaintId !== null ? 'Conferma Modifica Manutenzione (AMPL)' : 'Conferma Manutenzione (AMPL)';
-
+ 
  document.getElementById('maintConfirmBody').innerHTML = `
  <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
  <div class="confirm-line"><span>Numero Installazione</span><strong>${escapeHtml(code)}</strong></div>
@@ -5306,12 +5307,12 @@ function openMaintConfirmModal() {
  `;
  document.getElementById('maintConfirmModal').classList.add('open');
 }
-
+ 
 function commitMaintenance() {
  const code = document.getElementById('maintClientCodeInput').value.trim();
  const notes = document.getElementById('maintNotesInput').value.trim();
  const calc = calculateCurrentMaint();
-
+ 
  const rawDate = document.getElementById('maintDateInput').value;
  const now = new Date();
  let monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -5320,11 +5321,11 @@ function commitMaintenance() {
  monthKey = rawDate.slice(0, 7);
  dateStr = rawDate.split('-').reverse().join('/');
  }
-
+ 
  if (!Array.isArray(appState.maintenances)) appState.maintenances = [];
  const isEditing = editingMaintId !== null;
  const existingIdx = isEditing ? appState.maintenances.findIndex(m => m.id === editingMaintId) : -1;
-
+ 
  if (existingIdx !== -1) {
  const oldM = appState.maintenances[existingIdx];
  if (oldM.stockDeductions) {
@@ -5333,11 +5334,11 @@ function commitMaintenance() {
  });
  }
  }
-
+ 
  Object.entries(calc.stockDeductions).forEach(([id, q]) => {
  appState.inventory[id] = (appState.inventory[id] || 0) - q;
  });
-
+ 
  const recordObj = {
  id: existingIdx !== -1 ? appState.maintenances[existingIdx].id : Date.now(),
  monthKey,
@@ -5350,28 +5351,28 @@ function commitMaintenance() {
  totalPay: 30,
  notes
  };
-
+ 
  if (existingIdx !== -1) {
  appState.maintenances[existingIdx] = recordObj;
  } else {
  appState.maintenances.unshift(recordObj);
  }
-
+ 
  editingMaintId = null;
  saveStateLocal();
  closeModal('maintConfirmModal');
-
+ 
  document.getElementById('maintClientCodeInput').value = '';
  document.getElementById('maintNotesInput').value = '';
  maintSelection = {};
  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
  renderAll();
- showToast(existingIdx !== -1
- ? 'Manutenzione AMPL modificata e inventario riallineato'
+ showToast(existingIdx !== -1 
+ ? 'Manutenzione AMPL modificata e inventario riallineato' 
  : 'Manutenzione AMPL registrata (+30,00 €) e inventario scaricato');
  syncToCloud(false);
 }
-
+ 
 function deleteMaintenance(id) {
  if (!Array.isArray(appState.maintenances)) return;
  const idx = appState.maintenances.findIndex(m => m.id === id);
@@ -5394,48 +5395,48 @@ function deleteMaintenance(id) {
  showToast('Manutenzione AMPL eliminata e items reintegrati');
  syncToCloud(false);
 }
-
+ 
 function updateHeaderStats(targetMonthKey) {
- const mk = targetMonthKey
- || (document.getElementById('compensiMonthSelect') && document.getElementById('compensiMonthSelect').value)
+ const mk = targetMonthKey 
+ || (document.getElementById('compensiMonthSelect') && document.getElementById('compensiMonthSelect').value) 
  || getCurrentMonthKey();
  const list = appState.installations.filter(i => i.monthKey === mk);
  const maintList = (appState.maintenances || []).filter(m => m.monthKey === mk);
  const instSum = list.reduce((s, i) => s + (i.totalPay || 0), 0);
  const maintSum = maintList.reduce((s, m) => s + (m.totalPay || 30), 0);
  const sum = instSum + maintSum;
-
+ 
  const kpiLbl = document.getElementById('kpiMonthLabel');
  if (kpiLbl) kpiLbl.textContent = 'Riepilogo ' + formatMonthLabel(mk);
-
+ 
  const instTotEl = document.getElementById('headerInstTotal');
  if (instTotEl) instTotEl.textContent = formatEuro(instSum);
  const instCntEl = document.getElementById('headerInstCountBadge');
  if (instCntEl) instCntEl.textContent = `${list.length} imp.`;
-
+ 
  const maintTotEl = document.getElementById('headerMaintTotal');
  if (maintTotEl) maintTotEl.textContent = formatEuro(maintSum);
  const maintCntEl = document.getElementById('headerMaintCountBadge');
  if (maintCntEl) maintCntEl.textContent = `${maintList.length} AMPL`;
-
+ 
  document.getElementById('headerMonthTotal').textContent = formatEuro(sum);
-
+ 
  const curMk = getCurrentMonthKey();
  const curList = appState.installations.filter(i => i.monthKey === curMk);
  const curMaintList = (appState.maintenances || []).filter(m => m.monthKey === curMk);
  document.getElementById('navMonthBadge').textContent = curList.length;
-
+ 
  const maintBadge = document.getElementById('navMaintMonthBadge');
  if (maintBadge) {
  maintBadge.textContent = curMaintList.length;
  maintBadge.classList.toggle('hidden', curMaintList.length === 0);
  }
 }
-
+ 
 function closeModal(id) {
  document.getElementById(id).classList.remove('open');
 }
-
+ 
 function escapeHtml(str) {
  return String(str || '')
  .replace(/&/g, '&amp;')
@@ -5443,7 +5444,7 @@ function escapeHtml(str) {
  .replace(/>/g, '&gt;')
  .replace(/"/g, '&quot;');
 }
-
+ 
 function renderAll() {
  updateTopToggles();
  updateProfileControlsUI();
@@ -5455,7 +5456,7 @@ function renderAll() {
  renderInventoryTab();
  renderSettingsTab();
 }
-
+ 
 initProfileSelection();
 loadState();
 renderAll();
