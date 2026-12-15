@@ -21,7 +21,7 @@
 </script>
 <style>
  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
+ 
  :root {
  --bg: #070709;
  --bg-gradient: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.16), transparent 45%), #070709;
@@ -48,7 +48,7 @@
  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.65);
  }
-
+ 
  :root.light-theme, body.light-theme {
  --bg: #f4f4f6;
  --bg-gradient: radial-gradient(circle at 50% 0%, rgba(227, 6, 19, 0.07), transparent 42%), #f4f4f6;
@@ -70,12 +70,12 @@
  --shadow-card: 0 8px 24px rgba(10, 10, 14, 0.06);
  --shadow-float: 0 14px 34px rgba(10, 10, 14, 0.16);
  }
-
+ 
  * {
  box-sizing: border-box;
  -webkit-tap-highlight-color: transparent;
  }
-
+ 
  html, body {
  margin: 0;
  padding: 0;
@@ -88,12 +88,12 @@
  -webkit-font-smoothing: antialiased;
  touch-action: pan-y;
  }
-
+ 
  button, input, select, textarea {
  font-family: inherit;
  touch-action: manipulation;
  }
-
+ 
  /* HEADER ARCHITETTONICO */
  .topbar {
  position: fixed;
@@ -107,7 +107,7 @@
  border-bottom: 1px solid var(--border);
  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px 16px;
  }
-
+ 
  .topbar-inner {
  max-width: 640px;
  margin: 0 auto;
@@ -116,14 +116,14 @@
  justify-content: space-between;
  gap: 10px;
  }
-
+ 
  .brand {
  display: flex;
  align-items: center;
  gap: 11px;
  min-width: 0;
  }
-
+ 
  .brand-logo {
  width: 38px;
  height: 38px;
@@ -136,7 +136,7 @@
  color: #fff;
  flex-shrink: 0;
  }
-
+ 
  .brand-title {
  font-size: 13.5px;
  font-weight: 800;
@@ -146,7 +146,7 @@
  overflow: hidden;
  text-overflow: ellipsis;
  }
-
+ 
  .brand-profile {
  font-size: 10.5px;
  font-weight: 800;
@@ -159,11 +159,11 @@
  margin-top: 2px;
  line-height: 1.2;
  }
-
+ 
  :root.light-theme .brand-profile, body.light-theme .brand-profile {
  color: #b45309;
  }
-
+ 
  .brand-meta {
  display: flex;
  align-items: center;
@@ -176,14 +176,14 @@
  overflow: hidden;
  min-height: 16px;
  }
-
+ 
  #tabSubtitle {
  color: var(--green);
  font-weight: 700;
  white-space: nowrap;
  flex-shrink: 0;
  }
-
+ 
  .sync-dot {
  width: 7px;
  height: 7px;
@@ -195,14 +195,14 @@
  .sync-dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
  .sync-dot.busy { background: var(--amber); }
  .sync-dot.err { background: var(--red); }
-
+ 
  .top-controls {
  display: flex;
  align-items: center;
  gap: 7px;
  flex-shrink: 0;
  }
-
+ 
  .icon-btn {
  width: 35px;
  height: 35px;
@@ -218,7 +218,7 @@
  transition: transform 0.12s ease, border-color 0.15s ease;
  }
  .icon-btn:active { transform: scale(0.92); }
-
+ 
  /* HERO KPI BANNER */
  .container {
  max-width: 640px;
@@ -227,7 +227,7 @@
  padding: calc(88px + env(safe-area-inset-top, 0px)) 14px 175px 14px;
  overflow-x: hidden;
  }
-
+ 
  .kpi-banner {
  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
  border: 1px solid var(--border-strong);
@@ -241,7 +241,7 @@
  gap: 12px;
  box-shadow: var(--shadow-card);
  }
-
+ 
  .kpi-label {
  font-size: 10.5px;
  font-weight: 800;
@@ -252,7 +252,7 @@
  align-items: center;
  gap: 6px;
  }
-
+ 
  .kpi-label::before {
  content: "";
  width: 6px;
@@ -260,7 +260,7 @@
  border-radius: 50%;
  background: var(--red);
  }
-
+ 
  .kpi-value {
  font-size: 24px;
  font-weight: 900;
@@ -269,7 +269,7 @@
  margin-top: 3px;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  .kpi-badge {
  background: var(--red-soft);
  border: 1px solid rgba(227, 6, 19, 0.35);
@@ -281,7 +281,7 @@
  white-space: nowrap;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* CARDS */
  .card {
  background: var(--surface);
@@ -291,7 +291,7 @@
  margin-bottom: 14px;
  box-shadow: var(--shadow-card);
  }
-
+ 
  .card-header {
  display: flex;
  align-items: center;
@@ -299,7 +299,7 @@
  gap: 8px;
  margin-bottom: 14px;
  }
-
+ 
  .card-title-upper {
  font-size: 11.5px;
  font-weight: 800;
@@ -311,7 +311,7 @@
  align-items: center;
  gap: 7px;
  }
-
+ 
  .card-title-upper::before {
  content: "";
  width: 3px;
@@ -320,21 +320,21 @@
  background: var(--red);
  display: inline-block;
  }
-
+ 
  .card-title {
  font-size: 17px;
  font-weight: 800;
  letter-spacing: -0.02em;
  margin: 0;
  }
-
+ 
  .card-sub {
  font-size: 12px;
  color: var(--muted);
  margin-top: 3px;
  line-height: 1.35;
  }
-
+ 
  .reset-link {
  background: var(--red-soft);
  border: 1px solid rgba(227, 6, 19, 0.3);
@@ -348,7 +348,7 @@
  padding: 6px 10px;
  }
  .reset-link:active { transform: scale(0.95); }
-
+ 
  .section-label {
  font-size: 11px;
  font-weight: 800;
@@ -387,7 +387,7 @@
  flex-shrink: 0;
  }
  .section-reset-btn:active { transform: scale(0.94); }
-
+ 
  /* INPUTS ALLINEATI PERFETTAMENTE */
  .two-col-inputs {
  display: grid;
@@ -449,7 +449,7 @@
  resize: vertical;
  font-weight: 500;
  }
-
+ 
  /* KIT CARDS (BIANCO / ROSSO / NERO) */
  .kit-grid {
  display: grid;
@@ -524,7 +524,7 @@
  background: var(--red);
  color: #fff;
  }
-
+ 
  /* MOK & SIM */
  .mok-box {
  margin-top: 14px;
@@ -585,7 +585,7 @@
  color: var(--muted);
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* DEVICE TILES */
  .grid-2 {
  display: grid;
@@ -638,7 +638,7 @@
  padding: 2px 6px;
  border-radius: 5px;
  }
-
+ 
  .tile-stepper {
  display: flex;
  align-items: center;
@@ -675,7 +675,7 @@
  text-align: center;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* VARIANT PICKER */
  .cyl-grid {
  display: grid;
@@ -707,7 +707,7 @@
  justify-content: space-between;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* CARICO RAPIDO */
  .quick-box {
  background: var(--surface-2);
@@ -759,7 +759,7 @@
  flex-shrink: 0;
  font-variant-numeric: tabular-nums;
  }
-
+ 
  /* INVENTORY ROWS */
  .inv-row {
  background: var(--surface);
@@ -843,7 +843,7 @@
  letter-spacing: -0.02em;
  }
  .inv-delta-btn:active { transform: scale(0.92); border-color: var(--red); }
-
+ 
  /* FLOATING ACTION PILL ABOVE DOCK */
  .floating-bar {
  position: fixed;
@@ -925,7 +925,7 @@
  gap: 5px;
  }
  .sec-btn:active { transform: scale(0.95); }
-
+ 
  /* NUOVO FLOATING DOCK INFERIORE A 5 SCHEDE */
  .bottom-dock-wrap {
  position: fixed;
@@ -1007,7 +1007,7 @@
  background: var(--amber);
  color: #070709;
  }
-
+ 
  /* HISTORY CARDS */
  .hist-card {
  background: var(--surface);
@@ -1062,7 +1062,7 @@
  color: var(--text);
  margin-top: 9px;
  }
-
+ 
  /* RECONCILIATION */
  .rec-summary {
  display: grid;
@@ -1090,7 +1090,7 @@
  .rec-row.diff { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.4); }
  .rec-row.miss { background: var(--red-soft); border-color: rgba(227, 6, 19, 0.4); }
  .rec-row.extra { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.4); }
-
+ 
  /* MODAL */
  .modal-backdrop {
  position: fixed;
@@ -1166,7 +1166,7 @@
  border: 1.5px solid var(--red);
  color: var(--text);
  }
-
+ 
  .toast {
  position: fixed;
  top: 72px;
@@ -1268,7 +1268,7 @@
  justify-content: space-between;
  align-items: center;
  }
-
+ 
  .compensi-accordion {
  margin-top: 10px;
  border-top: 1px solid var(--border);
@@ -1595,7 +1595,7 @@
  <div class="card-header">
  <div>
  <h2 class="card-title" id="invCardTitle">Inventario L.Migliorino (LN6584)</h2>
- <div class="card-sub">Tocca un numero per modificare manualmente</div>
+ <div class="card-sub">Tocca un numero o usa ±Qtà per rettificare o caricare</div>
  </div>
  <button class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportInventoryPDF()">📄 Esporta PDF</button>
  </div>
@@ -1922,7 +1922,7 @@
  </div>
 </div>
 
-<!-- MODAL VARIAZIONE QUANTITA' INVENTARIO (+/-) -->
+<!-- MODAL VARIAZIONE QUANTITA' INVENTARIO (+/-) & POSSESSO REALE -->
 <div id="invDeltaModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('invDeltaModal')">
  <div class="modal-sheet">
  <div class="modal-head">
@@ -1934,14 +1934,28 @@
  <span style="font-size:12px; font-weight:700; color:var(--muted);">Giacenza attuale</span>
  <strong id="invDeltaCurrentVal" style="font-size:18px; font-variant-numeric:tabular-nums;">0 pz</strong>
  </div>
+
  <div class="input-group" style="margin-bottom:10px;">
- <label class="input-label">Quantità da aggiungere o togliere</label>
- <input type="number" id="invDeltaQtyInput" class="input-field" placeholder="Es. 22" min="1" step="1" inputmode="numeric" pattern="[0-9]*" style="font-size:18px; text-align:center;" oninput="updateInvDeltaPreview()" onkeydown="if(event.key==='Enter'){applyInvDelta(1);}">
+ <label class="input-label">Quantità da aggiungere (+) o togliere (−)</label>
+ <input type="number" id="invDeltaQtyInput" class="input-field" placeholder="Es. 20" min="1" step="1" inputmode="numeric" pattern="[0-9]*" style="font-size:18px; text-align:center;" oninput="updateInvDeltaPreview()" onkeydown="if(event.key==='Enter'){applyInvDelta(1);}">
  </div>
  <div id="invDeltaPreviewBox" style="font-size:12.5px; font-weight:700; color:var(--muted); text-align:center; min-height:20px; margin-bottom:12px;"></div>
  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
  <button type="button" class="primary-btn" style="background:var(--surface-3); color:var(--text); box-shadow:none; border:1.5px solid var(--border-strong);" onclick="applyInvDelta(-1)">− Togli dal totale</button>
  <button type="button" class="primary-btn green" onclick="applyInvDelta(1)">+ Aggiungi al totale</button>
+ </div>
+
+ <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border-strong);">
+ <div class="input-group" style="margin-bottom:8px;">
+ <label class="input-label">Oppure imposta possesso effettivo reale (sovrascrive)</label>
+ <div style="display:flex; gap:8px;">
+ <input type="number" id="invExactPossessionInput" class="input-field" placeholder="Es. 20" step="1" inputmode="numeric" style="font-size:17px; text-align:center;" onkeydown="if(event.key==='Enter'){applyInvExactPossession();}">
+ <button type="button" class="primary-btn" style="white-space:nowrap;" onclick="applyInvExactPossession()">Imposta Totale</button>
+ </div>
+ </div>
+ <div style="font-size:11px; color:var(--muted); line-height:1.35;">
+ Usa questo campo se hai contato fisicamente i pezzi in tuo possesso (es. scrivi <strong>20</strong> per portare la giacenza direttamente a 20 pz anche se era negativa).
+ </div>
  </div>
  </div>
  </div>
@@ -2323,8 +2337,8 @@ function toggleProfileLock(locked) {
  localStorage.setItem('vsr_profile_locked', locked ? '1' : '0');
  updateProfileControlsUI();
  showToast(locked
-? `Profilo ${PROFILE_NAMES[currentProfile]} bloccato su questo dispositivo`
-: 'Blocco profilo rimosso');
+ ? `Profilo ${PROFILE_NAMES[currentProfile]} bloccato su questo dispositivo`
+ : 'Blocco profilo rimosso');
 }
 
 function updateProfileControlsUI() {
@@ -2897,7 +2911,7 @@ function renderNewTab() {
  const base11 = Math.min(10, calc.paidElements);
  const extra5 = Math.max(0, calc.paidElements - 10);
  document.getElementById('paidElementsBreakdown').textContent =
-`Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
+ `Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
  document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
  return;
  }
@@ -2952,7 +2966,7 @@ function renderNewTab() {
  const base11 = Math.min(10, calc.paidElements);
  const extra5 = Math.max(0, calc.paidElements - 10);
  document.getElementById('paidElementsBreakdown').textContent =
-`Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
+ `Elementi Pagati: ${base11}/10 A 11€${extra5 > 0 ? ' + ' + extra5 + ' A 5€' : ''}`;
  document.getElementById('currentInstallPay').textContent = formatEuro(calc.totalPay);
 }
 
@@ -3047,7 +3061,7 @@ function openInstallConfirmModal() {
  : 'Nessun dispositivo aggiuntivo';
 
  document.querySelector('#installConfirmModal .modal-head strong').textContent =
-editingInstallId !== null ? 'Conferma Modifica Installazione' : 'Conferma Nuova Installazione';
+ editingInstallId !== null ? 'Conferma Modifica Installazione' : 'Conferma Nuova Installazione';
  document.getElementById('installConfirmBody').innerHTML = `
  <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
  <div class="confirm-line"><span>Codice Contratto</span><strong>${escapeHtml(code)}</strong></div>
@@ -3147,8 +3161,8 @@ function commitInstallation() {
  editingMaintId = null;
  renderAll();
  showToast(existingIdx !== -1
-? 'Installazione modificata e inventario riallineato'
-: 'Installazione registrata e inventario aggiornato');
+ ? 'Installazione modificata e inventario riallineato'
+ : 'Installazione registrata e inventario aggiornato');
  syncToCloud(false);
 }
 
@@ -3201,8 +3215,8 @@ function confirmDeleteInstallation(returnMaterial) {
  closeDeleteInstModal();
  renderAll();
  showToast(returnMaterial
-? 'Installazione eliminata e items reintegrati in inventario'
-: 'Installazione eliminata (inventario invariato)');
+ ? 'Installazione eliminata e items reintegrati in inventario'
+ : 'Installazione eliminata (inventario invariato)');
  syncToCloud(false);
 }
 
@@ -3223,7 +3237,7 @@ function applyDraftInput(id, rawStr) {
  let target = cur;
  if (/^[+-]\d+$/.test(str)) {
  target = cur + parseInt(str, 10);
- } else if (/^\d+$/.test(str)) {
+ } else if (/^-?\d+$/.test(str)) {
  target = parseInt(str, 10);
  } else {
  renderInventoryTab();
@@ -3255,7 +3269,7 @@ function cancelKitSimPrompt() {
  pendingKitSimQty = 0;
  closeModal('kitSimPromptModal');
  if (qty > 0) {
- setDraftQty('kit', Math.max(0, getEffectiveQty('kit') - qty), false);
+ setDraftQty('kit', getEffectiveQty('kit') - qty, false);
  if (quickLoadHistory.length > 0) {
  const last = quickLoadHistory[quickLoadHistory.length - 1];
  if (last.ops.length === 1 && last.ops[0].id === 'kit' && last.ops[0].qty === qty) {
@@ -3367,7 +3381,8 @@ function resolveDekitPrompt(isDekit) {
 
 function setDraftQty(id, newVal, checkKitPrompt = false) {
  const prevEff = getEffectiveQty(id);
- const clean = Math.max(0, parseInt(newVal, 10) || 0);
+ const parsed = parseInt(newVal, 10);
+ const clean = Number.isNaN(parsed) ? 0 : parsed;
  const orig = appState.inventory[id] || 0;
  if (clean === orig) {
  delete inventoryDraft[id];
@@ -3416,6 +3431,8 @@ function openInvDeltaModal(id) {
  document.getElementById('invDeltaCurrentVal').textContent = `${cur} pz`;
  const inp = document.getElementById('invDeltaQtyInput');
  inp.value = '';
+ const exactInp = document.getElementById('invExactPossessionInput');
+ if (exactInp) exactInp.value = '';
  updateInvDeltaPreview();
  document.getElementById('invDeltaModal').classList.add('open');
  setTimeout(() => inp.focus(), 80);
@@ -3431,7 +3448,7 @@ function updateInvDeltaPreview() {
  return;
  }
  const plusTot = cur + q;
- const minusTot = Math.max(0, cur - q);
+ const minusTot = cur - q;
  box.innerHTML = `<span style="color:var(--green);">+${q} → <strong>${plusTot} pz</strong></span> &nbsp;·&nbsp; <span style="color:var(--red);">−${q} → <strong>${minusTot} pz</strong></span>`;
 }
 
@@ -3445,12 +3462,31 @@ function applyInvDelta(sign) {
  const id = activeDeltaItemId;
  const item = ITEMS_CATALOG.find(i => i.id === id);
  const cur = getEffectiveQty(id);
- const next = Math.max(0, cur + (sign * q));
+ const next = cur + (sign * q);
  closeModal('invDeltaModal');
  activeDeltaItemId = null;
  setDraftQty(id, next, id === 'kit');
  if (id !== 'kit') {
  showToast(`${item ? item.name : id}: ${cur} ${sign > 0 ? '+' : '−'} ${q} = ${next} pz`);
+ }
+}
+
+function applyInvExactPossession() {
+ if (!activeDeltaItemId) return;
+ const raw = document.getElementById('invExactPossessionInput').value.trim();
+ if (raw === '' || !/^-?\d+$/.test(raw)) {
+ showToast('Inserisci il numero di pezzi in possesso');
+ return;
+ }
+ const target = parseInt(raw, 10);
+ const id = activeDeltaItemId;
+ const item = ITEMS_CATALOG.find(i => i.id === id);
+ const cur = getEffectiveQty(id);
+ closeModal('invDeltaModal');
+ activeDeltaItemId = null;
+ setDraftQty(id, target, id === 'kit');
+ if (id !== 'kit') {
+ showToast(`${item ? item.name : id}: giacenza impostata a ${target} pz (era ${cur})`);
  }
 }
 
@@ -3472,7 +3508,7 @@ function undoLastQuickLoad() {
  if (!quickLoadHistory.length) return;
  const last = quickLoadHistory.pop();
  last.ops.forEach(op => {
- setDraftQty(op.id, Math.max(0, getEffectiveQty(op.id) - op.qty), false);
+ setDraftQty(op.id, getEffectiveQty(op.id) - op.qty, false);
  });
  updateQuickLoadUndoBtn();
  showToast(`Annullato carico ${last.label}`);
@@ -3659,8 +3695,8 @@ function commitInventoryDraft() {
  showToast(hadDekit
  ? 'De-kitting salvato: centralina guasta segnalata e sfusi caricati'
  : (movedItems.length > 0
-? 'Inventario aggiornato e movimento registrato nello storico'
-: 'Inventario aggiornato e salvato'));
+ ? 'Inventario aggiornato e movimento registrato nello storico'
+ : 'Inventario aggiornato e salvato'));
  syncToCloud(false);
 }
 
@@ -3669,7 +3705,7 @@ let pendingResetSectionName = null;
 function openResetSectionStep1(groupName) {
  const items = ITEMS_CATALOG.filter(i => i.group === groupName && !i.isVirtualZV && !i.isGroupSelector);
  if (!items.length) return;
- const nonZeroItems = items.filter(it => getEffectiveQty(it.id) > 0);
+ const nonZeroItems = items.filter(it => getEffectiveQty(it.id) !== 0);
  if (!nonZeroItems.length) {
  showToast(`Tutti gli items di "${groupName}" sono già a 0`);
  return;
@@ -3682,7 +3718,7 @@ function openResetSectionStep1(groupName) {
  <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:12px; margin-bottom:12px;">
  <div style="font-size:12px; font-weight:800; color:var(--amber); text-transform:uppercase; margin-bottom:4px;">⚠️ Passaggio 1 di 2 · Verifica Sezione</div>
  <div style="font-size:13px; line-height:1.4;">
- Stai per portare a <strong>0</strong> tutti i <strong>${items.length}</strong> items della sezione <strong>${escapeHtml(groupName)}</strong> (${nonZeroItems.length} con giacenza attiva, totale <strong>${totalPcs} pz</strong>).
+ Stai per portare a <strong>0</strong> tutti i <strong>${items.length}</strong> items della sezione <strong>${escapeHtml(groupName)}</strong> (${nonZeroItems.length} con giacenza diversa da zero, saldo netto <strong>${totalPcs} pz</strong>).
  </div>
  </div>
  <div style="max-height:190px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:4px 10px;">
@@ -3778,7 +3814,7 @@ function renderInventoryTab() {
  groups.forEach(grp => {
  const items = ITEMS_CATALOG.filter(i => i.group === grp && !i.isVirtualZV && !i.isGroupSelector);
  if (!items.length) return;
- const hasNonZero = items.some(it => getEffectiveQty(it.id) > 0);
+ const hasNonZero = items.some(it => getEffectiveQty(it.id) !== 0);
  html += `<div class="section-label"><span>${grp}</span><button type="button" class="section-reset-btn" style="${hasNonZero ? '' : 'opacity:0.45;'}" onclick="openResetSectionStep1('${grp}')">Azzera</button></div>`;
  items.forEach(item => {
  const orig = appState.inventory[item.id] || 0;
@@ -3796,9 +3832,9 @@ function renderInventoryTab() {
  </div>
  <div class="inv-controls">
  <button type="button" class="round-btn" onclick="stepDraftQty('${item.id}', -1)">−</button>
- <input type="text" class="inv-num-input" value="${eff}" inputmode="tel" onfocus="this.select()" onclick="this.select()" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="applyDraftInput('${item.id}', this.value)">
+ <input type="text" class="inv-num-input" style="${eff < 0 ? 'color:var(--red); border-color:rgba(227,6,19,0.55);' : ''}" value="${eff}" inputmode="numeric" onfocus="this.select()" onclick="this.select()" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="applyDraftInput('${item.id}', this.value)">
  <button type="button" class="round-btn plus" onclick="stepDraftQty('${item.id}', 1)">+</button>
- <button type="button" class="inv-delta-btn" onclick="openInvDeltaModal('${item.id}')" title="Aggiungi o togli una quantità">±Qtà</button>
+ <button type="button" class="inv-delta-btn" onclick="openInvDeltaModal('${item.id}')" title="Aggiungi, togli o imposta possesso reale">±Qtà</button>
  </div>
  </div>
  `;
@@ -3893,7 +3929,10 @@ function exportInventoryPDF() {
  didParseCell: function(data) {
  if (data.section === 'body') {
  const qtyVal = parseInt(data.row.raw[3], 10) || 0;
- if (qtyVal === 0) {
+ if (qtyVal < 0 && data.column.index === 3) {
+ data.cell.styles.fillColor = [254, 242, 242];
+ data.cell.styles.textColor = [227, 6, 19];
+ } else if (qtyVal === 0) {
  data.cell.styles.textColor = [165, 165, 175];
  } else if (data.column.index === 3) {
  data.cell.styles.fillColor = [242, 252, 247];
@@ -4027,7 +4066,7 @@ function deleteStockLoadRecord(loadId) {
  );
  if (!rollback) return;
  (rec.items || []).forEach(it => {
- appState.inventory[it.id] = Math.max(0, (appState.inventory[it.id] || 0) - (Number(it.qty) || 0));
+ appState.inventory[it.id] = (appState.inventory[it.id] || 0) - (Number(it.qty) || 0);
  });
  appState.stockLoads.splice(idx, 1);
  saveStateLocal();
@@ -4525,8 +4564,8 @@ function openItemInstallationsModal(itemId) {
 
  const titleLabel = isMaint ? `Installazione #${escapeHtml(rec.clientCode || '-')}` : `Contratto #${escapeHtml(rec.clientCode || '-')}`;
  const subLabel = isMaint
-? `${escapeHtml(rec.dateStr || '')} · Manutenzione AMPL`
-: `${escapeHtml(rec.dateStr || '')} · ${rec.paidElements || 0} elem. pagati`;
+ ? `${escapeHtml(rec.dateStr || '')} · Manutenzione AMPL`
+ : `${escapeHtml(rec.dateStr || '')} · ${rec.paidElements || 0} elem. pagati`;
  const payVal = isMaint ? (rec.totalPay || 30) : (rec.totalPay || 0);
 
  return `
@@ -4543,8 +4582,8 @@ function openItemInstallationsModal(itemId) {
  </div>
  <div class="hist-tags">
  ${isMaint
-? `<span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>`
-: `<span class="tag kit">${escapeHtml(rec.kitName || '')}</span>`
+ ? `<span class="tag kit" style="background:var(--amber); border-color:var(--amber); color:#000;">AMPL · Ampliamento</span>`
+ : `<span class="tag kit">${escapeHtml(rec.kitName || '')}</span>`
  }
  ${rec.simName ? `<span class="tag">${escapeHtml(rec.simName)}</span>` : ''}
  ${rec.mokColor ? `<span class="tag">${escapeHtml(rec.mokColor)}</span>` : ''}
@@ -5370,7 +5409,7 @@ function openMaintConfirmModal() {
 
  const devList = calc.selectedDevices.map(d => `${d.qty}× ${d.name}`).join(', ');
  document.getElementById('maintConfirmModalTitle').textContent =
-editingMaintId !== null ? 'Conferma Modifica Manutenzione (AMPL)' : 'Conferma Manutenzione (AMPL)';
+ editingMaintId !== null ? 'Conferma Modifica Manutenzione (AMPL)' : 'Conferma Manutenzione (AMPL)';
 
  document.getElementById('maintConfirmBody').innerHTML = `
  <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
@@ -5449,8 +5488,8 @@ function commitMaintenance() {
  maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
  renderAll();
  showToast(existingIdx !== -1
-? 'Manutenzione AMPL modificata e inventario riallineato'
-: 'Manutenzione AMPL registrata (+30,00 €) e inventario scaricato');
+ ? 'Manutenzione AMPL modificata e inventario riallineato'
+ : 'Manutenzione AMPL registrata (+30,00 €) e inventario scaricato');
  syncToCloud(false);
 }
 
@@ -5479,8 +5518,8 @@ function deleteMaintenance(id) {
 
 function updateHeaderStats(targetMonthKey) {
  const mk = targetMonthKey
-|| (document.getElementById('compensiMonthSelect') && document.getElementById('compensiMonthSelect').value)
-|| getCurrentMonthKey();
+ || (document.getElementById('compensiMonthSelect') && document.getElementById('compensiMonthSelect').value)
+ || getCurrentMonthKey();
  const list = appState.installations.filter(i => i.monthKey === mk);
  const maintList = (appState.maintenances || []).filter(m => m.monthKey === mk);
  const instSum = list.reduce((s, i) => s + (i.totalPay || 0), 0);
