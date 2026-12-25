@@ -2237,6 +2237,30 @@ let inventoryDraft = {};
 let pendingDeleteInstallId = null;
 let editingInstallId = null;
 
+/* Data locale AAAA-MM-GG (toISOString usa l'UTC e dopo mezzanotte dà il giorno prima) */
+function localIsoDate(d = new Date()) {
+ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/* Modifiche locali non ancora inviate al Cloud (chiave separata: non entra nel payload) */
+let localChangeCounter = 0;
+
+function pendingSyncKey(prof = currentProfile) {
+ return `vsr_pending_sync_${prof}`;
+}
+
+function hasPendingSync() {
+ return localStorage.getItem(pendingSyncKey()) === '1';
+}
+
+/* Riallinea la bozza inventario quando la giacenza cambia sotto di essa */
+function rebaseInventoryDraft(before) {
+ Object.keys(inventoryDraft).forEach(id => {
+ inventoryDraft[id] += (appState.inventory[id] || 0) - (before[id] || 0);
+ if (inventoryDraft[id] === (appState.inventory[id] || 0)) delete inventoryDraft[id];
+ });
+}
+
 function getProfileStorageKey(prof) {
  return `${BASE_STORAGE_KEY}_${prof}`;
 }
@@ -2317,7 +2341,9 @@ function loadState() {
 function saveStateLocal() {
  try {
  localStorage.setItem(getProfileStorageKey(currentProfile), JSON.stringify(appState));
- } catch (e) {}
+ } catch (e) {
+ showToast('⚠️ Memoria del telefono piena: dati non salvati');
+ }
 }
 
 function switchProfile(newProf) {
@@ -2329,6 +2355,16 @@ function switchProfile(newProf) {
  currentProfile = newProf === 'andrea' ? 'andrea' : 'lorenzo';
  localStorage.setItem('vsr_active_profile', currentProfile);
  inventoryDraft = {};
+ clearTimeout(kitSimDebounceTimer);
+ clearTimeout(dekitDebounceTimer);
+ pendingKitSimQty = 0;
+ pendingDekitQty = 0;
+ editingInstallId = null;
+ ['clientCodeInput', 'installNotesInput', 'maintClientCodeInput', 'maintNotesInput'].forEach(id => {
+ document.getElementById(id).value = '';
+ });
+ document.getElementById('reconciliationResult').innerHTML = '';
+ document.getElementById('pdfFileName').textContent = 'Nessun file caricato';
  draftDekitKits = 0;
  quickLoadHistory = [];
  updateQuickLoadUndoBtn();
@@ -2344,7 +2380,7 @@ function switchProfile(newProf) {
  renderAll();
  showToast('Profilo attivo: ' + PROFILE_NAMES[currentProfile]);
  if (appState.cloudUrl) {
- restoreFromCloud(false);
+ syncOnStartup();
  }
 }
 
@@ -2593,9 +2629,6 @@ function editInstallation(id) {
 
  currentSelection = {};
  variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
- maintSelection = {};
- maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
- editingMaintId = null;
 
  (inst.devices || []).forEach(d => {
  currentSelection[d.id] = (currentSelection[d.id] || 0) + d.qty;
@@ -2634,9 +2667,6 @@ function resetInstallForm() {
  selectedSim = '';
  currentSelection = {};
  variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
- maintSelection = {};
- maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
- editingMaintId = null;
  const dateEl = document.getElementById('installDateInput');
  if (dateEl) dateEl.value = '';
  setTodayDateInput();
@@ -3078,6 +3108,7 @@ function openInstallConfirmModal() {
  document.querySelector('#installConfirmModal .modal-head strong').textContent =
  editingInstallId !== null ? 'Conferma Modifica Installazione' : 'Conferma Nuova Installazione';
  document.getElementById('installConfirmBody').innerHTML = `
+ ${appState.installations.some(i => i.clientCode === code && i.id !== editingInstallId) ? '<div class="note-box" style="margin:0 0 8px;"><strong>⚠️ Attenzione:</strong> questo codice contratto è già registrato.</div>' : ''}
  <div class="confirm-line"><span>Profilo</span><strong>${PROFILE_NAMES[currentProfile]}</strong></div>
  <div class="confirm-line"><span>Codice Contratto</span><strong>${escapeHtml(code)}</strong></div>
  <div class="confirm-line"><span>Data Installazione</span><strong>${escapeHtml(formattedDate)}</strong></div>
@@ -3098,6 +3129,7 @@ function openInstallConfirmModal() {
 }
 
 function commitInstallation() {
+ const inventoryBefore = { ...appState.inventory };
  const code = document.getElementById('clientCodeInput').value.trim();
  const notes = document.getElementById('installNotesInput').value.trim();
  const calc = calculateCurrentInstall();
@@ -3161,6 +3193,7 @@ function commitInstallation() {
  }
 
  editingInstallId = null;
+ rebaseInventoryDraft(inventoryBefore);
  saveStateLocal();
  closeModal('installConfirmModal');
 
@@ -3171,9 +3204,6 @@ function commitInstallation() {
  selectedMok = '';
  currentSelection = {};
  variantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
- maintSelection = {};
- maintVariantHistory = { smartlock: [], mok_group: [], solar_group: [], tel_group: [] };
- editingMaintId = null;
  renderAll();
  showToast(existingIdx !== -1
  ? 'Installazione modificata e inventario riallineato'
@@ -3211,6 +3241,7 @@ function closeDeleteInstModal() {
 }
 
 function confirmDeleteInstallation(returnMaterial) {
+ const inventoryBefore = { ...appState.inventory };
  if (pendingDeleteInstallId === null) return;
  const idx = appState.installations.findIndex(i => i.id === pendingDeleteInstallId);
  if (idx === -1) {
@@ -3226,6 +3257,8 @@ function confirmDeleteInstallation(returnMaterial) {
  }
 
  appState.installations.splice(idx, 1);
+ if (editingInstallId === inst.id) editingInstallId = null;
+ rebaseInventoryDraft(inventoryBefore);
  saveStateLocal();
  closeDeleteInstModal();
  renderAll();
@@ -3958,7 +3991,7 @@ function exportInventoryPDF() {
  });
 
  const fileSuffix = matricola || 'Tecnico';
- const isoDate = now.toISOString().slice(0, 10);
+ const isoDate = localIsoDate(now);
  const fileName = `Inventario_${fileSuffix}_${isoDate}.pdf`;
 
  const pdfBlob = doc.output('blob');
@@ -3970,7 +4003,8 @@ function exportInventoryPDF() {
  files: [pdfFile]
  }).then(() => {
  showToast('PDF inventario pronto per la condivisione');
- }).catch(() => {
+ }).catch(err => {
+ if (err && err.name === 'AbortError') return;
  doc.save(fileName);
  showToast('PDF inventario scaricato');
  });
@@ -4086,7 +4120,7 @@ function openEditStockLoadModal(loadId) {
 function renderEditStockLoadBody(rec) {
  const body = document.getElementById('editStockLoadBody');
  if (!body) return;
- const isoDate = parseInstIsoDate(rec) || new Date().toISOString().slice(0, 10);
+ const isoDate = parseInstIsoDate(rec) || localIsoDate();
 
  const availToAdd = ITEMS_CATALOG.filter(c =>
  !c.isVirtualZV && !c.isGroupSelector && !editingStockLoadItems.some(it => it.id === c.id)
@@ -4143,21 +4177,24 @@ function renderEditStockLoadBody(rec) {
  `;
 }
 
+/* Ridisegna la finestra conservando data e note digitate, senza toccare il movimento salvato */
+function refreshEditStockLoadBody() {
+ const rec = (appState.stockLoads || []).find(l => l.id === editingStockLoadId);
+ if (!rec) return;
+ const dVal = document.getElementById('editStockLoadDateInput').value;
+ renderEditStockLoadBody({
+ ...rec,
+ note: document.getElementById('editStockLoadNoteInput').value,
+ dateStr: dVal ? dVal.split('-').reverse().join('/') : rec.dateStr
+ });
+}
+
 function stepEditStockLoadItem(idx, delta) {
  if (!editingStockLoadItems[idx]) return;
- const cur = Number(editingStockLoadItems[idx].qty) || 0;
- let next = cur + delta;
+ let next = (Number(editingStockLoadItems[idx].qty) || 0) + delta;
  if (next === 0) next = delta > 0 ? 1 : -1;
  editingStockLoadItems[idx].qty = next;
- const rec = (appState.stockLoads || []).find(l => l.id === editingStockLoadId);
- if (rec) {
- rec.note = (document.getElementById('editStockLoadNoteInput') || {}).value ?? rec.note;
- const dVal = (document.getElementById('editStockLoadDateInput') || {}).value;
- if (dVal && /^\d{4}-\d{2}-\d{2}$/.test(dVal)) {
- rec._tempDateStr = dVal.split('-').reverse().join('/');
- }
- renderEditStockLoadBody({ ...rec, dateStr: rec._tempDateStr || rec.dateStr });
- }
+ refreshEditStockLoadBody();
 }
 
 function setEditStockLoadItemQty(idx, rawVal) {
@@ -4168,20 +4205,12 @@ function setEditStockLoadItemQty(idx, rawVal) {
  } else {
  editingStockLoadItems[idx].qty = parsed;
  }
- const rec = (appState.stockLoads || []).find(l => l.id === editingStockLoadId);
- if (rec) {
- rec.note = (document.getElementById('editStockLoadNoteInput') || {}).value ?? rec.note;
- renderEditStockLoadBody(rec);
- }
+ refreshEditStockLoadBody();
 }
 
 function removeEditStockLoadItem(idx) {
  editingStockLoadItems.splice(idx, 1);
- const rec = (appState.stockLoads || []).find(l => l.id === editingStockLoadId);
- if (rec) {
- rec.note = (document.getElementById('editStockLoadNoteInput') || {}).value ?? rec.note;
- renderEditStockLoadBody(rec);
- }
+ refreshEditStockLoadBody();
 }
 
 function addNewItemToEditStockLoad() {
@@ -4189,21 +4218,12 @@ function addNewItemToEditStockLoad() {
  if (!sel || !sel.value) return;
  const cat = ITEMS_CATALOG.find(c => c.id === sel.value);
  if (!cat) return;
- editingStockLoadItems.push({
- id: cat.id,
- code: cat.code,
- name: cat.name,
- group: cat.group,
- qty: 1
- });
- const rec = (appState.stockLoads || []).find(l => l.id === editingStockLoadId);
- if (rec) {
- rec.note = (document.getElementById('editStockLoadNoteInput') || {}).value ?? rec.note;
- renderEditStockLoadBody(rec);
- }
+ editingStockLoadItems.push({ id: cat.id, code: cat.code, name: cat.name, group: cat.group, qty: 1 });
+ refreshEditStockLoadBody();
 }
 
 function saveEditedStockLoad() {
+ const inventoryBefore = { ...appState.inventory };
  if (editingStockLoadId === null) return;
  const list = appState.stockLoads || [];
  const idx = list.findIndex(l => l.id === editingStockLoadId);
@@ -4257,6 +4277,7 @@ function saveEditedStockLoad() {
 
  editingStockLoadId = null;
  editingStockLoadItems = [];
+ rebaseInventoryDraft(inventoryBefore);
  saveStateLocal();
  closeModal('editStockLoadModal');
  renderAll();
@@ -4265,6 +4286,7 @@ function saveEditedStockLoad() {
 }
 
 function deleteStockLoadRecord(loadId) {
+ const inventoryBefore = { ...appState.inventory };
  const list = appState.stockLoads || [];
  const idx = list.findIndex(l => l.id === loadId);
  if (idx === -1) return;
@@ -4279,6 +4301,7 @@ function deleteStockLoadRecord(loadId) {
  appState.inventory[it.id] = (appState.inventory[it.id] || 0) - (Number(it.qty) || 0);
  });
  appState.stockLoads.splice(idx, 1);
+ rebaseInventoryDraft(inventoryBefore);
  saveStateLocal();
  renderAll();
  showToast("Movimento eliminato e quantità riallineate in inventario");
@@ -4466,7 +4489,7 @@ function exportStockLoadsPDF() {
  }
  });
 
- const isoDate = now.toISOString().slice(0, 10);
+ const isoDate = localIsoDate(now);
  const fileName = `Movimenti_Materiale_${matricola}_${isoDate}.pdf`;
 
  const pdfBlob = doc.output('blob');
@@ -4478,7 +4501,8 @@ function exportStockLoadsPDF() {
  files: [pdfFile]
  }).then(() => {
  showToast('PDF movimenti materiale pronto');
- }).catch(() => {
+ }).catch(err => {
+ if (err && err.name === 'AbortError') return;
  doc.save(fileName);
  showToast('PDF movimenti materiale scaricato');
  });
@@ -4890,7 +4914,7 @@ function exportMountedItemsPDF() {
  });
  }
 
- const isoDate = now.toISOString().slice(0, 10);
+ const isoDate = localIsoDate(now);
  const fileName = `Items_Installati_${matricola}_${isoDate}.pdf`;
 
  const pdfBlob = doc.output('blob');
@@ -4902,7 +4926,8 @@ function exportMountedItemsPDF() {
  files: [pdfFile]
  }).then(() => {
  showToast('PDF items installati pronto');
- }).catch(() => {
+ }).catch(err => {
+ if (err && err.name === 'AbortError') return;
  doc.save(fileName);
  showToast('PDF items installati scaricato');
  });
@@ -5028,7 +5053,9 @@ function copyMonthReport() {
  lines.push(`• #${m.clientCode} (${m.dateStr}) - AMPL [${devs}] -> ${formatEuroPlain(m.totalPay || 30)}`);
  if (m.notes) lines.push(` Note: ${m.notes}`);
  });
- navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Rendiconto copiato'));
+ navigator.clipboard.writeText(lines.join('\n'))
+ .then(() => showToast('Rendiconto copiato'))
+ .catch(() => showToast('Copia non riuscita'));
 }
 
 function exportMonthPDF() {
@@ -5087,6 +5114,7 @@ async function handleCompanyPdf(event) {
  const file = event.target.files[0];
  if (!file) return;
  document.getElementById('pdfFileName').textContent = file.name;
+ event.target.value = '';
 
  try {
  const buffer = await file.arrayBuffer();
@@ -5134,7 +5162,13 @@ function parseAndComparePdf(text) {
  const diffTotal = appTotal - pdfTotal;
 
  const appMap = {};
- appList.forEach(i => { appMap[String(i.clientCode).trim()] = i; });
+ appList.forEach(i => {
+ const key = String(i.clientCode).trim();
+ const prev = appMap[key];
+ appMap[key] = prev
+ ? { ...i, totalPay: prev.totalPay + i.totalPay, paidElements: prev.paidElements + i.paidElements }
+ : i;
+ });
 
  const allCodes = Array.from(new Set([...Object.keys(appMap), ...Object.keys(pdfMap)]));
  let rowsHtml = '';
@@ -5215,10 +5249,17 @@ function saveCloudUrl() {
  appState.cloudUrl = url;
  saveStateLocal();
  showToast('URL Cloud salvato per ' + PROFILE_NAMES[currentProfile]);
- if (url) syncToCloud(true);
+ if (!url) return;
+ /* Telefono nuovo o vuoto: prima leggi, per non sovrascrivere il backup con dati vuoti */
+ const isEmpty = !appState.installations.length && !(appState.maintenances || []).length && !(appState.stockLoads || []).length;
+ if (isEmpty && !hasPendingSync()) restoreFromCloud(true);
+ else syncToCloud(true);
 }
 
 async function syncToCloud(manual) {
+ const pendingKey = pendingSyncKey();
+ localStorage.setItem(pendingKey, '1');
+ const changeAtSend = ++localChangeCounter;
  if (!appState.cloudUrl) {
  if (manual) showToast('Inserisci prima l\'URL Google Apps Script');
  return;
@@ -5230,7 +5271,7 @@ async function syncToCloud(manual) {
  name: i.name,
  qty: appState.inventory[i.id] || 0
  }));
- const today = new Date().toISOString().slice(0, 10);
+ const today = localIsoDate();
 
  try {
  await fetch(appState.cloudUrl, {
@@ -5266,10 +5307,11 @@ async function syncToCloud(manual) {
  rawBackup: { ...appState, profile: currentProfile }
  })
  });
+ if (changeAtSend === localChangeCounter) localStorage.removeItem(pendingKey);
  setSyncIndicator('ok', 'Ultimo backup inviato: ' + new Date().toLocaleTimeString('it-IT'));
  if (manual) showToast('Backup inviato a Google Fogli (' + PROFILE_NAMES[currentProfile] + ')');
  } catch (e) {
- setSyncIndicator('err', 'Errore di rete durante il backup');
+ setSyncIndicator('err', 'Backup non inviato: riproverò appena torna la rete');
  if (manual) showToast('Errore invio al Cloud');
  }
 }
@@ -5279,11 +5321,16 @@ async function restoreFromCloud(manual) {
  if (manual) showToast('Configura prima l\'URL Google Apps Script');
  return;
  }
+ if (manual && hasPendingSync() && !confirm('Ci sono modifiche su questo telefono non ancora inviate al Cloud.\nRipristinando andranno perse. Continuare?')) return;
+ const profileAtRead = currentProfile;
+ const changeAtRead = localChangeCounter;
  setSyncIndicator('busy', 'Lettura dal Cloud...');
  try {
  const sep = appState.cloudUrl.includes('?') ? '&' : '?';
  const res = await fetch(`${appState.cloudUrl}${sep}profile=${encodeURIComponent(currentProfile)}`);
  const data = await res.json();
+ /* Se nel frattempo hai cambiato profilo o salvato qualcosa, non sovrascrivere */
+ if (profileAtRead !== currentProfile || changeAtRead !== localChangeCounter) return;
  const backup = data.rawBackup || data;
  if (backup && (backup.inventory || backup.installations || backup.maintenances)) {
  if (backup.profile && backup.profile !== currentProfile) {
@@ -5292,6 +5339,7 @@ async function restoreFromCloud(manual) {
  return;
  }
  const defInv = buildDefaultInventory();
+ const inventoryBefore = { ...appState.inventory };
  appState.inventory = { ...defInv, ...(backup.inventory || {}) };
  delete appState.inventory.spacer_5;
  delete appState.inventory.spacer_10;
@@ -5311,6 +5359,8 @@ async function restoreFromCloud(manual) {
  if (Array.isArray(backup.faultyCentrals)) {
  appState.faultyCentrals = backup.faultyCentrals;
  }
+ rebaseInventoryDraft(inventoryBefore);
+ localStorage.removeItem(pendingSyncKey());
  saveStateLocal();
  renderAll();
  setSyncIndicator('ok', 'Sincronizzato con Google Fogli');
@@ -5642,6 +5692,7 @@ function openMaintConfirmModal() {
 }
 
 function commitMaintenance() {
+ const inventoryBefore = { ...appState.inventory };
  const code = document.getElementById('maintClientCodeInput').value.trim();
  const notes = document.getElementById('maintNotesInput').value.trim();
  const calc = calculateCurrentMaint();
@@ -5692,6 +5743,7 @@ function commitMaintenance() {
  }
 
  editingMaintId = null;
+ rebaseInventoryDraft(inventoryBefore);
  saveStateLocal();
  closeModal('maintConfirmModal');
 
@@ -5707,6 +5759,7 @@ function commitMaintenance() {
 }
 
 function deleteMaintenance(id) {
+ const inventoryBefore = { ...appState.inventory };
  if (!Array.isArray(appState.maintenances)) return;
  const idx = appState.maintenances.findIndex(m => m.id === id);
  if (idx === -1) return;
@@ -5723,6 +5776,8 @@ function deleteMaintenance(id) {
  });
  }
  appState.maintenances.splice(idx, 1);
+ if (editingMaintId === m.id) editingMaintId = null;
+ rebaseInventoryDraft(inventoryBefore);
  saveStateLocal();
  renderAll();
  showToast('Manutenzione AMPL eliminata e items reintegrati');
@@ -5790,11 +5845,21 @@ function renderAll() {
  renderSettingsTab();
 }
 
+/* All'avvio: se ci sono modifiche non inviate le spedisce, altrimenti legge dal Cloud */
+function syncOnStartup() {
+ if (hasPendingSync()) syncToCloud(false);
+ else restoreFromCloud(false);
+}
+
+window.addEventListener('online', () => {
+ if (appState.cloudUrl && hasPendingSync()) syncToCloud(false);
+});
+
 initProfileSelection();
 loadState();
 renderAll();
 if (appState.cloudUrl) {
- restoreFromCloud(false);
+ syncOnStartup();
 }
 </script>
 </body>
