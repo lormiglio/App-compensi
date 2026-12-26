@@ -1327,6 +1327,119 @@ button, input, select, textarea {
  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45);
  }
  .hidden { display: none !important; }
+
+/* === AGGIORNAMENTI UI: NO LOGO, TASTI SEPARATI, MIGLIORAMENTI === */
+:root {
+  --muted: #a1a1ad;
+}
+:root.light-theme, body.light-theme {
+  --muted: #52525e;
+}
+
+.brand-logo { display: none !important; }
+.brand-title { font-size: 14px; }
+.brand-profile { font-size: 11px; }
+
+/* Tasti in alto separati e più grandi (40px) */
+.top-controls {
+  background: transparent;
+  border: none;
+  padding: 0;
+  gap: 6px;
+}
+.top-controls .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-soft);
+}
+.top-controls .icon-btn:hover,
+.top-controls .icon-btn:active {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* Rosso solo dove serve: Azzera e + neutri */
+.reset-link,
+.section-reset-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-soft);
+}
+.round-btn.plus {
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+.kpi-banner { border-left-width: 3px; }
+.nav-btn.active {
+  background: var(--red);
+  box-shadow: 0 3px 12px var(--red-glow);
+}
+.item-tile.selected {
+  background: var(--surface);
+  border-color: var(--red);
+}
+
+/* Pulsanti comodi al tocco (44px) e testi più leggibili */
+.round-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  border-radius: 10px;
+}
+.step-val {
+  font-size: 15px;
+  min-width: 24px;
+}
+.input-label { font-size: 12.5px; color: var(--muted); }
+.input-field, .select-field { font-size: 15px; height: 48px; }
+.tile-name { font-size: 13.5px; }
+.tile-meta { font-size: 11.5px; color: var(--muted); }
+.code-tag { font-size: 11px; color: var(--text-soft); }
+.card-sub { font-size: 12.5px; color: var(--muted); }
+.brand-meta { font-size: 11.5px; color: var(--muted); }
+.section-label { font-size: 11.5px; color: var(--muted); }
+.nav-btn { font-size: 10px; color: var(--muted); }
+.primary-btn { padding: 13px 18px; font-size: 14px; }
+.sec-btn { padding: 10px 14px; font-size: 13px; }
+
+/* Riquadro compensi compatto */
+#view-history .card { padding: 12px 14px; }
+.hist-card { padding: 12px 13px; margin-bottom: 8px; }
+
+/* Divisione Kit VSR / Premium */
+.kit-group-label {
+  grid-column: span 2;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 6px 0 2px 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kit-group-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Schermi stretti (<= 380px): niente tagli su titolo e tile */
+@media (max-width: 380px) {
+  .topbar { padding-left: 12px; padding-right: 12px; }
+  .brand-title { font-size: 13px; letter-spacing: -0.03em; }
+  .top-controls { gap: 5px; }
+  .top-controls .icon-btn { width: 38px; height: 38px; border-radius: 11px; }
+  .item-tile { padding: 10px; }
+  .tile-name { font-size: 12.5px; line-height: 1.2; }
+  .round-btn { width: 40px; height: 40px; }
+}
 </style>
 </head>
 <body>
@@ -1352,12 +1465,12 @@ button, input, select, textarea {
  </div>
  </div>
  <div class="top-controls">
- <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Tema Chiaro/Scuro">☀️</button>
- <button id="privacyToggleBtn" class="icon-btn" onclick="togglePrivacy()" title="Nascondi/Mostra importi">👁️</button>
- <button id="settingsTopBtn" class="icon-btn" onclick="switchTab('settings')" title="Impostazioni">
- <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
- </button>
- </div>
+  <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Tema Chiaro/Scuro" aria-label="Tema Chiaro/Scuro"></button>
+  <button id="privacyToggleBtn" class="icon-btn" onclick="togglePrivacy()" title="Nascondi/Mostra importi" aria-label="Nascondi/Mostra importi"></button>
+  <button id="settingsTopBtn" class="icon-btn" onclick="switchTab('settings')" title="Impostazioni" aria-label="Impostazioni">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+</div>
  </div>
 </header>
 
@@ -1506,8 +1619,8 @@ button, input, select, textarea {
  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
  <div class="kpi-label" id="kpiMonthLabel" style="margin:0;">Riepilogo Mese</div>
  <div style="display:flex; gap:6px;">
- <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="copyMonthReport()">📋 Copia</button>
- <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="exportMonthPDF()">📄 PDF</button>
+ <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="copyMonthReport()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copia</button>
+ <button class="sec-btn" style="padding:6px 10px; font-size:11px;" onclick="exportMonthPDF()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> PDF</button>
  </div>
  </div>
 
@@ -1580,7 +1693,7 @@ button, input, select, textarea {
  </div>
  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
  <label class="primary-btn" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
- 📂 Carica PDF Prospetto
+ <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Carica PDF Prospetto
  <input type="file" id="companyPdfInput" accept="application/pdf" class="hidden" onchange="handleCompanyPdf(event)">
  </label>
  <span id="pdfFileName" class="card-sub">Nessun file caricato</span>
@@ -1597,7 +1710,7 @@ button, input, select, textarea {
  <h2 class="card-title" id="invCardTitle">Inventario L.Migliorino (LN6584)</h2>
  <div class="card-sub">Tocca un numero o usa ±Qtà per rettificare o caricare</div>
  </div>
- <button class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportInventoryPDF()">📄 Esporta PDF</button>
+ <button class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportInventoryPDF()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Esporta PDF</button>
  </div>
 
  <div class="quick-box">
@@ -1655,7 +1768,7 @@ button, input, select, textarea {
  <h2 class="card-title">Movimenti Materiale</h2>
  <div class="card-sub">Registro dei ritiri, carichi e scarichi manuali in inventario</div>
  </div>
- <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportStockLoadsPDF()">📄 Esporta PDF</button>
+ <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportStockLoadsPDF()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Esporta PDF</button>
  </div>
 
  <div class="stats-filter-row">
@@ -1694,7 +1807,7 @@ button, input, select, textarea {
  <h2 class="card-title">Items Installati</h2>
  <div class="card-sub">Conteggio items installati (kit scorporati nei singoli componenti)</div>
  </div>
- <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()">📄 Esporta PDF</button>
+ <button type="button" class="primary-btn green" style="padding:8px 13px; font-size:12px;" onclick="exportMountedItemsPDF()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Esporta PDF</button>
  </div>
 
  <div class="stats-filter-row">
@@ -1762,9 +1875,9 @@ button, input, select, textarea {
  <input type="url" id="cloudUrlInput" class="input-field" placeholder="https://script.google.com/macros/s/.../exec">
  </div>
  <div style="display:flex; gap:8px; flex-wrap:wrap;">
- <button class="primary-btn green" onclick="saveCloudUrl()">💾 Salva URL</button>
- <button class="sec-btn" onclick="syncToCloud(true)">☁️ Invia Ora</button>
- <button class="sec-btn" onclick="restoreFromCloud(true)">⬇️ Ripristina dal Cloud</button>
+ <button class="primary-btn green" onclick="saveCloudUrl()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Salva URL</button>
+ <button class="sec-btn" onclick="syncToCloud(true)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg> Invia Ora</button>
+ <button class="sec-btn" onclick="restoreFromCloud(true)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ripristina dal Cloud</button>
  </div>
  <div id="cloudStatusText" class="card-sub" style="margin-top:8px;"></div>
  </div>
@@ -2459,12 +2572,18 @@ function toggleTheme() {
 }
 
 function updateTopToggles() {
- document.documentElement.classList.toggle('light-theme', appState.lightTheme);
- document.body.classList.toggle('light-theme', appState.lightTheme);
- const metaTheme = document.querySelector('meta[name="theme-color"]');
- if (metaTheme) metaTheme.setAttribute('content', appState.lightTheme ? '#f4f4f6' : '#070709');
- document.getElementById('themeToggleBtn').textContent = appState.lightTheme ? '🌙' : '☀️';
- document.getElementById('privacyToggleBtn').textContent = appState.privacyMode ? '🙈' : '👁️';
+  document.documentElement.classList.toggle('light-theme', appState.lightTheme);
+  document.body.classList.toggle('light-theme', appState.lightTheme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', appState.lightTheme ? '#f4f4f6' : '#070709');
+
+  const sunSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const moonSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const eyeSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeOffSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  document.getElementById('themeToggleBtn').innerHTML = appState.lightTheme ? moonSvg : sunSvg;
+  document.getElementById('privacyToggleBtn').innerHTML = appState.privacyMode ? eyeOffSvg : eyeSvg;
 }
 
 function setTodayDateInput() {
@@ -2865,20 +2984,28 @@ function calculateCurrentInstall() {
 }
 
 function renderKitCards() {
- const container = document.getElementById('kitGridContainer');
- container.innerHTML = KITS.map(k => {
- const isActive = k.id === selectedKitId;
- const badgeText = `${k.paidCount} Elementi`;
- return `
- <div class="kit-card ${isActive ? 'active' : ''}" onclick="selectKit('${k.id}')">
- <div class="kit-card-top">
- <div class="kit-card-name">${k.name}</div>
- <div class="radio-check"></div>
- </div>
- <div class="kit-pill-badge">${badgeText}</div>
- </div>
- `;
- }).join('');
+  const container = document.getElementById('kitGridContainer');
+  const buildCard = (k) => {
+    const isActive = k.id === selectedKitId;
+    return `
+      <div class="kit-card ${isActive ? 'active' : ''}" onclick="selectKit('${k.id}')">
+        <div class="kit-card-top">
+          <div class="kit-card-name">${k.name}</div>
+          <div class="radio-check"></div>
+        </div>
+        <div class="kit-pill-badge">${k.paidCount} Elementi</div>
+      </div>
+    `;
+  };
+  const vsrKits = KITS.filter(k => !k.isPremium);
+  const premKits = KITS.filter(k => k.isPremium);
+
+  container.innerHTML = `
+    <div class="kit-group-label">Kit VSR</div>
+    ${vsrKits.map(buildCard).join('')}
+    <div class="kit-group-label">Kit Premium</div>
+    ${premKits.map(buildCard).join('')}
+  `;
 }
 
 function renderVariantBreakdownBadge(groupKey, qty, selMap = currentSelection) {
