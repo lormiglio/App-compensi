@@ -1891,6 +1891,7 @@ button, input, select, textarea {
  <input type="file" id="importPdfInput" accept="application/pdf" multiple class="hidden" onchange="handleImportPdf(event)">
  <button class="sec-btn" onclick="document.getElementById('importPdfInput').click()">📄 Scegli PDF</button>
  <div id="importPreview" style="margin-top:8px;"></div>
+ <div id="importedMonths" style="margin-top:12px;"></div>
  </div>
  </section>
 
@@ -4726,6 +4727,7 @@ function getFilteredInstallationsForMountedStats() {
 
 /* SCORPORO DEL KIT IN SINGOLI COMPONENTI + RELATIVE BATTERIE PER ITEMS INSTALLATI */
 function expandRecordMountedItems(inst, emitFn) {
+ if (isArchiveRecord(inst)) return;
  const addKitBreakdown = (kitCount) => {
  const n = Number(kitCount) || 0;
  if (n <= 0) return;
@@ -5116,12 +5118,12 @@ function renderHistoryTab() {
  <div class="hist-top">
  <div>
  <div class="hist-code">Contratto #${highlightCodeMatch(inst.clientCode, query)}</div>
- <div class="hist-date">${escapeHtml(inst.dateStr)} · ${inst.paidElements} elem. pagati</div>
+ <div class="hist-date">${escapeHtml(inst.dateStr)} ${isArchiveRecord(inst) ? '· storico' : `· ${inst.paidElements} elem. pagati`}</div>
  </div>
  <div>
  <div class="hist-pay">${formatEuro(inst.totalPay)}</div>
  <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
- <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editInstallation(${inst.id})">Modifica</button>
+ ${isArchiveRecord(inst) ? '' : `<button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editInstallation(${inst.id})">Modifica</button>`}
  <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="openDeleteInstModal(${inst.id})">Elimina</button>
  </div>
  </div>
@@ -5156,7 +5158,7 @@ function renderHistoryTab() {
  <div>
  <div class="hist-pay">${formatEuro(m.totalPay || 30)}</div>
  <div style="display:flex; justify-content:flex-end; gap:5px; margin-top:4px;">
- <button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>
+ ${isArchiveRecord(m) ? '' : `<button class="sec-btn" style="padding:4px 9px; font-size:11px;" onclick="editMaintenance(${m.id})">Modifica</button>`}
  <button class="sec-btn" style="padding:4px 9px; font-size:11px; color:var(--red);" onclick="deleteMaintenance(${m.id})">Elimina</button>
  </div>
  </div>
@@ -5523,6 +5525,74 @@ function parseImportText(text) {
  return { installs, maints, declaredTotal };
 }
 
+function isArchiveRecord(rec) {
+ return !!rec && (rec.kitId === 'storico' || rec.typeName === 'Storico');
+}
+
+function parseArchiveDevice(token) {
+ const m = token.match(/^(\d{1,3})\s+(.+)$/);
+ return { id: 'storico', code: '', name: m ? m[2] : token, qty: m ? parseInt(m[1], 10) : 1, paid: false };
+}
+
+/* PDF vecchi: nomi di kit e items e importi restano quelli scritti allora */
+function parseArchiveText(text) {
+ const totMatch = text.match(/\bTot\.?\s*:?\s*€?\s*(\d[\d.]*(?:,\d+)?)/i);
+ const toNumber = s => parseFloat(s.replace(/\.(?=\d{3})/g, '').replace(',', '.'));
+ const declaredTotal = totMatch ? toNumber(totMatch[1]) : null;
+ const clean = text.replace(/\bTot\.?\s*:?\s*€?\s*\d[\d.]*(?:,\d+)?\s*€?/i, ' ');
+ const manIdx = clean.search(/Manutenzion[ei]\s*:/i);
+ const split = t => t.split(/(?=\b\d{7}\b)/).map(s => s.trim()).filter(s => /^\d{7}\b/.test(s));
+ const read = line => {
+ line = line.replace(/\s+\d{1,3}\s?\.$/, ''); // numero dell'elenco rimasto in coda
+ const amounts = [...line.matchAll(/\(\s*€?\s*(\d+(?:[.,]\d+)?)\s*€?\s*\)/g)];
+ const pay = amounts.length ? amounts[amounts.length - 1] : null;
+ const body = (pay ? line.replace(pay[0], ' ') : line).slice(7).replace(/\s+/g, ' ').trim();
+ return { code: line.slice(0, 7), line, written: pay ? toNumber(pay[1]) : null, parts: body.split('+').map(s => s.trim()).filter(Boolean) };
+ };
+ const installs = split(manIdx >= 0 ? clean.slice(0, manIdx) : clean).map(read).map(r => {
+ const kitText = r.parts.length && /^kit\b/i.test(r.parts[0]) ? r.parts.shift() : '';
+ return { code: r.code, line: r.line, kit: { id: 'storico', name: kitText || 'Storico' }, devices: r.parts.map(parseArchiveDevice),
+ mokColor: '', paidElements: 0, total: r.written || 0, problems: r.written === null ? ['nessun importo tra parentesi: salvo 0 €'] : [] };
+ });
+ const maints = (manIdx >= 0 ? split(clean.slice(manIdx)) : []).map(read).map(r => ({
+ code: r.code, line: r.line, devices: r.parts.map(t => parseArchiveDevice(t.replace(/^ampl\.?\s*/i, ''))), total: r.written || 30, problems: []
+ }));
+ return { installs, maints, declaredTotal };
+}
+
+function setImportAsIs(idx, asIs) {
+ const f = importQueue[idx];
+ Object.assign(f, { asIs }, asIs ? parseArchiveText(f.text) : parseImportText(f.text));
+ renderImportPreview();
+}
+
+/* Elenco dei mesi importati da PDF, per poterli togliere (il magazzino non cambia) */
+function renderImportedMonths() {
+ const box = document.getElementById('importedMonths');
+ if (!box) return;
+ const months = {};
+ [...appState.installations, ...(appState.maintenances || [])].filter(isImportedRecord)
+ .forEach(r => { months[r.monthKey] = (months[r.monthKey] || 0) + 1; });
+ const keys = Object.keys(months).sort().reverse();
+ box.innerHTML = keys.length ? '<div class="input-label">Dati importati da PDF</div>' + keys.map(k =>
+ `<div class="confirm-line"><span>${formatMonthLabel(k)} · ${months[k]} righe</span>
+ <button class="sec-btn" style="padding:4px 10px; color:var(--red);" onclick="deleteImportedMonth('${k}')">Elimina</button></div>`).join('') : '';
+}
+
+function deleteImportedMonth(monthKey) {
+ const drop = r => isImportedRecord(r) && r.monthKey === monthKey;
+ const count = [...appState.installations, ...(appState.maintenances || [])].filter(drop).length;
+ if (!count || !confirm(`Eliminare ${count} righe importate di ${formatMonthLabel(monthKey)} (${PROFILE_NAMES[currentProfile]})?\nLe installazioni registrate a mano e il magazzino non cambiano.`)) return;
+ appState.installations = appState.installations.filter(r => !drop(r));
+ appState.maintenances = (appState.maintenances || []).filter(r => !drop(r));
+ editingInstallId = null;
+ editingMaintId = null;
+ saveStateLocal();
+ renderAll();
+ showToast(`Eliminate ${count} righe importate`);
+ syncToCloud(false);
+}
+
 async function handleImportPdf(event) {
  const files = Array.from(event.target.files || []);
  event.target.value = '';
@@ -5536,8 +5606,11 @@ async function handleImportPdf(event) {
  const queue = [];
  for (const file of files) {
  try {
- const parsed = parseImportText(await extractPdfLines(file));
- queue.push({ name: file.name, month: monthFromFileName(file.name), ...parsed });
+ const text = await extractPdfLines(file);
+ /* Se tutte le righe seguono le regole di oggi le riconosce, altrimenti le salva com'è scritto */
+ const known = parseImportText(text);
+ const asIs = [...known.installs, ...known.maints].some(r => r.problems.length > 0);
+ queue.push({ name: file.name, month: monthFromFileName(file.name), text, asIs, ...(asIs ? parseArchiveText(text) : known) });
  } catch (e) {
  queue.push({ name: file.name, error: true, installs: [], maints: [] });
  }
@@ -5602,6 +5675,7 @@ function renderImportPreview() {
  <strong>${escapeHtml(f.name)}</strong>
  <div class="input-group" style="margin:6px 0;"><label class="input-label">Mese</label>
  <input type="month" class="input-field" value="${f.month}" onchange="setImportMonth(${idx}, this.value)"></div>
+ <label style="display:flex; gap:8px; align-items:center; margin:6px 0;"><input type="checkbox" ${f.asIs ? 'checked' : ''} onchange="setImportAsIs(${idx}, this.checked)"> Salva com'è scritto (PDF vecchi)</label>
  <div>${f.installs.length} installazioni, ${f.maints.length} manutenzioni</div>
  <div>${totLine}</div>
  ${skipped ? `<div>${skipped} già presenti: saltate</div>` : ''}
@@ -5637,14 +5711,14 @@ function confirmImport() {
  id: newId(r.code), monthKey: f.month, dateStr, clientCode: r.code,
  kitId: r.kit ? r.kit.id : 'solo_dispositivi', kitName: r.kit ? r.kit.name : 'Solo Dispositivi',
  simName: '', mokColor: r.mokColor, devices: r.devices, stockDeductions: {},
- paidElements: r.paidElements, totalPay: r.total, notes: 'Importato da PDF', summaryText: r.line
+ paidElements: r.paidElements, totalPay: r.total, notes: f.asIs ? r.line : 'Importato da PDF', summaryText: r.line
  });
  });
  f.newMaints.forEach(r => {
  addedMaint.push({
  id: newId(r.code), monthKey: f.month, dateStr, clientCode: r.code,
- typeCode: 'AMPL', typeName: 'Ampliamento Impianto', devices: r.devices,
- stockDeductions: {}, totalPay: 30, notes: 'Importato da PDF'
+ typeCode: 'AMPL', typeName: f.asIs ? 'Storico' : 'Ampliamento Impianto', devices: r.devices,
+ stockDeductions: {}, totalPay: f.asIs ? r.total : 30, notes: f.asIs ? r.line : 'Importato da PDF'
  });
  });
  });
@@ -6241,6 +6315,7 @@ function escapeHtml(str) {
 }
 
 function renderAll() {
+ renderImportedMonths();
  updateTopToggles();
  updateProfileControlsUI();
  setTodayDateInput();
